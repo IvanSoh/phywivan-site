@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import SimFrame from '../components/SimFrame.astro';
+import TopicList from '../components/TopicList.astro';
+import { CHALLENGES } from '../data/challenges';
+import { NOTES } from '../data/notes';
+import { SITE } from '../config/site';
+const ch = CHALLENGES[0];
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, description: SITE.description,
+  author: { '@type': 'Person', name: SITE.author.name },
+}];
+---
+<Base title="Home" jsonld={jsonld}>
+  <div class="wrap band">
+    <div class="hero">
+      <div>
+        <div class="chips"><a class="chip" href="/igcse-0625/">Cambridge 0625</a><a class="chip" href="/edexcel-igcse/">Edexcel IGCSE</a><a class="chip" href="/a-level-9702/">A-Level 9702</a></div>
+        <h1>Physics you can play with, mapped to your exam.</h1>
+        <p class="lead">Interactive simulators for IGCSE and A-Level physics. Move the sliders, see the physics, then try the exam-style question underneath. Free, no login.</p>
+        <form class="search" id="hero-search" role="search">
+          <label class="sr-only" for="hero-q">Search topics</label>
+          <input id="hero-q" type="search" placeholder="Search a topic, e.g. half-life" autocomplete="off" />
+          <button class="btn ink" type="submit">Search</button>
+        </form>
+        <p class="small muted" style="margin-top:10px">Built by {SITE.author.displayName}, physics teacher at VBest, Selangor.</p>
+      </div>
+      <div class="mini">
+        <div class="mini-fig"><SimFrame sim="radioactive-decay" mini title="Live radioactive decay preview" /></div>
+        <div class="mini-bar"><span><span class="dot" style="background:var(--acc)"></span>Radioactive decay, live</span><a class="btn sm" href="/igcse-0625/nuclear-physics/half-life/">Open in the lab →</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap band rule" id="topics">
+    <h2>Pick your syllabus</h2>
+    <p class="muted" style="margin:0">Every tool is tagged with its syllabus section, so you only see what's in your exam.</p>
+    <TopicList />
+  </div>
+
+  <div class="wrap band rule">
+    <div class="grid2">
+      <div>
+        <h2>This week's challenge</h2>
+        <p class="muted">One question every Monday. Answer posted on Threads <a href={SITE.socials.threads}>@mrivansoh</a> on Friday.</p>
+        <div class="q">
+          <span class="marks">{ch.marks} marks</span>
+          <p style="margin:0">{ch.stem}</p>
+          <button class="btn sm" style="margin-top:12px" type="button" data-reveal="ch-ans" aria-expanded="false" aria-controls="ch-ans">Reveal answer</button>
+          <div class="ans" id="ch-ans" hidden><ul class="ms">{ch.answer.map((a) => <li>{a}</li>)}</ul></div>
+        </div>
+        <a class="small" href="/challenge/" style="display:inline-block;margin-top:10px">Past challenges →</a>
+      </div>
+      <div>
+        <h2>Learn with the person who built this</h2>
+        <p class="muted">{SITE.author.displayName} teaches Cambridge IGCSE 0625, Edexcel IGCSE and A-Level 9702, in groups and 1-to-1, online and at VBest. Creator of the C.E.F.E.R study method and the Mr Ivan Soh Physics YouTube channel.</p>
+        <div class="slot" style="margin:12px 0">Proof strip: real results (A* count, grade jumps) and 2 short student quotes go here.</div>
+        <a class="btn pri" href="/learn-with-ivan/" data-track="cta_click" data-track-where="home_teaser">See classes →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap band rule" id="notes">
+    <h2>Free revision notes</h2>
+    <p class="muted">Four pages per topic. Real-world examples, the diagrams examiners like, the equations on one page.</p>
+    <div class="grid3" style="margin-top:16px">
+      {NOTES.map((n) => (
+        <a class="card note" href={`/notes/#${n.slug}`}>
+          <div class="pg" aria-hidden="true"><i class="h"></i>{[28, 36, 44, 52, 64, 72, 80].map((t) => <i style={`top:${t}%;right:${12 + ((t * 7) % 30)}%`}></i>)}</div>
+          <h3>{n.title}</h3>
+          <span class="small muted">{n.syllabus} · {n.chapter} · {n.pages} pages · PDF</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>
+<style>
+  .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:center}
+  @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+  .search{display:flex;gap:8px;margin-top:20px;max-width:460px}
+  .search input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 14px;font-size:16px;background:var(--bg)}
+  .mini{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+  .mini-fig{height:320px}
+  .mini-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;background:var(--bg);flex-wrap:wrap}
+  .note{display:flex;flex-direction:column;gap:4px;text-decoration:none;transition:border-color .15s}
+  .note:hover{border-color:var(--muted)}
+  .pg{width:100%;aspect-ratio:1/1.1;border:1px solid var(--line);border-radius:6px;background:var(--surface);margin-bottom:8px;position:relative;overflow:hidden}
+  .pg i{position:absolute;left:12%;right:12%;height:5px;border-radius:3px;background:var(--line)}
+  .pg i.h{top:12%;height:10px;background:var(--acc);right:40%}
+</style>
+<script>
+  import { track } from '../scripts/site.ts';
+  document.getElementById('hero-search')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (document.getElementById('hero-q') as HTMLInputElement).value.trim();
+    const list = document.querySelector<HTMLElement>('#topics .tl');
+    list?.dispatchEvent(new CustomEvent('tl:search', { detail: v }));
+    if (v) track('search', { q: v, where: 'hero' });
+    (list ?? document.getElementById('topics'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>

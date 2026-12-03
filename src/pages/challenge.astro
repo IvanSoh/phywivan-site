@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { CHALLENGES } from '../data/challenges';
+import { SITE } from '../config/site';
+const [cur, ...past] = CHALLENGES;
+---
+<Base title="Weekly physics challenge" description="One IGCSE / A-Level physics question every Monday, answer on Friday. Try this week's challenge." crumbs={[{ name: 'Challenge', url: '/challenge/' }]}>
+  <div class="wrap band" style="max-width:760px">
+    <h1>Weekly physics challenge</h1>
+    <p class="lead">A new question every Monday. The worked answer goes up on Threads <a href={SITE.socials.threads}>@mrivansoh</a> on Friday.</p>
+    <h2 style="margin-top:20px">This week · {cur.topic}</h2>
+    <div class="q">
+      <span class="marks">{cur.marks} marks</span>
+      <p style="margin:0">{cur.stem}</p>
+      <button class="btn sm" style="margin-top:12px" type="button" data-reveal="c0" aria-expanded="false" aria-controls="c0">Reveal answer</button>
+      <div class="ans" id="c0" hidden><ul class="ms">{cur.answer.map((a) => <li>{a}</li>)}</ul></div>
+    </div>
+    {past.length > 0 && (
+      <>
+        <h2 style="margin-top:32px">Past challenges</h2>
+        {past.map((c, i) => (
+          <div class="q">
+            <span class="marks">{c.marks} marks</span>
+            <div class="lvl">{c.topic}</div>
+            <p style="margin:0">{c.stem}</p>
+            <button class="btn sm" style="margin-top:12px" type="button" data-reveal={`p${i}`} aria-expanded="false" aria-controls={`p${i}`}>Reveal answer</button>
+            <div class="ans" id={`p${i}`} hidden><ul class="ms">{c.answer.map((a) => <li>{a}</li>)}</ul></div>
+          </div>
+        ))}
+      </>
+    )}
+  </div>
+</Base>

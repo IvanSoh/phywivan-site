@@ -1,0 +1,38 @@
+---
+const path = Astro.url.pathname;
+const links = [
+  { href: '/igcse-0625/', label: 'IGCSE', hideSm: true },
+  { href: '/a-level-9702/', label: 'A-Level', hideSm: true },
+  { href: '/notes/', label: 'Free notes', hideSm: true },
+  { href: '/challenge/', label: 'Challenge', hideSm: true },
+];
+---
+<header class="hdr">
+  <div class="wrap hd">
+    <a class="logo" href="/" aria-label="phywivan home"><span class="mark" aria-hidden="true">Φ</span>phywivan</a>
+    <nav aria-label="Main">
+      {links.map((l) => (
+        <a href={l.href} class:list={[{ on: path.startsWith(l.href), 'hide-s': l.hideSm }]} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>
+      ))}
+      <a href="/#topics" class="show-s">Topics</a>
+      <a href="/learn-with-ivan/" class="cta" data-track="cta_click" data-track-where="header">Learn with Ivan</a>
+    </nav>
+    <button class="tg" id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+<style>
+  .hdr{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .hd{display:flex;align-items:center;gap:20px;height:56px}
+  .logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:680;letter-spacing:-.01em;flex:none}
+  .mark{width:22px;height:22px;border-radius:6px;background:var(--acc);display:grid;place-items:center;color:var(--on-acc);font-size:12px;font-weight:700}
+  nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+  nav a{flex:none;text-decoration:none;font-size:14.5px;color:var(--muted);padding:10px;border-radius:8px;transition:color .15s,background .15s}
+  nav a:hover{color:var(--ink);background:var(--surface)}
+  nav a.on{color:var(--ink);font-weight:600}
+  nav a.cta{color:var(--bg);background:var(--ink)}
+  .tg{flex:none;width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;display:grid;place-items:center}
+  nav a.show-s{display:none}
+  @media(max-width:760px){.hd{gap:8px}nav a.hide-s{display:none}nav a.show-s{display:block}}
+</style>

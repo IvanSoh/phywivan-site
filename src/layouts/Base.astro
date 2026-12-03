@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { SITE, isSet } from '../config/site';
+
+interface Crumb { name: string; url: string }
+interface Props {
+  title: string;               // page title without site suffix
+  description?: string;
+  noindex?: boolean;
+  crumbs?: Crumb[];            // breadcrumb for JSON-LD (Home is added automatically)
+  jsonld?: Record<string, unknown>[];
+  cta?: boolean;               // closing "Learn with Ivan" band
+  ogImage?: string;
+}
+const { title, description = SITE.description, noindex = false, crumbs = [], jsonld = [], cta = true, ogImage = '/og.png' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const fullTitle = Astro.url.pathname === '/' ? `${SITE.name} · ${SITE.tagline}` : `${title} · ${SITE.name}`;
+const og = new URL(ogImage, SITE.url).href;
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Home', url: '/' }, ...crumbs].map((c, i) => ({
+    '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.url, SITE.url).href,
+  })),
+};
+const ld = [breadcrumb, ...jsonld];
+const cfToken = SITE.analytics.cloudflareToken;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex, nofollow" />}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={og} />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <script is:inline>
+    try { const t = localStorage.getItem('pv-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}
+  </script>
+  {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+  {isSet(cfToken) && (
+    <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })}></script>
+  )}
+  {SITE.analytics.plausibleDomain && (
+    <script is:inline defer data-domain={SITE.analytics.plausibleDomain} src="https://plausible.io/js/script.js"></script>
+  )}
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <Header />
+  <main id="main"><slot /></main>
+  {cta && <CtaBand />}
+  <Footer />
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    import '../scripts/site.ts';
+  </script>
+  <style is:global>
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:calc(100% - 32px);overflow-wrap:anywhere}
+    .toast.on{opacity:1}
+  </style>
+</body>
+</html>

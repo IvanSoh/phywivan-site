@@ -1,0 +1,42 @@
+---
+// Embeds a standalone simulator from /public/sims/<sim>/ and wires it to the page:
+// forwards ?hl=..&n=.. from the page URL, resizes to the sim's height, tracks first interaction,
+// and remembers the current setup for the "Share this setup" button.
+interface Props { sim: string; params?: string; title: string; mini?: boolean; height?: number }
+const { sim, params = '', title, mini = false, height = 600 } = Astro.props;
+const src = `/sims/${sim}/${mini ? '?mini=1' : params ? `?${params}` : ''}`;
+---
+<iframe
+  class:list={['sim', { mini }]}
+  data-sim={sim}
+  data-mini={mini ? '1' : undefined}
+  src={src}
+  title={title}
+  loading={mini ? 'eager' : 'eager'}
+  style={mini ? undefined : `height:${height}px`}
+></iframe>
+<style>
+  .sim{display:block;width:100%;border:0;background:transparent;border-radius:8px}
+  .sim.mini{height:100%;min-height:300px;border-radius:0}
+</style>
+<script>
+  import { track, broadcastTheme } from '../scripts/site.ts';
+  const frames = [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-sim]')];
+  // Forward share params from the page URL into the full simulator.
+  const q = new URLSearchParams(location.search);
+  frames.filter((f) => !f.dataset.mini).forEach((f) => {
+    const fwd = new URLSearchParams(new URL(f.src, location.href).search);
+    let changed = false;
+    q.forEach((v, k) => { if (!k.startsWith('utm_')) { fwd.set(k, v); changed = true; } });
+    if (changed) f.src = `${new URL(f.src, location.href).pathname}?${fwd}`;
+  });
+  frames.forEach((f) => f.addEventListener('load', broadcastTheme));
+  addEventListener('message', (e) => {
+    const f = frames.find((x) => x.contentWindow === e.source);
+    if (!f || !e.data || typeof e.data !== 'object') return;
+    const d = e.data as { type?: string; name?: string; h?: number; params?: string };
+    if (d.type === 'sim-height' && !f.dataset.mini && typeof d.h === 'number') f.style.height = `${Math.ceil(d.h) + 2}px`;
+    if (d.type === 'sim-state' && typeof d.params === 'string') f.dataset.state = d.params;
+    if (d.type === 'sim-event' && d.name === 'interact') track('sim_interact', { sim: f.dataset.sim });
+  });
+</script>

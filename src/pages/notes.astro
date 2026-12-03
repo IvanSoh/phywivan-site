@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import NotesForm from '../components/NotesForm.astro';
+import { NOTES } from '../data/notes';
+---
+<Base title="Free IGCSE physics revision notes" description="Free 4-page IGCSE physics revision notes: real-world examples, exam diagrams, equations and definitions. By Mr Ivan Soh." crumbs={[{ name: 'Free notes', url: '/notes/' }]}>
+  <div class="wrap band">
+    <h1>Free revision notes</h1>
+    <p class="lead">Four pages per topic. Real-world examples, the diagrams examiners like, the equations on one page. Enter your email and the PDF comes straight to your inbox.</p>
+    <div class="grid3" style="margin-top:20px">
+      {NOTES.map((n) => (
+        <div id={n.slug} class="nt">
+          <span class="small muted">{n.syllabus} · {n.chapter} · {n.pages} pages</span>
+          <NotesForm id={`em-${n.slug}`} topic={n.slug} title={n.title} blurb="Get the PDF, plus one exam question each week." />
+        </div>
+      ))}
+    </div>
+  </div>
+</Base>
+<style>.nt{display:grid;gap:6px;scroll-margin-top:80px}</style>

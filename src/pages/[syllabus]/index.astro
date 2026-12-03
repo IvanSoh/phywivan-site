@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allTopics, inSyllabus, topicUrl, SYLLABI, type Topic } from '../../lib/topics';
+import type { Syllabus } from '../../data/syllabi';
+
+export async function getStaticPaths() {
+  const all = await allTopics();
+  return SYLLABI.map((s) => ({ params: { syllabus: s.key }, props: { syl: s, topics: inSyllabus(all, s.key) } }));
+}
+interface Props { syl: Syllabus; topics: Topic[] }
+const { syl, topics } = Astro.props;
+const sec = (t: Topic) => t.data.syllabi.find((x) => x.code === syl.code)?.section ?? '';
+const groups = syl.chapters
+  .map((c) => ({ ...c, items: topics.filter((t) => t.data.chapter === c.slug) }))
+  .concat([{ slug: 'other', title: 'Other topics', items: topics.filter((t) => !syl.chapters.some((c) => c.slug === t.data.chapter)) }]);
+const live = topics.filter((t) => t.data.status === 'live').length;
+const others = SYLLABI.filter((s) => s.key !== syl.key);
+---
+<Base
+  title={`${syl.title}: simulators, notes and questions`}
+  description={`Free ${syl.title} resources by topic: interactive simulators, revision notes, graded questions with mark schemes and key definitions.`}
+  crumbs={[{ name: syl.short, url: `/${syl.key}/` }]}
+>
+  <div class="wrap band">
+    <div class="chips">{others.map((o) => <a class="chip" href={`/${o.key}/`}>{o.short}</a>)}</div>
+    <h1>{syl.title}</h1>
+    <p class="lead">Every topic in one place: a simulator to play with, notes, graded questions and the key definitions. {live} topic{live === 1 ? '' : 's'} live, more added every week.</p>
+
+    {groups.map((g) => (
+      <section class="chap">
+        <h2>{g.title}</h2>
+        {g.items.length ? (
+          <div class="rows">
+            {g.items.map((t) => {
+              const inner = (
+                <>
+                  <span class="code">{syl.code} · {sec(t)}</span>
+                  <span>{t.data.title}<span class="sum muted small">{t.data.summary}</span></span>
+                  <span class="st"><span class="dot" style={`background:${t.data.status === 'live' ? 'var(--green)' : 'var(--line)'}`}></span>{t.data.status === 'live' ? 'Live' : 'Coming'}</span>
+                </>
+              );
+              return t.data.status === 'live' ? <a class="r" href={topicUrl(t)}>{inner}</a> : <div class="r">{inner}</div>;
+            })}
+          </div>
+        ) : (
+          g.slug !== 'other' && <p class="small muted empty">Topics for this chapter are on the way.</p>
+        )}
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .chap{padding:20px 0;border-top:1px solid var(--line)}
+  .chap:first-of-type{margin-top:12px}
+  .chap:has(.rows:empty){display:none}
+  .r{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;padding:10px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+  .r:last-child{border-bottom:0}
+  a.r:hover{background:var(--surface)}
+  .code{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sum{display:block}
+  .st{font-size:13px;color:var(--muted);white-space:nowrap}
+  .empty{margin:4px 0 0}
+  @media(max-width:520px){.r{grid-template-columns:minmax(0,1fr) auto}.code{grid-column:1/-1;margin-bottom:-6px}}
+</style>

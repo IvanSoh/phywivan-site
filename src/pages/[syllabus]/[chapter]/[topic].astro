@@ -1,0 +1,337 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import SimFrame from '../../../components/SimFrame.astro';
+import NotesForm from '../../../components/NotesForm.astro';
+import { allTopics, topicUrl, byKey, byCode, chipLabel, type Topic } from '../../../lib/topics';
+import { inline } from '../../../lib/text';
+import { SITE } from '../../../config/site';
+
+export async function getStaticPaths() {
+  const list = await allTopics();
+  return list
+    .filter((t) => t.data.status === 'live')
+    .map((t) => ({
+      params: { syllabus: t.data.canonical_syllabus, chapter: t.data.chapter, topic: t.data.slug },
+      props: { topic: t, all: list },
+    }));
+}
+interface Props { topic: Topic; all: Topic[] }
+const { topic, all } = Astro.props;
+const d = topic.data;
+const { Content } = await render(topic);
+const syl = byKey(d.canonical_syllabus)!;
+const chapter = syl.chapters.find((c) => c.slug === d.chapter);
+const url = topicUrl(topic);
+const related = d.related.map((s) => all.find((t) => t.data.slug === s)).filter(Boolean) as Topic[];
+const levels = [
+  { key: 'easy', label: 'Easy' },
+  { key: 'medium', label: 'Medium' },
+  { key: 'exam', label: 'Exam standard' },
+] as const;
+const verifiedPapers = d.past_papers.filter((p) => p.verified);
+const totalMarks = d.questions.reduce((a, q) => a + q.marks, 0);
+
+const tabs = [
+  { id: 'learn', label: 'Learn', show: true },
+  { id: 'notes', label: 'Notes', show: true },
+  { id: 'questions', label: `Questions (${d.questions.length})`, show: d.questions.length > 0 },
+  { id: 'past-papers', label: 'Past papers', show: true },
+  { id: 'definitions', label: 'Definitions', show: d.definitions.length > 0 },
+].filter((t) => t.show);
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: d.title,
+    description: d.summary,
+    url: new URL(url, SITE.url).href,
+    learningResourceType: ['Simulation', 'Practice problems', 'Revision notes'],
+    educationalLevel: d.syllabi.map((s) => byCode(s.code)?.title ?? s.code),
+    teaches: d.definitions.map((x) => x.term),
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    author: { '@type': 'Person', name: SITE.author.name, url: new URL('/about/', SITE.url).href },
+  },
+  ...(d.faq.length
+    ? [{
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      }]
+    : []),
+];
+---
+<Base
+  title={`${d.title} · ${d.syllabi.map((s) => s.code).join(', ')}`}
+  description={d.summary}
+  crumbs={[{ name: syl.short, url: `/${syl.key}/` }, { name: d.title, url }]}
+  jsonld={jsonld}
+>
+  <div class="wrap" style="padding-top:20px">
+    <nav class="crumb" aria-label="Breadcrumb"><a href={`/${syl.key}/`}>{syl.short}</a> / {chapter?.title ?? d.chapter} / {d.title}</nav>
+    <div class="head">
+      <div>
+        <div class="chips">
+          {d.syllabi.map((s, i) => {
+            const sy = byCode(s.code);
+            return <a class:list={['chip', { acc: i === 0 }]} href={sy ? `/${sy.key}/` : undefined}>{chipLabel(s.code, s.section)}</a>;
+          })}
+        </div>
+        <h1>{d.title}</h1>
+        <p class="muted" style="margin:0;max-width:44em">{d.summary}</p>
+      </div>
+      {d.sim && <button class="btn" id="share" type="button">Share this setup</button>}
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Topic sections">
+      {tabs.map((t, i) => (
+        <a role="tab" href={`#${t.id}`} id={`tab-${t.id}`} aria-controls={t.id} aria-selected={i === 0 ? 'true' : 'false'} data-tab={t.id}>{t.label}</a>
+      ))}
+    </div>
+  </div>
+
+  <div class="wrap band" style="padding-top:20px">
+    <div class="content">
+      <div>
+        <!-- LEARN -->
+        <section class="panel" id="learn" role="tabpanel" aria-labelledby="tab-learn">
+          {d.sim && <SimFrame sim={d.sim} params={d.sim_params} title={`${d.title} simulator`} />}
+          {d.seeing && (
+            <div class="sec">
+              <h2>What you're seeing</h2>
+              <p style="margin:0">{d.seeing}</p>
+            </div>
+          )}
+          {d.try_this.length > 0 && (
+            <div class="sec">
+              <h2>Try this</h2>
+              <ol class="try">{d.try_this.map((t) => <li set:html={inline(t)} />)}</ol>
+            </div>
+          )}
+          {d.exam_question && (
+            <div class="sec">
+              <h2>Exam-style question</h2>
+              <div class="q">
+                <span class="marks">{d.exam_question.marks} marks</span>
+                <p style="margin:0">{d.exam_question.stem}</p>
+                <button class="btn sm" style="margin-top:12px" type="button" data-reveal="eq-ans" aria-expanded="false" aria-controls="eq-ans">Show mark scheme</button>
+                <div class="ans" id="eq-ans" hidden><ul class="ms">{d.exam_question.mark_scheme.map((m) => <li>{m}</li>)}</ul></div>
+              </div>
+              <p class="small muted" style="margin-top:8px">Original question in the style of {d.exam_question.paper}. Not taken from a Cambridge or Pearson paper.</p>
+            </div>
+          )}
+          {d.common_mistake && (
+            <div class="sec">
+              <h2>Common mistake</h2>
+              <div class="trap"><p style="margin:0"><b>{d.common_mistake.wrong}</b> {d.common_mistake.why}</p></div>
+            </div>
+          )}
+        </section>
+
+        <!-- NOTES -->
+        <section class="panel prose" id="notes" role="tabpanel" aria-labelledby="tab-notes">
+          <Content />
+          {d.equations.length > 0 && (
+            <>
+              <h2>Equations</h2>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Equation</th><th>What it gives you</th><th>Syllabus</th></tr></thead>
+                <tbody>{d.equations.map((e) => <tr><td class="eq">{e.eq}</td><td>{e.meaning}</td><td class="muted">{e.syllabus ?? 'All'}</td></tr>)}</tbody>
+              </table></div>
+            </>
+          )}
+          {d.faq.length > 0 && (
+            <>
+              <h2>Questions students ask</h2>
+              {d.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+            </>
+          )}
+        </section>
+
+        <!-- QUESTIONS -->
+        {d.questions.length > 0 && (
+          <section class="panel" id="questions" role="tabpanel" aria-labelledby="tab-questions">
+            <p class="muted">{d.questions.length} questions · {totalMarks} marks. Try each one on paper before you open the mark scheme.</p>
+            {levels.map((l) => {
+              const qs = d.questions.map((q, i) => ({ q, i })).filter(({ q }) => q.level === l.key);
+              return qs.length > 0 && (
+                <div class="sec">
+                  <h2>{l.label}</h2>
+                  {qs.map(({ q, i }) => (
+                    <div class="q">
+                      <span class="marks">{q.marks} {q.marks === 1 ? 'mark' : 'marks'}</span>
+                      {q.syllabus && <div class="lvl">{q.syllabus}</div>}
+                      <p style="margin:0">{q.stem}</p>
+                      <button class="btn sm" style="margin-top:12px" type="button" data-reveal={`q${i}`} aria-expanded="false" aria-controls={`q${i}`}>Show mark scheme</button>
+                      <div class="ans" id={`q${i}`} hidden><ul class="ms">{q.mark_scheme.map((m) => <li>{m}</li>)}</ul></div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+            <p class="small muted" style="margin-top:12px">All questions are original, written in the style of the exam.</p>
+          </section>
+        )}
+
+        <!-- PAST PAPERS -->
+        <section class="panel" id="past-papers" role="tabpanel" aria-labelledby="tab-past-papers">
+          <h2>Where this topic comes up</h2>
+          {verifiedPapers.length > 0 ? (
+            <div class="table-wrap"><table>
+              <thead><tr><th>Paper</th><th>Session</th><th class="n">Question</th><th></th></tr></thead>
+              <tbody>{verifiedPapers.map((p) => <tr><td>{p.paper}</td><td>{p.session}</td><td class="n">{p.question}</td><td><a href={p.url} rel="noopener">Open paper</a></td></tr>)}</tbody>
+            </table></div>
+          ) : (
+            <div class="slot">Past-paper mapping for this topic is being checked question by question. It will appear here soon.</div>
+          )}
+          <p class="small muted" style="margin-top:10px">Links go to the original papers. phywivan does not host exam board papers.</p>
+        </section>
+
+        <!-- DEFINITIONS -->
+        {d.definitions.length > 0 && (
+          <section class="panel" id="definitions" role="tabpanel" aria-labelledby="tab-definitions">
+            <div class="defhead">
+              <h2>Key terms</h2>
+              <button class="btn sm" type="button" id="fc-open">Flashcard mode</button>
+            </div>
+            <div class="fc" id="fc" hidden>
+              <button class="card fcard" type="button" id="fc-card" aria-live="polite">
+                <span class="small muted" id="fc-side">Term · tap to flip</span>
+                <span class="fc-text" id="fc-text"></span>
+              </button>
+              <div class="fc-ctl">
+                <span class="small muted num" id="fc-pos"></span>
+                <button class="btn sm" type="button" id="fc-shuffle">Shuffle</button>
+                <button class="btn sm" type="button" id="fc-prev">Previous</button>
+                <button class="btn sm pri" type="button" id="fc-next">Next</button>
+              </div>
+            </div>
+            <dl class="defs">
+              {d.definitions.map((x) => <div><dt>{x.term}</dt><dd>{x.definition}</dd></div>)}
+            </dl>
+            <script type="application/json" id="fc-data" set:html={JSON.stringify(d.definitions).replace(/</g, '\\u003c')} />
+          </section>
+        )}
+      </div>
+
+      <aside class="side">
+        <NotesForm id="em-side" topic={d.slug} title={`Free notes: ${d.title}`} />
+        <div class="card">
+          <h3>Stuck on this topic?</h3>
+          <p class="small muted">Mr Ivan's weekly class covers it with past-paper practice and feedback on your answers.</p>
+          <a class="btn ink" href="/learn-with-ivan/" style="width:100%" data-track="cta_click" data-track-where="topic_sidebar">Learn with Ivan</a>
+        </div>
+        {related.length > 0 && (
+          <div class="card rel">
+            <h3>Related topics</h3>
+            {related.map((r) => (
+              r.data.status === 'live'
+                ? <a href={topicUrl(r)}><span>{r.data.title}</span><span class="muted small">{r.data.syllabi[0].code}</span></a>
+                : <span class="r"><span>{r.data.title}</span><span class="muted small">Coming</span></span>
+            ))}
+          </div>
+        )}
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .crumb{font-size:13.5px;color:var(--muted);margin-bottom:10px}
+  .crumb a{text-decoration:none}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .head h1{margin-bottom:6px}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:20px;overflow-x:auto;scrollbar-width:none}
+  .tabs a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:15px}
+  .tabs a[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-weight:600}
+  .content{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(20px,4vw,48px);align-items:start}
+  @media(max-width:900px){.content{grid-template-columns:minmax(0,1fr)}}
+  :global(.js) .panel:not(.on){display:none}
+  .panel.on{animation:fade .18s ease}
+  .sec{padding:20px 0;border-bottom:1px solid var(--line)}
+  .sec:last-child{border-bottom:0}
+  .try{padding-left:20px;margin:8px 0 0}.try li{margin-bottom:10px}
+  .prose :global(h2){margin-top:24px}
+  .prose :global(h2:first-child){margin-top:0}
+  .prose :global(table){margin:8px 0 16px}
+  .prose :global(ul),.prose :global(ol){padding-left:20px}
+  .prose :global(li){margin-bottom:6px}
+  .eq{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:560}
+  .side{position:sticky;top:76px;display:grid;gap:12px}
+  @media(max-width:900px){.side{position:static}}
+  .rel a,.rel .r{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:15px}
+  .rel a:last-child,.rel .r:last-child{border-bottom:0}
+  .defhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+  .defs{margin:0}
+  .defs div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .defs dt{font-weight:600}
+  .defs dd{margin:0;color:var(--muted)}
+  @media(max-width:600px){.defs div{grid-template-columns:minmax(0,1fr);gap:2px}}
+  .fc{margin-bottom:16px}
+  .fcard{display:flex;flex-direction:column;gap:12px;align-items:flex-start;width:100%;min-height:180px;text-align:left;cursor:pointer;font:inherit;padding:20px}
+  .fc-text{font-size:20px;line-height:1.35;font-weight:560}
+  .fc-ctl{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+  .fc-ctl span{margin-right:auto}
+</style>
+
+<script>
+  import { track, copy } from '../../../scripts/site.ts';
+  document.documentElement.classList.add('js');
+
+  // Tabs: all panels are in the HTML (for search engines); JS shows one at a time.
+  const tabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+  const show = (id: string, user = false) => {
+    if (!tabs.some((t) => t.dataset.tab === id)) id = tabs[0].dataset.tab!;
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === id));
+    if (user) track('tab_view', { tab: id });
+  };
+  tabs.forEach((t) => t.addEventListener('click', (e) => {
+    e.preventDefault();
+    show(t.dataset.tab!, true);
+    history.replaceState(null, '', `${location.pathname}${location.search}#${t.dataset.tab}`);
+  }));
+  tabs.forEach((t, i) => t.addEventListener('keydown', (e) => {
+    const k = (e as KeyboardEvent).key;
+    if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
+    const n = tabs[(i + (k === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    n.focus(); n.click();
+  }));
+  show(location.hash.slice(1));
+
+  // Share: copy the canonical URL with the simulator's current setup.
+  document.getElementById('share')?.addEventListener('click', () => {
+    const f = document.querySelector<HTMLIFrameElement>('iframe[data-sim]:not([data-mini])');
+    const params = f?.dataset.state || '';
+    const url = `${location.origin}${location.pathname}${params ? `?${params}` : ''}`;
+    track('share_setup', { params });
+    copy(url, 'Link copied');
+  });
+
+  // Flashcards
+  const raw = document.getElementById('fc-data');
+  if (raw) {
+    let cards: { term: string; definition: string }[] = JSON.parse(raw.textContent || '[]');
+    let i = 0, back = false;
+    const $ = (id: string) => document.getElementById(id)!;
+    const paint = () => {
+      $('fc-text').textContent = back ? cards[i].definition : cards[i].term;
+      $('fc-side').textContent = back ? 'Definition · tap to flip' : 'Term · tap to flip';
+      $('fc-pos').textContent = `${i + 1} / ${cards.length}`;
+    };
+    $('fc-open').addEventListener('click', () => {
+      const fc = $('fc'); fc.hidden = !fc.hidden;
+      $('fc-open').textContent = fc.hidden ? 'Flashcard mode' : 'Hide flashcards';
+      if (!fc.hidden) { paint(); track('flashcards_open'); }
+    });
+    $('fc-card').addEventListener('click', () => { back = !back; paint(); });
+    $('fc-next').addEventListener('click', () => { i = (i + 1) % cards.length; back = false; paint(); });
+    $('fc-prev').addEventListener('click', () => { i = (i + cards.length - 1) % cards.length; back = false; paint(); });
+    $('fc-shuffle').addEventListener('click', () => {
+      cards = cards.map((c) => [Math.random(), c] as const).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
+      i = 0; back = false; paint();
+    });
+  }
+</script>

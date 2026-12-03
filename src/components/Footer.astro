@@ -1,0 +1,27 @@
+---
+import { SITE, isSet } from '../config/site';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap band in">
+    <div><b>phywivan</b><p>Interactive physics for IGCSE and A-Level students. Made by {SITE.author.displayName}.</p></div>
+    <div><b>Syllabus</b><a href="/igcse-0625/">IGCSE 0625</a><a href="/edexcel-igcse/">Edexcel IGCSE</a><a href="/a-level-9702/">A-Level 9702</a><a href="/notes/">Free notes</a></div>
+    <div><b>Follow</b>
+      <a href={SITE.socials.threads} data-track="social_click" data-track-where="threads">Threads @mrivansoh</a>
+      <a href={SITE.socials.instagram}>Instagram @mrivansoh</a>
+      <a href={SITE.socials.tiktok}>TikTok @mr.ivan.soh</a>
+      {isSet(SITE.socials.youtube) && <a href={SITE.socials.youtube}>YouTube</a>}
+    </div>
+    <div><b>Classes</b><a href="/learn-with-ivan/">Learn with Ivan</a><a href="/about/">About</a><a href={SITE.author.worksForUrl}>VBest tuition centre</a></div>
+  </div>
+  <div class="wrap legal">© {year} Ivan Soh · #phywivan · Exam-style questions on this site are original and not taken from Cambridge or Pearson papers.</div>
+</footer>
+<style>
+  .ftr{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .ftr a{display:block;text-decoration:none;padding:4px 0}
+  .ftr a:hover{color:var(--ink)}
+  .ftr b{color:var(--ink);font-weight:600;display:block;margin-bottom:6px}
+  .legal{padding-bottom:24px;font-size:12.5px}
+  @media(max-width:720px){.in{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
