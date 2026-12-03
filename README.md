@@ -44,17 +44,17 @@ Question stems must be **original** (never copied from Cambridge/Pearson papers)
    - listen for `{type:'theme', theme:'light'|'dark'}` and set `data-theme` on `<html>`.
    `public/sims/radioactive-decay/index.html` is the reference implementation (about 20 lines of glue at the bottom).
 
-## Deploy (Cloudflare Pages)
-Workers & Pages → Create → Pages → Connect to Git → `IvanSoh/phywivan-site`
+## Deploy (Cloudflare Workers, static assets)
+The project is connected in Cloudflare → Workers & Pages → `phywivan-site` → Settings → Build.
 
 | Setting | Value |
 |---|---|
-| Framework preset | Astro |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
-| Environment variable | `NODE_VERSION` = `22` |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | `/` |
 
-Then: project → Custom domains → Set up a custom domain → `phywivan.co` (and `www.phywivan.co` redirecting to it).
+`wrangler.jsonc` tells Cloudflare to serve `dist/` (with `404.html` for missing pages; `public/_headers` is applied).
+Custom domain: project → Settings → Domains & Routes → Add → Custom domain → `phywivan.co`.
 Every push to `main` redeploys automatically.
 
 ## Analytics events
