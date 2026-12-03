@@ -26,4 +26,5 @@ export const NOTES: Note[] = [
   },
 ];
 
+// Only page 1 is published as a preview; the full PDF is sent after sign-up.
 export const pageImg = (slug: string, n: number, small = false) => `/notes/preview/${slug}-${n}${small ? '-sm' : ''}.webp`;

@@ -2,60 +2,51 @@
 import Base from '../layouts/Base.astro';
 import NotesForm from '../components/NotesForm.astro';
 import { NOTES, pageImg } from '../data/notes';
-const gallery = NOTES.map((n) => ({ slug: n.slug, title: n.title, pages: Array.from({ length: n.pages }, (_, i) => pageImg(n.slug, i + 1)) }));
 ---
 <Base title="Free IGCSE and A-Level physics revision notes" description="Free 4-page IGCSE and A-Level physics revision notes by Mr Ivan Soh: real-world examples, exam diagrams, worked examples, equations and definitions." crumbs={[{ name: 'Free notes', url: '/notes/' }]}>
   <div class="wrap band">
     <h1>Free revision notes</h1>
-    <p class="lead">Four pages per topic: real-world examples, the diagrams examiners like, worked examples, common mistakes and every equation on one page. Preview every page below, then get the PDF.</p>
+    <p class="lead">Four pages per topic: real-world examples, the diagrams examiners like, worked examples, common mistakes and every equation on one page. Preview page 1 below, then get the full PDF free.</p>
 
     {NOTES.map((n, k) => (
       <section class="pack" id={n.slug}>
-        <div class="thumbs" role="list" aria-label={`${n.title} pages`}>
-          {Array.from({ length: n.pages }, (_, i) => (
-            <button type="button" class="thumb" role="listitem" data-open={n.slug} data-page={i} aria-label={`Preview page ${i + 1} of ${n.title}`}>
-              <img src={pageImg(n.slug, i + 1, true)} width="480" height="680" alt={`${n.title}, page ${i + 1}: ${n.covers[i] ?? ''}`} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" />
-              <span class="pn small muted">Page {i + 1}</span>
-            </button>
-          ))}
-        </div>
+        <button type="button" class="thumb" data-open={n.slug} data-title={n.title} aria-label={`Enlarge page 1 of ${n.title}`}>
+          <img src={pageImg(n.slug, 1, true)} width="480" height="680" alt={`${n.title} revision notes, page 1`} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" />
+          <span class="small muted">Page 1 of {n.pages} · tap to enlarge</span>
+        </button>
         <div class="info">
           <span class="small muted">{n.level} · {n.chapter} · {n.pages} pages · PDF</span>
           <h2>{n.title}</h2>
           <p class="muted">{n.blurb}</p>
+          <p class="small inside">What's inside</p>
           <ol class="toc small">{n.covers.map((c) => <li>{c}</li>)}</ol>
-          <button type="button" class="btn sm" data-open={n.slug} data-page="0">Preview all pages</button>
-          <NotesForm id={`em-${n.slug}`} topic={n.slug} title="Get the PDF" blurb="Free to print and share. Plus one exam question in your inbox each week." />
+          <NotesForm id={`em-${n.slug}`} topic={n.slug} title="Get the full PDF" blurb="All 4 pages, free to print and share. Plus one exam question in your inbox each week." />
         </div>
       </section>
     ))}
   </div>
 
-  <dialog class="lb" id="lb" aria-label="Page preview">
+  <dialog class="lb" id="lb" aria-label="Page 1 preview">
     <div class="lb-bar">
       <span class="small" id="lb-title"></span>
-      <span class="small muted num" id="lb-pos"></span>
-      <button type="button" class="btn sm" id="lb-prev" aria-label="Previous page">←</button>
-      <button type="button" class="btn sm" id="lb-next" aria-label="Next page">→</button>
-      <button type="button" class="btn sm" id="lb-close" aria-label="Close preview">Close</button>
+      <a class="btn sm pri" id="lb-get" href="#">Get the full PDF</a>
+      <button type="button" class="btn sm" id="lb-close">Close</button>
     </div>
     <div class="lb-body"><img id="lb-img" alt="" width="1000" height="1416" /></div>
   </dialog>
-  <script type="application/json" id="lb-data" set:html={JSON.stringify(gallery)} />
 </Base>
 <style>
-  .pack{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,40px);padding:28px 0;border-top:1px solid var(--line);scroll-margin-top:72px}
+  .pack{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,40px);padding:28px 0;border-top:1px solid var(--line);scroll-margin-top:72px}
   .pack:first-of-type{margin-top:20px}
-  @media(max-width:860px){.pack{grid-template-columns:minmax(0,1fr)}}
-  .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-self:start}
-  @media(max-width:520px){.thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .thumb{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;cursor:zoom-in;text-align:left}
+  @media(max-width:700px){.pack{grid-template-columns:minmax(0,1fr)}.thumb{max-width:340px}}
+  .thumb{display:flex;flex-direction:column;gap:6px;align-self:start;padding:0;border:0;background:none;cursor:zoom-in;text-align:left}
   .thumb img{width:100%;height:auto;aspect-ratio:480/680;border:1px solid var(--line);border-radius:6px;background:#fff;transition:border-color .15s}
   .thumb:hover img{border-color:var(--muted)}
   .info h2{margin:4px 0 6px}
-  .toc{padding-left:18px;margin:0 0 12px;color:var(--muted)}
+  .inside{margin:0 0 4px;font-weight:600}
+  .toc{padding-left:18px;margin:0;color:var(--muted)}
   .toc li{margin-bottom:2px}
-  .info :global(.card){margin-top:12px}
+  .info :global(.card){margin-top:16px;max-width:460px}
   .lb{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%}
   .lb::backdrop{background:color-mix(in srgb,var(--ink) 70%,transparent)}
   .lb-bar{position:sticky;top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px max(4vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
@@ -65,28 +56,27 @@ const gallery = NOTES.map((n) => ({ slug: n.slug, title: n.title, pages: Array.f
 </style>
 <script>
   import { track } from '../scripts/site.ts';
-  type G = { slug: string; title: string; pages: string[] };
-  const data: G[] = JSON.parse(document.getElementById('lb-data')!.textContent || '[]');
   const dlg = document.getElementById('lb') as HTMLDialogElement;
   const img = document.getElementById('lb-img') as HTMLImageElement;
-  let cur: G | undefined, i = 0;
-  const paint = () => {
-    if (!cur) return;
-    img.src = cur.pages[i];
-    img.alt = `${cur.title}, page ${i + 1}`;
-    document.getElementById('lb-title')!.textContent = cur.title;
-    document.getElementById('lb-pos')!.textContent = `Page ${i + 1} of ${cur.pages.length}`;
-    // preload neighbours
-    [i - 1, i + 1].forEach((j) => { if (cur!.pages[j]) new Image().src = cur!.pages[j]; });
-  };
-  const step = (d: number) => { if (!cur) return; i = (i + d + cur.pages.length) % cur.pages.length; paint(); };
+  const get = document.getElementById('lb-get') as HTMLAnchorElement;
   document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => {
-    cur = data.find((g) => g.slug === b.dataset.open); i = Number(b.dataset.page || 0);
-    paint(); dlg.showModal(); track('notes_preview', { notes: b.dataset.open });
+    const slug = b.dataset.open!;
+    const title = b.dataset.title || '';
+    img.src = `/notes/preview/${slug}-1.webp`;
+    img.alt = `${title} revision notes, page 1`;
+    document.getElementById('lb-title')!.textContent = `${title} · page 1`;
+    get.href = `#em-${slug}`;
+    dlg.showModal();
+    track('notes_preview', { notes: slug });
   }));
-  document.getElementById('lb-prev')!.addEventListener('click', () => step(-1));
-  document.getElementById('lb-next')!.addEventListener('click', () => step(1));
+  get.addEventListener('click', () => {
+    dlg.close();
+    const id = get.getAttribute('href')!.slice(1);
+    setTimeout(() => document.getElementById(id)?.focus(), 60);
+  });
   document.getElementById('lb-close')!.addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', (e) => { if (e.target === dlg || (e.target as HTMLElement).classList.contains('lb-body')) dlg.close(); });
-  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  dlg.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t === dlg || t.classList.contains('lb-body')) dlg.close();
+  });
 </script>
