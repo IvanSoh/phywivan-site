@@ -11,7 +11,8 @@
 
 ## Content to add
 - [ ] Optional: real results + 2–3 student/parent quotes (first name and school only, with permission) to add as a Results section on `/learn-with-ivan/`.
-- [ ] Free notes PDFs in `public/notes/` (IGCSE Thermal physics, IGCSE Waves and sound, 9702 Kinematics), then set `pdf` in `src/data/notes.ts`.
+- [x] Page previews for IGCSE Thermal physics, IGCSE Waves and sound, 9702 Kinematics (`public/notes/preview/`).
+- [ ] Optional: put the PDFs in `public/notes/` and set `pdf` in `src/data/notes.ts` for direct download (currently sent by Ivan after email sign-up).
 - [ ] Nuclear physics PDF for the half-life topic (`notes_pdf`).
 
 ## Must verify before launch
