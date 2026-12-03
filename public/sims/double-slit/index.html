@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Double-slit interference simulator · phywivan</title>
+<meta name="robots" content="noindex">
+<style>
+/* Two-source (Young's double-slit) interference.
+   Left: top view of the waves from two slits (not to scale, animated).
+   Right: the screen at real scale, fringes in the light's own colour, intensity graph, mm ruler, probe P.
+   URL params: lam (nm 400–700), a (mm 0.20–1.00), D (m 1.0–3.0), ph (0 in phase | 1 antiphase), y (probe, mm), mini=1
+   postMessage out: sim-event interact | sim-state params | sim-height h.  In: {type:'theme'} */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--surface:light-dark(#f7f7f8,#16181b);--ink:light-dark(#111214,#ececee);--muted:light-dark(#62656b,#9a9da3);--line:light-dark(#e4e5e8,#2a2d31);--acc:light-dark(#34588b,#86a6d6);--on-acc:light-dark(#fff,#0e0f11);--green:light-dark(#1a7f4b,#5cc48c);--red:light-dark(#c0322f,#ef7a77);--amber:light-dark(#9a6200,#e0b04a);--lab:#0b0d10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans SC",sans-serif}
+.bench{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.in{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);background:var(--lab)}
+.fig{position:relative;min-height:380px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig+.fig{border-left:1px solid #22262c}
+.cap{position:absolute;left:8px;top:8px;font-size:12px;color:#c3c8cf;pointer-events:none;z-index:1;background:rgba(11,13,16,.78);padding:2px 6px;border-radius:4px}
+#boxS{cursor:ns-resize;touch-action:none}
+@media(max-width:700px){.in{grid-template-columns:minmax(0,1fr)}.fig{min-height:250px}#boxS{min-height:320px}.fig+.fig{border-left:0;border-top:1px solid #22262c}}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.readout div{padding:10px 14px;border-right:1px solid var(--line)}.readout div:last-child{border-right:0}
+.readout b{display:block;font-size:21px;font-weight:620;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.readout span{font-size:13px;color:var(--muted)}
+.readout small{font-size:13px;color:var(--muted);font-weight:500}
+@media(max-width:600px){.readout{grid-template-columns:repeat(2,minmax(0,1fr))}.readout div:nth-child(2){border-right:0}.readout div:nth-child(-n+2){border-bottom:1px solid var(--line)}.readout b{font-size:18px}}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 24px;padding:12px 14px;border-top:1px solid var(--line);background:var(--surface)}
+@media(max-width:560px){.controls{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;font-size:14px}
+.ctl input{grid-column:1/-1;grid-row:2}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acc);margin-top:-8.5px;border:2px solid var(--bg)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+#lam::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,#7600ed,#0028ff,#00d5ff,#1fff00,#ffef00,#ff6300,#ff0000)}
+#lam::-moz-range-track{height:4px;background:linear-gradient(90deg,#7600ed,#0028ff,#00d5ff,#1fff00,#ffef00,#ff6300,#ff0000)}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;grid-column:1/-1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:13px;color:var(--muted);margin-right:auto}
+button{font:inherit;color:inherit;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:560;font-size:14.5px}
+button:hover{border-color:var(--muted)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+:is(button,input,select,#boxS):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body.mini .bench{border:0;border-radius:0}body.mini .in{grid-template-columns:1fr}body.mini .fig{min-height:100vh}
+body.mini #boxS,body.mini .readout,body.mini .controls,body.mini .cap{display:none}
+</style>
+</head>
+<body>
+<div class="bench">
+  <div class="in">
+    <div class="fig" id="boxF"><span class="cap">Top view · not to scale</span></div>
+    <div class="fig" id="boxS" tabindex="0" role="slider" aria-label="Probe point P on the screen. Drag, or use the up and down arrow keys" aria-valuemin="-12" aria-valuemax="12"><span class="cap">Screen · real scale · drag to move P</span></div>
+  </div>
+  <div class="readout">
+    <div><b id="rX">2.60 mm</b><span>fringe separation x = λD/a</span></div>
+    <div><b id="rPD">650 nm</b><span>path difference at P <small id="rPDl"></small></span></div>
+    <div><b id="rPh">360°</b><span>phase difference at P</span></div>
+    <div><b id="rAt">Bright</b><span>at P (y = <span id="rY">2.60</span> mm)</span></div>
+  </div>
+  <div class="controls">
+    <label class="ctl" for="lam"><span>Wavelength λ</span><input id="lam" type="range" min="400" max="700" step="5" value="650"><output id="lamo"><span class="sw" id="lamsw"></span>650 nm</output></label>
+    <label class="ctl" for="a"><span>Slit separation a</span><input id="a" type="range" min="0.20" max="1.00" step="0.05" value="0.50"><output id="ao">0.50 mm</output></label>
+    <label class="ctl" for="D"><span>Slits to screen D</span><input id="D" type="range" min="1.0" max="3.0" step="0.1" value="2.0"><output id="Do">2.0 m</output></label>
+    <div class="row2">
+      <span class="hint">Sources:</span>
+      <span class="seg" role="group" aria-label="Phase of the two sources"><button type="button" id="ph0" aria-pressed="true">In phase</button><button type="button" id="ph1" aria-pressed="false">Antiphase</button></span>
+      <span class="hint"></span>
+      <button type="button" id="snap">P to next bright fringe</button>
+      <button type="button" id="play" class="pri">Pause</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const q=new URLSearchParams(location.search);
+const MINI=q.get('mini')==='1';
+const root=document.documentElement;
+if(q.get('theme')==='light'||q.get('theme')==='dark')root.dataset.theme=q.get('theme');
+if(MINI)document.body.classList.add('mini');
+const send=m=>{try{parent!==window&&parent.postMessage(m,'*')}catch(_){}};
+let interacted=false;const touched=()=>{if(!interacted){interacted=true;send({type:'sim-event',name:'interact'})}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- state (SI inside, display units outside) ---------- */
+const DEF={lam:650,a:0.50,D:2.0,ph:0,y:null};
+const num=(k,lo,hi,d)=>{const v=parseFloat(q.get(k));return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+const s={lam:num('lam',400,700,DEF.lam),a:num('a',0.2,1.0,DEF.a),D:num('D',1.0,3.0,DEF.D),ph:q.get('ph')==='1'?1:0,y:null,run:!reduce,t:0};
+const YMAX=12; // mm shown each side of the centre
+const xmm=()=>s.lam*1e-6*s.D*1e3/s.a; // λD/a in mm  (λ nm→mm: ×1e-6; D m→mm: ×1e3)
+s.y=num('y',-YMAX,YMAX,NaN);if(!Number.isFinite(s.y))s.y=Math.min(YMAX,xmm()*(s.ph?0.5:1));
+
+/* exact path difference S2P − S1P in nm, for P at height y (mm) on the screen */
+function pathDiff(ymm){const a=s.a,D=s.D*1e3,r1=Math.hypot(D,ymm-a/2),r2=Math.hypot(D,ymm+a/2);return (r2-r1)*1e6}
+/* total phase difference (rad) = path part + source part */
+const phase=ymm=>2*Math.PI*pathDiff(ymm)/s.lam+(s.ph?Math.PI:0);
+const inten=ymm=>Math.cos(phase(ymm)/2)**2;
+
+/* ---------- colour of light ---------- */
+function rgb(w){let r=0,g=0,b=0;
+  if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else{r=1}
+  const f=w<420?.3+.7*(w-380)/40:1;const c=v=>Math.round(255*Math.pow(v*f,.8));return [c(r),c(g),c(b)]}
+
+/* ---------- canvases ---------- */
+const cF=document.createElement('canvas');$('#boxF').appendChild(cF);
+const cS=document.createElement('canvas');$('#boxS').appendChild(cS);
+const fit=c=>{const r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return[x,W,H]};
+
+/* field: low-res grid rendered to an offscreen canvas, then scaled up */
+const CELL=3;let grid=null;
+const off=document.createElement('canvas');const ox=off.getContext('2d');
+function geom(W,H){
+  const sx=Math.round(W*.16), cy=H/2;
+  const as=18+(s.a-0.2)/0.8*72;           // slit separation on screen (px), not to scale
+  const ls=7+(s.lam-400)/300*7;           // wavelength on screen (px), not to scale
+  const scr=Math.round(sx+(0.35+0.65*(s.D-1)/2)*(W-sx-16)); // screen moves with D: 1 m → 35 %, 3 m → full width
+  return {sx,cy,as,ls,scr};
+}
+function buildGrid(W,H){
+  const g=geom(W,H),cols=Math.ceil(W/CELL),rows=Math.ceil(H/CELL);
+  const r1=new Float32Array(cols*rows),r2=new Float32Array(cols*rows),amp=new Float32Array(cols*rows),zone=new Uint8Array(cols*rows);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=i*CELL+CELL/2,y=j*CELL+CELL/2,k=j*cols+i;
+    if(x<g.sx){zone[k]=1;r1[k]=x}else if(x>g.scr){zone[k]=0}else{zone[k]=2;
+      const d1=Math.hypot(x-g.sx,y-(g.cy-g.as/2)),d2=Math.hypot(x-g.sx,y-(g.cy+g.as/2));r1[k]=d1;r2[k]=d2;amp[k]=1/Math.sqrt(1+(d1+d2)/160)}}
+  off.width=cols;off.height=rows;grid={g,cols,rows,r1,r2,amp,zone,img:ox.createImageData(cols,rows),W,H};
+}
+function drawField(){
+  if(!cF.clientWidth)return;
+  const [x,W,H]=fit(cF);
+  if(!grid||grid.W!==W||grid.H!==H)buildGrid(W,H);
+  const {g,cols,rows,r1,r2,amp,zone,img}=grid,d=img.data,[R,G,B]=rgb(s.lam);
+  const k=2*Math.PI/g.ls,wt=s.t*2*Math.PI*1.4,p0=s.ph?Math.PI:0;
+  for(let i=0;i<cols*rows;i++){let v=0;const z=zone[i];
+    if(z===1)v=Math.max(0,Math.cos(k*r1[i]-wt))*.75;
+    else if(z===2){v=(Math.cos(k*r1[i]-wt)+Math.cos(k*r2[i]-wt+p0))*amp[i];v=Math.max(0,v)/1.6;if(v>1)v=1}
+    const o=i*4;d[o]=11+R*v;d[o+1]=13+G*v;d[o+2]=16+B*v;d[o+3]=255}
+  ox.putImageData(img,0,0);
+  x.imageSmoothingEnabled=true;x.drawImage(off,0,0,cols*CELL,rows*CELL);
+  // barrier with two slits
+  x.fillStyle='#c9ced6';const gap=4;
+  const y1=g.cy-g.as/2,y2=g.cy+g.as/2;
+  x.fillRect(g.sx-2,0,4,y1-gap);x.fillRect(g.sx-2,y1+gap,4,y2-y1-2*gap);x.fillRect(g.sx-2,y2+gap,4,H-y2-gap);
+  // screen
+  x.fillStyle='#e8ebf0';x.fillRect(g.scr,0,3,H);
+  // labels
+  x.font='12px -apple-system,system-ui,sans-serif';x.fillStyle='#cfd5dd';x.textAlign='right';
+  x.fillText('S₁',g.sx-6,y1+4);x.fillText('S₂',g.sx-6,y2+4);
+  // a bracket
+  x.strokeStyle='#9aa1ab';x.lineWidth=1;x.beginPath();x.moveTo(g.sx+8,y1);x.lineTo(g.sx+12,y1);x.lineTo(g.sx+12,y2);x.lineTo(g.sx+8,y2);x.stroke();
+  x.textAlign='left';x.fillStyle='#cfd5dd';x.fillText('a',g.sx+16,g.cy+4);
+  // D arrow along bottom
+  const yb=H-16;x.beginPath();x.moveTo(g.sx,yb);x.lineTo(g.scr,yb);x.stroke();
+  [g.sx,g.scr].forEach(px=>{x.beginPath();x.moveTo(px,yb-4);x.lineTo(px,yb+4);x.stroke()});
+  x.textAlign='center';x.fillText('D',(g.sx+g.scr)/2,yb-6);
+  // probe P and the two paths
+  const py=g.cy-(s.y/YMAX)*(H/2-14);
+  x.setLineDash([4,3]);x.strokeStyle='rgba(255,255,255,.55)';
+  x.beginPath();x.moveTo(g.sx,y1);x.lineTo(g.scr,py);x.moveTo(g.sx,y2);x.lineTo(g.scr,py);x.stroke();x.setLineDash([]);
+  x.fillStyle='#fff';x.beginPath();x.arc(g.scr+1.5,py,4,0,7);x.fill();
+  x.textAlign='right';x.fillText('P',g.scr-6,py-6);
+}
+function drawScreen(){
+  if(MINI||!cS.clientWidth)return;
+  const [x,W,H]=fit(cS);x.fillStyle='#0b0d10';x.fillRect(0,0,W,H);
+  const top=54,bot=H-14,mid=(top+bot)/2,half=(bot-top)/2;
+  const Y=ymm=>mid-(ymm/YMAX)*half, toMM=py=>-(py-mid)/half*YMAX;
+  const L=44,SW=Math.min(70,W*.24),GX=L+SW+14,GW=W-GX-16;const [R,G,B]=rgb(s.lam);
+  // fringe strip, one row per pixel
+  for(let py=Math.floor(top);py<=bot;py++){const I=inten(toMM(py));x.fillStyle=`rgb(${R*I|0},${G*I|0},${B*I|0})`;x.fillRect(L,py,SW,1)}
+  x.strokeStyle='#2a2f36';x.strokeRect(L-.5,top-.5,SW+1,bot-top+1);
+  // ruler
+  x.font='11px -apple-system,system-ui,sans-serif';x.fillStyle='#9aa1ab';x.strokeStyle='#4a515b';x.textAlign='right';
+  for(let m=-YMAX;m<=YMAX;m+=2){const py=Y(m);x.beginPath();x.moveTo(L-(m%4===0?8:5),py);x.lineTo(L-1,py);x.stroke();if(m%4===0)x.fillText(m===0?'0':String(m),L-11,py+4)}
+  x.textAlign='left';x.fillText('y / mm',4,top-10);
+  // intensity graph
+  x.strokeStyle='#2a2f36';x.beginPath();x.moveTo(GX,top);x.lineTo(GX,bot);x.stroke();
+  x.fillStyle='#9aa1ab';x.fillText('intensity →',GX,top-10);
+  x.strokeStyle=`rgb(${R},${G},${B})`;x.lineWidth=1.6;x.beginPath();
+  for(let py=top;py<=bot;py++){const I=inten(toMM(py)),px=GX+I*GW;py===top?x.moveTo(px,py):x.lineTo(px,py)}x.stroke();x.lineWidth=1;
+  // fringe separation bracket between two neighbouring maxima nearest the centre (above it)
+  const X=xmm(),y0=s.ph?X/2:0,y1=y0+X;
+  if(Y(y1)>top+4){const bx=GX+GW-4,a0=Y(y0),a1=Y(y1);x.strokeStyle='#cfd5dd';x.beginPath();x.moveTo(bx-6,a0);x.lineTo(bx,a0);x.lineTo(bx,a1);x.lineTo(bx-6,a1);x.stroke();
+    x.textAlign='right';x.fillStyle='#e8ebf0';x.fillText('x',bx-8,(a0+a1)/2+4)}
+  // probe line
+  const py=Y(s.y);x.strokeStyle='#fff';x.setLineDash([4,3]);x.beginPath();x.moveTo(L-4,py);x.lineTo(W-6,py);x.stroke();x.setLineDash([]);
+  x.fillStyle='#fff';x.beginPath();x.arc(L+SW/2,py,4,0,7);x.fill();x.textAlign='left';x.fillText('P',L+SW+3,py-5);
+  $('#boxS').setAttribute('aria-valuenow',s.y.toFixed(2));
+}
+function fmt(v,dp){return v.toFixed(dp)}
+function readout(){
+  const X=xmm(),pd=pathDiff(s.y),inL=pd/s.lam,phDeg=((phase(s.y)*180/Math.PI)%360+360)%360,I=inten(s.y);
+  $('#rX').textContent=(X<1?X.toFixed(2):X<10?X.toFixed(2):X.toFixed(1))+' mm';
+  $('#rPD').textContent=Math.round(pd)+' nm';
+  $('#rPDl').textContent='= '+inL.toFixed(2)+' λ';
+  $('#rPh').textContent=(Math.round(phDeg)%360)+'°';
+  const at=$('#rAt');at.textContent=I>0.93?'Bright':I<0.07?'Dark':'In between';
+  at.style.color=I>0.93?'var(--green)':I<0.07?'var(--red)':'var(--amber)';
+  $('#rY').textContent=s.y.toFixed(2);
+  const [R,G,B]=rgb(s.lam);$('#lamsw').style.background=`rgb(${R},${G},${B})`;
+  $('#lamo').lastChild.textContent=s.lam+' nm';$('#ao').textContent=s.a.toFixed(2)+' mm';$('#Do').textContent=s.D.toFixed(1)+' m';
+}
+const state=()=>send({type:'sim-state',params:`lam=${s.lam}&a=${s.a.toFixed(2)}&D=${s.D.toFixed(1)}&ph=${s.ph}&y=${s.y.toFixed(2)}`});
+function redraw(rebuild){if(rebuild)grid=null;drawField();drawScreen();readout()}
+
+/* ---------- controls ---------- */
+$('#lam').value=s.lam;$('#a').value=s.a;$('#D').value=s.D;
+const setPh=v=>{s.ph=v;$('#ph0').setAttribute('aria-pressed',String(!v));$('#ph1').setAttribute('aria-pressed',String(!!v))};setPh(s.ph);
+$('#lam').addEventListener('input',e=>{touched();s.lam=+e.target.value;redraw(true);state()});
+$('#a').addEventListener('input',e=>{touched();s.a=+e.target.value;redraw(true);state()});
+$('#D').addEventListener('input',e=>{touched();s.D=+e.target.value;redraw(true);state()});
+$('#ph0').addEventListener('click',()=>{touched();setPh(0);redraw();state()});
+$('#ph1').addEventListener('click',()=>{touched();setPh(1);redraw();state()});
+$('#snap').addEventListener('click',()=>{touched();const X=xmm(),off=s.ph?X/2:0;let n=Math.floor((s.y-off)/X+1e-6)+1;let y=off+n*X;if(y>YMAX)y=off+Math.ceil((-YMAX-off)/X)*X;s.y=y;redraw();state()});
+$('#play').addEventListener('click',()=>{touched();s.run=!s.run;$('#play').textContent=s.run?'Pause':'Play';if(s.run)loop()});
+$('#reset').addEventListener('click',()=>{touched();s.lam=DEF.lam;s.a=DEF.a;s.D=DEF.D;setPh(0);$('#lam').value=s.lam;$('#a').value=s.a;$('#D').value=s.D;s.y=xmm();redraw(true);state()});
+$('#play').textContent=s.run?'Pause':'Play';
+
+/* probe: drag on the screen panel, or arrow keys */
+const box=$('#boxS');let drag=false;
+const setY=e=>{const r=cS.getBoundingClientRect(),top=54,bot=r.height-14,mid=(top+bot)/2,half=(bot-top)/2;
+  s.y=Math.max(-YMAX,Math.min(YMAX,-((e.clientY-r.top)-mid)/half*YMAX));redraw();};
+box.addEventListener('pointerdown',e=>{touched();drag=true;box.setPointerCapture(e.pointerId);setY(e)});
+box.addEventListener('pointermove',e=>{if(drag)setY(e)});
+box.addEventListener('pointerup',()=>{if(drag){drag=false;state()}});
+box.addEventListener('keydown',e=>{const st=e.shiftKey?1:0.1;if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();touched();s.y=Math.max(-YMAX,Math.min(YMAX,s.y+(e.key==='ArrowUp'?st:-st)));redraw();state()}});
+
+/* animation */
+let last=0;
+function loop(ts){if(!s.run)return;if(ts){if(last)s.t+=Math.min(.05,(ts-last)/1000);last=ts}drawField();requestAnimationFrame(loop)}
+addEventListener('message',e=>{const d=e.data;if(d&&d.type==='theme'&&(d.theme==='light'||d.theme==='dark')){root.dataset.theme=d.theme;redraw()}});
+const ro=new ResizeObserver(()=>{redraw(true);if(!MINI)send({type:'sim-height',h:document.body.scrollHeight})});ro.observe(document.body);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>redraw());
+document.addEventListener('visibilitychange',()=>{last=0});
+
+redraw(true);state();if(s.run)requestAnimationFrame(loop);
+
+/* test hook for QA */
+window.__sim={s,xmm,pathDiff,inten};
+}
+</script>
+</body>
+</html>
