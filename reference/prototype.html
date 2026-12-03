@@ -424,7 +424,7 @@ $('#reset').addEventListener('click',()=>{lab.stop();lab.reset();$('#play').text
 $('#stepH').addEventListener('click',()=>{lab.stop();$('#play').textContent='Play';if(lab.t>=6*lab.T-1e-9)return;const tgt=Math.min(6*lab.T,(Math.floor(lab.t/lab.T+1e-6)+1)*lab.T);while(lab.t<tgt-1e-9)lab.advance(Math.min(.05,tgt-lab.t));lab.draw();fmt(lab)});
 $('#hl').addEventListener('input',e=>{lab.T=+e.target.value;$('#hlo').textContent=lab.T.toFixed(1)+' s';lab.stop();lab.reset();$('#play').textContent='Play'});
 $('#n0').addEventListener('change',e=>{lab.N0=+e.target.value;lab.stop();lab.reset();$('#play').textContent='Play'});
-$('#share').addEventListener('click',async()=>{const u=`https://phywivan.co/lab/radioactive-decay?hl=${lab.T}&n=${lab.N0}`;try{await navigator.clipboard.writeText(u);toast('Copied: '+u)}catch(_){toast(u)}});
+$('#share').addEventListener('click',async()=>{const u=`https://phywivan.pro/lab/radioactive-decay?hl=${lab.T}&n=${lab.N0}`;try{await navigator.clipboard.writeText(u);toast('Copied: '+u)}catch(_){toast(u)}});
 
 /* routing */
 let cur='home';

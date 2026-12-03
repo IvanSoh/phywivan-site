@@ -1,6 +1,6 @@
-# Build brief: phywivan.co (Phase 1)
+# Build brief: phywivan.pro (Phase 1)
 
-You are building **phywivan.co**, a free interactive physics resource site for Cambridge IGCSE 0625, Edexcel IGCSE and A-Level 9702 students, made by Mr Ivan Soh (physics teacher, VBest tuition centre, Selangor, Malaysia). Handle: #phywivan.
+You are building **phywivan.pro**, a free interactive physics resource site for Cambridge IGCSE 0625, Edexcel IGCSE and A-Level 9702 students, made by Mr Ivan Soh (physics teacher, VBest tuition centre, Selangor, Malaysia). Handle: #phywivan.
 
 ## Why the site exists
 1. **Marketing funnel:** Threads posts link to individual simulator pages, which lead to free notes (email capture) and then to paid classes ("Learn with Ivan").
@@ -13,7 +13,7 @@ You are building **phywivan.co**, a free interactive physics resource site for C
 - **Astro** (latest stable), static output, TypeScript, no UI framework unless a component really needs one
 - Plain scoped CSS with design tokens. No Tailwind.
 - Content in **Astro content collections** (markdown + frontmatter)
-- Host: **Cloudflare Pages**, connected to this GitHub repo; custom domain **phywivan.co**
+- Host: **Cloudflare Pages**, connected to this GitHub repo; custom domain **phywivan.pro**
 - Node LTS; `npm run build` outputs to `dist/`
 
 ## Design system: "Quiet Monochrome" (non-negotiable)
@@ -60,7 +60,7 @@ Sidebar on desktop, stacked below the content on mobile:
 
 ### Simulators
 - Each simulator is a self-contained HTML file in `public/sims/<slug>/index.html`, embedded in the Learn tab with a responsive `<iframe>`.
-- State comes in through URL params passed to the iframe (e.g. `?hl=4&n=400`). "Share this setup" copies `https://phywivan.co/<topic-url>?hl=4&n=400`, and the topic page forwards its query string to the iframe.
+- State comes in through URL params passed to the iframe (e.g. `?hl=4&n=400`). "Share this setup" copies `https://phywivan.pro/<topic-url>?hl=4&n=400`, and the topic page forwards its query string to the iframe.
 - The simulator posts `{type:'sim-event', name:'interact'}` to the parent on first interaction, so analytics can count it.
 - The simulator follows the parent's theme (light/dark), received by postMessage.
 - **Phase 1:** port the radioactive-decay simulator from the prototype into `public/sims/radioactive-decay/`.
@@ -153,7 +153,7 @@ Copy the prototype: 3 class options, a Results section, a FAQ for parents, and a
 6. Run `npm run build` and fix every error and warning except the unverified-syllabus list.
 7. Check the built site at 360px, 768px and 1280px in light and dark mode. Use Playwright screenshots if available.
 8. Commit with clear messages and push to `main`.
-9. **Tell me exactly** which Cloudflare Pages settings to enter, and how to attach `phywivan.co` as the custom domain.
+9. **Tell me exactly** which Cloudflare Pages settings to enter, and how to attach `phywivan.pro` as the custom domain.
    - Settings: framework preset, build command, output directory, Node version.
    - Then stop and wait for my review before Phase 2.
 

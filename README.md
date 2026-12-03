@@ -1,4 +1,4 @@
-# phywivan.co
+# phywivan.pro
 
 Free interactive physics for Cambridge IGCSE 0625, Edexcel IGCSE and A-Level 9702, by Mr Ivan Soh.
 Astro static site, deployed on Cloudflare Pages.
@@ -54,7 +54,7 @@ The project is connected in Cloudflare → Workers & Pages → `phywivan-site` �
 | Root directory | `/` |
 
 `wrangler.jsonc` tells Cloudflare to serve `dist/` (with `404.html` for missing pages; `public/_headers` is applied).
-Custom domain: project → Settings → Domains & Routes → Add → Custom domain → `phywivan.co`.
+Custom domain: project → Settings → Domains & Routes → Add → Custom domain → `phywivan.pro`.
 Every push to `main` redeploys automatically.
 
 ## Analytics events

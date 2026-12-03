@@ -3,7 +3,7 @@
 
 export const SITE = {
   name: 'phywivan',
-  url: 'https://phywivan.co',
+  url: 'https://phywivan.pro',
   tagline: 'Physics you can play with, mapped to your exam.',
   description:
     'Free interactive physics simulators, notes and exam questions for Cambridge IGCSE 0625, Edexcel IGCSE and A-Level 9702. Built by Mr Ivan Soh.',
