@@ -81,14 +81,23 @@ $$<HTMLFormElement>('form[data-email-form]').forEach((f) => {
     const action = f.dataset.action || '';
     if (!action || action === 'TODO') { msg(f, 'Thanks! Sign-ups open very soon. This form is not connected yet.', 'warn'); return; }
     const data = new FormData(f);
+    if (data.get('_honey')) return; // bot
     Object.entries(utm()).forEach(([k, v]) => data.set(k, v));
+    data.set('page', location.pathname);
+    data.set('_subject', `phywivan notes sign-up: ${f.dataset.topic || 'notes'}`);
+    data.set('_template', 'table');
+    const btn = f.querySelector<HTMLButtonElement>('button[type=submit]');
+    if (btn) btn.disabled = true;
     try {
-      await fetch(action, { method: 'POST', body: data, mode: 'no-cors' });
-      msg(f, 'Done. Check your inbox for the PDF.', 'ok');
+      const r = await fetch(action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      if (!r.ok) throw new Error(String(r.status));
+      msg(f, "Done. Mr Ivan will send the PDF to your inbox.", 'ok');
       track('notes_signup', { topic: f.dataset.topic });
       f.reset();
     } catch (_) {
       msg(f, 'Something went wrong. Please try again in a minute.', 'warn');
+    } finally {
+      if (btn) btn.disabled = false;
     }
   });
 });

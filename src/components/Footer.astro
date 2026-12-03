@@ -12,7 +12,7 @@ const year = new Date().getFullYear();
       <a href={SITE.socials.tiktok}>TikTok @mr.ivan.soh</a>
       {isSet(SITE.socials.youtube) && <a href={SITE.socials.youtube}>YouTube</a>}
     </div>
-    <div><b>Classes</b><a href="/learn-with-ivan/">Learn with Ivan</a><a href="/about/">About</a><a href={SITE.author.worksForUrl}>VBest tuition centre</a></div>
+    <div><b>Classes</b><a href="/learn-with-ivan/">Learn with Ivan</a><a href={`https://wa.me/${SITE.whatsapp}`} data-track="whatsapp_click" data-track-where="footer">WhatsApp {SITE.whatsappDisplay}</a><a href="/about/">About</a><a href={SITE.author.worksForUrl}>VBest tuition centre</a></div>
   </div>
   <div class="wrap legal">© {year} Ivan Soh · #phywivan · Exam-style questions on this site are original and not taken from Cambridge or Pearson papers.</div>
 </footer>

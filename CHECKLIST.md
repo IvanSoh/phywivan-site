@@ -1,8 +1,10 @@
 # Launch checklist
 
 ## Values only Ivan can supply (`src/config/site.ts`)
-- [ ] `whatsapp`: WhatsApp number, digits only, e.g. `60123456789`. Until then the trial form says "opens very soon".
-- [ ] `emailFormAction`: form endpoint from Brevo or MailerLite. Until then email forms say "not connected yet".
+- [x] `whatsapp`: 60176618180
+- [x] `emailFormAction`: FormSubmit → mrivansoh@gmail.com
+- [ ] Activate FormSubmit: submit one notes form on the live site, click the confirmation link in Gmail, then swap the email in `emailFormAction` for the random alias FormSubmit sends.
+- [ ] Later: move to MailerLite/Brevo when you want automatic PDF delivery and the weekly email (FormSubmit only forwards sign-ups to your inbox).
 - [ ] `analytics.cloudflareToken`: Cloudflare Web Analytics token (pageviews).
 - [ ] `analytics.plausibleDomain` (optional): custom events need a tool that records them, e.g. Plausible or GA4. Pageview-only analytics won't show sim interactions or sign-ups.
 - [ ] `socials.youtube`: Mr Ivan Soh Physics channel URL.

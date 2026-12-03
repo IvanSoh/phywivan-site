@@ -17,11 +17,14 @@ export const SITE = {
   },
 
   // WhatsApp number in international format, digits only, e.g. '60123456789'.
-  whatsapp: 'TODO', // TODO: Ivan's WhatsApp number
+  whatsapp: '60176618180',
+  whatsappDisplay: '017-661 8180',
 
-  // Email capture. Paste the form action URL from Brevo or MailerLite.
-  // While this is 'TODO', forms show a "not connected yet" message instead of posting.
-  emailFormAction: 'TODO', // TODO: email provider form endpoint
+  // Email capture. Currently FormSubmit (free email relay): every sign-up is emailed to Ivan.
+  // After the first submission FormSubmit emails an activation link, then a random alias:
+  // replace the address below with https://formsubmit.co/ajax/<alias> to hide the email from page source.
+  // To move to Brevo/MailerLite later, paste that provider's endpoint here.
+  emailFormAction: 'https://formsubmit.co/ajax/mrivansoh@gmail.com',
 
   analytics: {
     // Cloudflare Web Analytics token (pageviews). Dashboard > Analytics & Logs > Web Analytics.
