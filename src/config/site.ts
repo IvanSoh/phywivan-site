@@ -12,7 +12,8 @@ export const SITE = {
     displayName: 'Mr Ivan Soh',
     jobTitle: 'Physics teacher and Branch Principal',
     worksFor: 'VBest',
-    worksForUrl: 'https://www.vbest.edu.my',
+    worksForUrl: 'https://vbest.edu.my',
+    profileUrl: 'https://www.vip.edu.my/topic/teacher/mr-ivan/',
     location: 'Selangor, Malaysia',
   },
 

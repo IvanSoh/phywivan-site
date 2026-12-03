@@ -52,7 +52,7 @@ const jsonld = [
     teaches: d.definitions.map((x) => x.term),
     isAccessibleForFree: true,
     inLanguage: 'en',
-    author: { '@type': 'Person', name: SITE.author.name, url: new URL('/about/', SITE.url).href },
+    author: { '@type': 'Person', name: SITE.author.name, url: SITE.author.profileUrl },
   },
   ...(d.faq.length
     ? [{

@@ -4,7 +4,7 @@ import { SITE } from '../config/site';
 const person = {
   '@context': 'https://schema.org', '@type': 'Person', name: SITE.author.name, jobTitle: SITE.author.jobTitle,
   worksFor: { '@type': 'Organization', name: SITE.author.worksFor, url: SITE.author.worksForUrl },
-  url: new URL('/about/', SITE.url).href, knowsAbout: ['Physics', 'Cambridge IGCSE Physics 0625', 'Cambridge A Level Physics 9702', 'Edexcel IGCSE Physics'],
+  url: SITE.author.profileUrl, knowsAbout: ['Physics', 'Cambridge IGCSE Physics 0625', 'Cambridge A Level Physics 9702', 'Edexcel IGCSE Physics'],
   sameAs: [SITE.socials.threads, SITE.socials.instagram, SITE.socials.tiktok],
 };
 const faq = [
@@ -24,12 +24,8 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
     <div class="plans">
       <div class="card plan best"><span class="chip acc">Most students start here</span><h3>Weekly group class</h3><p class="small muted" style="margin:0">IGCSE 0625 / Edexcel, A-Level 9702</p><ul><li>Full syllabus across the year</li><li>Exclusive-edition notes</li><li>Lesson recordings</li></ul><a class="btn pri" href="#book">Book a trial class</a></div>
       <div class="card plan"><h3>1-to-1 tuition</h3><p class="small muted" style="margin:0">Any syllabus, any time zone</p><ul><li>Your weak topics first</li><li>Marked past-paper answers</li><li>Flexible schedule</li></ul><a class="btn" href="#book">Ask about slots</a></div>
-      <div class="card plan"><h3>Exam intensive</h3><p class="small muted" style="margin:0">Before May/June and Oct/Nov</p><ul><li>Paper 5 and Paper 6 practicals</li><li>Prediction papers</li><li>Common-mistake drills</li></ul><a class="btn" href="#book">Get the next dates</a></div>
+      <div class="card plan"><h3>Exam intensive</h3><p class="small muted" style="margin:0">Before May/June and Oct/Nov</p><ul><li>Common-mistake drills</li><li>Revision of every topic</li><li>Easier methods for the hard topics</li></ul><a class="btn" href="#book">Get the next dates</a></div>
     </div>
-  </div>
-  <div class="wrap band rule">
-    <h2>Results</h2>
-    <div class="slot" style="margin-top:12px">Real results go here: grade distribution, before/after grades, and 3 quotes with first name and school only.</div>
   </div>
   <div class="wrap band rule" id="book">
     <div class="grid2">

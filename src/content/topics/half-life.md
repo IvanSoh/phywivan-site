@@ -4,7 +4,7 @@ slug: half-life
 canonical_syllabus: igcse-0625
 chapter: nuclear-physics
 syllabi:
-  - { code: "0625", section: "5.2.4", verified: false }
+  - { code: "0625", section: "5.2", verified: true }
   - { code: "Edexcel", section: "7", verified: false }
   - { code: "9702", section: "23.2", verified: false }
 sim: radioactive-decay
