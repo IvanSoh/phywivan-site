@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+const all = (await getCollection('guides')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const groups = [
+  { label: 'IGCSE', items: all.filter((g) => g.data.level === 'IGCSE' || g.data.level === 'IGCSE and A-Level') },
+  { label: 'A-Level', items: all.filter((g) => g.data.level === 'A-Level' || g.data.level === 'IGCSE and A-Level') },
+];
+---
+<Base title="Physics revision guides for IGCSE and A-Level" description="Clear, exam-focused physics guides by Mr Ivan Soh: half-life, double-slit interference, SUVAT, specific heat capacity, equations lists and revision plans." crumbs={[{ name: 'Guides', url: '/guides/' }]}>
+  <div class="wrap band">
+    <h1>Physics guides</h1>
+    <p class="lead">Short, exam-focused guides written by a physics teacher. Each one links to a simulator or a free notes pack so you can practise straight away.</p>
+    {groups.map((g) => (
+      <section class="grp">
+        <h2>{g.label}</h2>
+        <div class="list">
+          {g.items.map((x) => (
+            <a class="item" href={`/guides/${x.data.slug}/`}>
+              <b>{x.data.title}</b>
+              <span class="muted small">{x.data.description}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .grp{margin-top:28px}
+  .list{border-top:1px solid var(--line);margin-top:8px}
+  .item{display:flex;flex-direction:column;gap:2px;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;transition:background .15s}
+  .item:hover{background:var(--surface)}
+  .item b{font-weight:600}
+</style>

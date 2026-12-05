@@ -4,6 +4,9 @@ import SimFrame from '../components/SimFrame.astro';
 import TopicList from '../components/TopicList.astro';
 import { NOTES, pageImg } from '../data/notes';
 import { SITE } from '../config/site';
+import { getCollection } from 'astro:content';
+const picks = ['how-to-calculate-half-life','youngs-double-slit-experiment','suvat-equations','specific-heat-capacity','igcse-physics-equations','how-to-revise-igcse-physics'];
+const guides = (await getCollection('guides')).filter((g) => picks.includes(g.data.slug)).sort((a, b) => picks.indexOf(a.data.slug) - picks.indexOf(b.data.slug));
 const jsonld = [{
   '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, description: SITE.description,
   author: { '@type': 'Person', name: SITE.author.name },
@@ -59,8 +62,23 @@ const jsonld = [{
       ))}
     </div>
   </div>
+
+  <div class="wrap band rule">
+    <div class="ghead"><h2>Popular guides</h2><a class="small" href="/guides/">All guides →</a></div>
+    <div class="glist">
+      {guides.map((g) => (
+        <a class="gitem" href={`/guides/${g.data.slug}/`}><span class="small muted">{g.data.level}</span><b>{g.data.title}</b></a>
+      ))}
+    </div>
+  </div>
 </Base>
 <style>
+  .ghead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .glist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+  @media(max-width:820px){.glist{grid-template-columns:minmax(0,1fr)}}
+  .gitem{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;text-decoration:none;transition:border-color .15s}
+  .gitem:hover{border-color:var(--muted)}
+  .gitem b{font-weight:600;line-height:1.35}
   .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:center}
   @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
   .search{display:flex;gap:8px;margin-top:20px;max-width:460px}

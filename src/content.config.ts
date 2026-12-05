@@ -56,4 +56,20 @@ const topics = defineCollection({
   }),
 });
 
-export const collections = { topics };
+const guides = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(), // meta description, ~150 chars
+    slug: z.string(),
+    published: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    level: z.enum(['IGCSE', 'A-Level', 'IGCSE and A-Level']),
+    lab: z.object({ url: z.string(), label: z.string() }).optional(),
+    notes: z.string().optional(), // slug in src/data/notes.ts
+    related: z.array(z.string()).default([]),
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+  }),
+});
+
+export const collections = { topics, guides };
