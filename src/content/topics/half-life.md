@@ -5,8 +5,8 @@ canonical_syllabus: igcse-0625
 chapter: nuclear-physics
 syllabi:
   - { code: "0625", section: "5.2", verified: true }
-  - { code: "Edexcel", section: "7", verified: false }
-  - { code: "9702", section: "23.2", verified: false }
+  - { code: "Edexcel", section: "7b", verified: true }
+  - { code: "9702", section: "23.2", verified: true }
 sim: radioactive-decay
 sim_params: "hl=4&n=400"
 summary: Watch hundreds of nuclei decay at random, see why the number left always halves in the same time, and practise the half-life questions examiners love.

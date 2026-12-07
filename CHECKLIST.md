@@ -18,7 +18,6 @@
 ## Must verify before launch
 - [ ] Syllabus section numbers (the build prints the list). Check each against the current official syllabus and set `verified: true`:
   - half-life: Edexcel § 7, 9702 § 23.2 (0625 § 5.2 confirmed)
-  - solar-system and stars-and-universe: Edexcel § 8 (0625 § 6.1 and 6.2 confirmed)
   - momentum 0625 § 1.6, energy-stores 0625 § 1.7, particle-model 0625 § 2.1, wave-properties 0625 § 3.1
   - beta-minus-decay 9702 § 23.1, lenzs-law 9702 § 20.5, potentiometer 9702 § 10.3
 - [ ] Past-paper table for half-life: add real paper / session / question rows and links, then set `verified: true` per row. Until then the tab shows "being checked".

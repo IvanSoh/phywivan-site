@@ -5,7 +5,7 @@ canonical_syllabus: igcse-0625
 chapter: space-physics
 syllabi:
   - { code: "0625", section: "6.1", verified: true }
-  - { code: "Edexcel", section: "8", verified: false }
+  - { code: "Edexcel", section: "8b", verified: true }
 sim: solar-system
 sim_params: "mode=planets&p=2&spd=40"
 summary: Watch the eight planets orbit at their real periods, read off r, T and v = 2πr/T for any planet, then switch to an elliptical orbit and see why a comet speeds up near the Sun.

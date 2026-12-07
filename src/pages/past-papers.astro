@@ -1,0 +1,121 @@
+---
+import Base from '../layouts/Base.astro';
+import { allTopics, inSyllabus, topicUrl } from '../lib/topics';
+import { SYLLABI } from '../data/syllabi';
+
+const all = await allTopics();
+
+const PAPERS: Record<string, { official: { label: string; url: string }[]; note: string; papers: [string, string, string, string][] }> = {
+  'igcse-0625': {
+    official: [
+      { label: 'Cambridge 0625 past papers', url: 'https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-igcse-physics-0625/past-papers/' },
+    ],
+    note: 'Cambridge publishes a selection of recent papers and the specimen papers publicly. Schools can download every series from the Cambridge School Support Hub.',
+    papers: [
+      ['Paper 1', 'Multiple Choice (Core)', '45 min', '40'],
+      ['Paper 2', 'Multiple Choice (Extended)', '45 min', '40'],
+      ['Paper 3', 'Theory (Core)', '1 h 15 min', '80'],
+      ['Paper 4', 'Theory (Extended)', '1 h 15 min', '80'],
+      ['Paper 5', 'Practical Test', '1 h 15 min', '40'],
+      ['Paper 6', 'Alternative to Practical', '1 h', '40'],
+    ],
+  },
+  'edexcel-igcse': {
+    official: [
+      { label: 'Pearson 4PH1 exam materials', url: 'https://qualifications.pearson.com/en/qualifications/edexcel-international-gcses/international-gcse-physics-2017.coursematerials.html#filterQuery=category:Pearson-UK:Category%2FExam-materials' },
+    ],
+    note: 'Pearson publishes question papers, mark schemes and examiner reports on its qualification page. The most recent series is released after a delay.',
+    papers: [
+      ['Paper 1P', 'All topics, core content', '2 h', '110'],
+      ['Paper 2P', 'All topics, including the bold and P content', '1 h 15 min', '70'],
+    ],
+  },
+  'a-level-9702': {
+    official: [
+      { label: 'Cambridge 9702 past papers', url: 'https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-physics-9702/past-papers/' },
+    ],
+    note: 'Cambridge publishes a selection of recent papers and the specimen papers publicly. Schools can download every series from the Cambridge School Support Hub.',
+    papers: [
+      ['Paper 1', 'Multiple Choice (AS)', '1 h 15 min', '40'],
+      ['Paper 2', 'AS Level Structured Questions', '1 h 15 min', '60'],
+      ['Paper 3', 'Advanced Practical Skills (AS)', '2 h', '40'],
+      ['Paper 4', 'A Level Structured Questions', '2 h', '100'],
+      ['Paper 5', 'Planning, Analysis and Evaluation', '1 h 15 min', '30'],
+    ],
+  },
+};
+const order = ['igcse-0625', 'edexcel-igcse', 'a-level-9702'];
+---
+<Base
+  title="Physics past papers: IGCSE 0625, Edexcel 4PH1 and A-Level 9702"
+  description="Where to find official physics past papers and mark schemes for Cambridge IGCSE 0625, Edexcel International GCSE 4PH1 and Cambridge A-Level 9702, the paper structure, and past-paper questions by topic."
+  crumbs={[{ name: 'Past papers', url: '/past-papers/' }]}
+>
+  <div class="wrap band">
+    <h1>Past papers</h1>
+    <p class="lead">The official sources for each syllabus, what every paper looks like, and past-paper questions by topic, linked to the lab for that topic.</p>
+    <nav class="toc" aria-label="Syllabuses">
+      {order.map((k) => { const s = SYLLABI.find((x) => x.key === k)!; return <a href={`#${k}`}>{s.short}</a>; })}
+    </nav>
+
+    {order.map((k) => {
+      const s = SYLLABI.find((x) => x.key === k)!;
+      const p = PAPERS[k];
+      const live = inSyllabus(all, k).filter((t) => t.data.status === 'live');
+      return (
+        <section class="syl" id={k}>
+          <h2>{s.title}</h2>
+          <div class="cols">
+            <div>
+              <h3>The papers</h3>
+              <table>
+                <thead><tr><th>Paper</th><th>What it is</th><th>Time</th><th>Marks</th></tr></thead>
+                <tbody>{p.papers.map(([a, b, c, d]) => <tr><td>{a}</td><td>{b}</td><td class="num">{c}</td><td class="num">{d}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <div>
+              <h3>Download papers and mark schemes</h3>
+              <p class="small muted">{p.note}</p>
+              {p.official.map((o) => <a class="btn" href={o.url} rel="noopener" target="_blank" data-track="pastpaper_out" data-track-where={k}>{o.label} ↗</a>)}
+              <h3 class="mt">Past-paper questions by topic</h3>
+              {live.length ? (
+                <ul class="tl">{live.map((t) => <li><a href={`${topicUrl(t)}#past-papers`}>{t.data.title}</a></li>)}</ul>
+              ) : <p class="small muted">Topic lists are on the way.</p>}
+              <p class="small muted">Every topic page has a Past papers tab. More topics are added each week; see the <a href={`/${k}/`}>full {s.short} syllabus</a>.</p>
+            </div>
+          </div>
+        </section>
+      );
+    })}
+
+    <section class="how">
+      <h2>How to get the most out of past papers</h2>
+      <ol>
+        <li><b>Learn the topic first.</b> Use the lab and notes until the graded questions on the topic page feel easy.</li>
+        <li><b>Do questions by topic.</b> Pick the past-paper questions for one topic and mark them strictly with the mark scheme.</li>
+        <li><b>Then sit full papers to time.</b> Leave the last 4–6 weeks before the exam for whole papers under exam conditions.</li>
+        <li><b>Keep a mistakes list.</b> Write down every lost mark and why. Re-do those questions a week later.</li>
+      </ol>
+      <p>Want your answers marked and the hard topics explained? <a href="/learn-with-ivan/" data-track="cta_click" data-track-where="past-papers">Learn with Ivan →</a></p>
+    </section>
+  </div>
+</Base>
+<style>
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
+  .toc a{font-size:13.5px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  .toc a:hover{color:var(--ink);border-color:var(--muted)}
+  .syl,.how{padding:28px 0;border-top:1px solid var(--line);margin-top:20px;scroll-margin-top:72px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}
+  @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+  h3{font-size:15px;margin:12px 0 8px}
+  h3.mt{margin-top:24px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}
+  td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--acc);color:var(--on-acc);text-decoration:none;font-weight:600;font-size:14.5px;margin:4px 0}
+  .tl{margin:0;padding-left:18px}
+  .tl li{margin:4px 0}
+  .how ol{padding-left:20px}
+  .how li{margin:8px 0}
+</style>

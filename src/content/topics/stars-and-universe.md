@@ -5,7 +5,8 @@ canonical_syllabus: igcse-0625
 chapter: space-physics
 syllabi:
   - { code: "0625", section: "6.2", verified: true }
-  - { code: "Edexcel", section: "8", verified: false }
+  - { code: "Edexcel", section: "8c", verified: true }
+  - { code: "Edexcel", section: "8d", verified: true }
 sim: hubble
 sim_params: "g=4"
 summary: Measure the red-shift of twelve galaxies, plot their speed against distance, and find the Hubble constant and the age of the Universe from your own graph. Plus the Sun, the life cycle of stars and the Big Bang.
