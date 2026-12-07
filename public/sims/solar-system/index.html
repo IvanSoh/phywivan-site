@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar System orbits simulator · phywivan</title>
+<meta name="robots" content="noindex">
+<style>
+/* Two modes:
+   Planets  – the eight planets orbiting with their real periods (distances squeezed to fit); pick a planet to read r, T, v = 2πr/T and light time.
+   Ellipse  – one body on an elliptical orbit (a = 1 AU); speed, distance and energy bars change round the orbit.
+   URL params: mode (planets|ellipse), p (planet index 0–7), e (eccentricity 0–0.8), spd (time speed), mini=1
+   postMessage out: sim-event interact | sim-state params | sim-height h.  In: {type:'theme'} */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--surface:light-dark(#f7f7f8,#16181b);--ink:light-dark(#111214,#ececee);--muted:light-dark(#62656b,#9a9da3);--line:light-dark(#e4e5e8,#2a2d31);--acc:light-dark(#34588b,#86a6d6);--on-acc:light-dark(#fff,#0e0f11);--green:light-dark(#1a7f4b,#5cc48c);--red:light-dark(#c0322f,#ef7a77);--amber:light-dark(#9a6200,#e0b04a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans SC",sans-serif}
+.bench{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:#07090c}
+.fig{position:relative;min-height:400px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig+.fig{border-left:1px solid #22262c}
+.cap{position:absolute;left:8px;top:8px;font-size:12px;color:#c3c8cf;pointer-events:none;z-index:1;background:rgba(7,9,12,.8);padding:2px 6px;border-radius:4px}
+#boxO{cursor:pointer}
+.side{background:var(--bg);display:flex;flex-direction:column}
+.list{list-style:none;margin:0;padding:6px 0;overflow:auto}
+.list button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:40px;padding:0 14px;border:0;border-radius:0;background:none;text-align:left;font-weight:500}
+.list button:hover{background:var(--surface)}
+.list button[aria-pressed=true]{background:var(--surface);font-weight:650}
+.list .d{width:10px;height:10px;border-radius:50%}
+.list .v{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.elist{padding:14px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:13.5px}
+.bar .t{height:10px;background:var(--surface);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.bar .t i{display:block;height:100%}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0}
+@media(max-width:760px){.in{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}.fig+.fig,.side{border-left:0;border-top:1px solid var(--line)}.list{display:grid;grid-template-columns:1fr 1fr}}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.readout div{padding:10px 14px;border-right:1px solid var(--line)}.readout div:last-child{border-right:0}
+.readout b{display:block;font-size:21px;font-weight:620;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.readout span{font-size:13px;color:var(--muted)}
+@media(max-width:600px){.readout{grid-template-columns:repeat(2,minmax(0,1fr))}.readout div:nth-child(2){border-right:0}.readout div:nth-child(-n+2){border-bottom:1px solid var(--line)}.readout b{font-size:18px}}
+.controls{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);background:var(--surface)}
+.ctl{display:flex;align-items:center;gap:10px;font-size:14px}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;min-width:4.5em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:150px;height:32px;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acc);margin-top:-8.5px;border:2px solid var(--bg)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btns{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+button{font:inherit;color:inherit;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:560;font-size:14.5px}
+button:hover{border-color:var(--muted)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+:is(button,input):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+body.mini .bench{border:0;border-radius:0}body.mini .in{grid-template-columns:1fr}body.mini .fig{min-height:100vh}
+body.mini .side,body.mini .readout,body.mini .controls,body.mini .cap{display:none}
+</style>
+</head>
+<body>
+<div class="bench">
+  <div class="in">
+    <div class="fig" id="boxO"><span class="cap" id="cap">Top view · periods real, distances squeezed to fit</span></div>
+    <div class="side">
+      <ul class="list" id="plist" aria-label="Planets"></ul>
+      <div class="elist" id="epanel" hidden>
+        <div class="bar"><span>Kinetic energy</span><span class="t"><i id="bKE" style="background:var(--green)"></i></span><span class="n" id="nKE"></span></div>
+        <div class="bar"><span>Gravitational PE</span><span class="t"><i id="bPE" style="background:var(--amber)"></i></span><span class="n" id="nPE"></span></div>
+        <div class="bar"><span>Total</span><span class="t"><i id="bT" style="background:var(--acc)"></i></span><span class="n" id="nT"></span></div>
+        <p class="note">Bars are energy per kg, measured from the orbit's lowest point. Near the Sun, gravitational potential energy turns into kinetic energy, so the body moves faster. The total never changes.</p>
+      </div>
+    </div>
+  </div>
+  <div class="readout">
+    <div><b id="r1">—</b><span id="l1">orbital radius</span></div>
+    <div><b id="r2">—</b><span id="l2">orbital period</span></div>
+    <div><b id="r3">—</b><span id="l3">orbital speed v = 2πr/T</span></div>
+    <div><b id="r4">—</b><span id="l4">time for sunlight to arrive</span></div>
+  </div>
+  <div class="controls">
+    <span class="seg" role="group" aria-label="Mode"><button type="button" id="mP" aria-pressed="true">Planets</button><button type="button" id="mE" aria-pressed="false">Elliptical orbit</button></span>
+    <label class="ctl" for="spd"><span>Time speed</span><input id="spd" type="range" min="0" max="100" step="1" value="40"><output id="spdo"></output></label>
+    <label class="ctl" for="ecc" id="eccw" hidden><span>Eccentricity</span><input id="ecc" type="range" min="0" max="0.8" step="0.05" value="0.5"><output id="ecco">0.50</output></label>
+    <div class="btns"><button type="button" id="play" class="pri">Pause</button><button type="button" id="reset">Reset</button></div>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const q=new URLSearchParams(location.search);
+const MINI=q.get('mini')==='1';
+const root=document.documentElement;
+if(q.get('theme')==='light'||q.get('theme')==='dark')root.dataset.theme=q.get('theme');
+if(MINI)document.body.classList.add('mini');
+const send=m=>{try{parent!==window&&parent.postMessage(m,'*')}catch(_){}};
+let interacted=false;const touched=()=>{if(!interacted){interacted=true;send({type:'sim-event',name:'interact'})}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* NASA mean orbital radius (million km) and sidereal period (Earth days) */
+const P=[
+ {n:'Mercury',r:57.9,T:88.0,c:'#b9b3ab',s:3},{n:'Venus',r:108.2,T:224.7,c:'#e8c77a',s:4.5},{n:'Earth',r:149.6,T:365.25,c:'#4f9de8',s:4.5},{n:'Mars',r:227.9,T:687.0,c:'#d8653f',s:3.5},
+ {n:'Jupiter',r:778.5,T:4331,c:'#d9a875',s:9},{n:'Saturn',r:1433.5,T:10747,c:'#e3cf8f',s:8},{n:'Uranus',r:2872.5,T:30589,c:'#8fd6dd',s:6},{n:'Neptune',r:4495.1,T:59800,c:'#5a7ee8',s:6}];
+const C=2.998e8, GM=1.327e20, AU=1.496e11, YEAR=365.25;
+const vkm=p=>2*Math.PI*p.r*1e9/(p.T*86400)/1e3;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const s={mode:q.get('mode')==='ellipse'?'ellipse':'planets',p:clamp(parseInt(q.get('p'))||2,0,7),e:clamp(parseFloat(q.get('e'))||0.5,0,0.8),spd:clamp(parseFloat(q.get('spd'))||40,0,100),days:0,run:!reduce,trail:[]};
+if(q.get('e')==='0')s.e=0;
+/* time speed: slider 0–100 → 1 day/s … ~3000 days/s (log). Ellipse mode uses a fraction of the orbit per second instead. */
+const dps=()=>Math.round(Math.pow(10,s.spd/100*3.5));
+
+/* list */
+$('#plist').innerHTML=P.map((p,i)=>`<li><button type="button" data-i="${i}" aria-pressed="${i===s.p}"><span class="d" style="background:${p.c}"></span><span>${p.n}</span><span class="v">${vkm(p).toFixed(1)} km/s</span></button></li>`).join('');
+const pick=i=>{s.p=i;document.querySelectorAll('#plist button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));readout();draw();state()};
+document.querySelectorAll('#plist button').forEach(b=>b.addEventListener('click',()=>{touched();pick(+b.dataset.i)}));
+
+const cO=document.createElement('canvas');$('#boxO').appendChild(cO);
+const fit=c=>{const r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return[x,W,H]};
+/* starfield */
+let stars=[];{let z=7;const rnd=()=>(z=z*16807%2147483647)/2147483647;for(let i=0;i<140;i++)stars.push([rnd(),rnd(),rnd()*1.1+.2,rnd()*.5+.25])}
+const bg=(x,W,H)=>{x.fillStyle='#07090c';x.fillRect(0,0,W,H);stars.forEach(([u,v,r,a])=>{x.fillStyle=`rgba(255,255,255,${a})`;x.beginPath();x.arc(u*W,v*H,r,0,7);x.fill()})};
+const sun=(x,cx,cy,r)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r*2.4);g.addColorStop(0,'rgba(255,214,102,.95)');g.addColorStop(.4,'rgba(255,170,40,.35)');g.addColorStop(1,'rgba(255,150,0,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*2.4,0,7);x.fill();x.fillStyle='#ffd25a';x.beginPath();x.arc(cx,cy,r,0,7);x.fill()};
+
+/* planets mode: radius mapped with r^0.5 so inner and outer planets both fit */
+let hit=[];
+function drawPlanets(x,W,H){
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-18,rmin=R*.16;
+  const map=r=>rmin+(R-rmin)*Math.sqrt((r-P[0].r)/(P[7].r-P[0].r));
+  sun(x,cx,cy,7);hit=[];
+  P.forEach((p,i)=>{const rr=map(p.r);x.strokeStyle=i===s.p?'rgba(255,255,255,.55)':'rgba(255,255,255,.14)';x.lineWidth=i===s.p?1.4:1;x.beginPath();x.arc(cx,cy,rr,0,7);x.stroke();
+    const th=2*Math.PI*(s.days/p.T)+i*0.9,px=cx+rr*Math.cos(th),py=cy-rr*Math.sin(th);
+    x.fillStyle=p.c;x.beginPath();x.arc(px,py,p.s,0,7);x.fill();
+    if(i===s.p){x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.arc(px,py,p.s+4,0,7);x.stroke();x.lineWidth=1}
+    if(i===s.p||W>520){x.font='12px -apple-system,system-ui,sans-serif';x.fillStyle=i===s.p?'#fff':'rgba(255,255,255,.6)';x.textAlign='left';x.fillText(p.n,px+p.s+6,py+4)}
+    hit.push([px,py,i])});
+  x.font='12px -apple-system,system-ui,sans-serif';x.fillStyle='#c3c8cf';x.textAlign='right';
+  x.fillText(`${(s.days/YEAR).toFixed(2)} Earth years`,W-10,H-12);
+}
+/* ellipse mode: a = 1 AU, Sun at a focus; position from Kepler's equation */
+function kep(){const e=s.e,M=2*Math.PI*((s.days/YEAR)%1);let E=M;for(let k=0;k<12;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  const r=1-e*Math.cos(E);const x=Math.cos(E)-e,y=Math.sqrt(1-e*e)*Math.sin(E);
+  const v=Math.sqrt(GM*(2/(r*AU)-1/AU))/1e3;return{r,x,y,v}}
+function drawEllipse(x,W,H){
+  const e=s.e,b=Math.sqrt(1-e*e),k=Math.min((W-40)/(2),(H-40)/(2*b))*.92;
+  const ocx=W/2,ocy=H/2,fx=ocx+e*k; // Sun at the focus (right of centre)
+  x.strokeStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(ocx,ocy,k,b*k,0,0,7);x.stroke();
+  sun(x,fx,ocy,7);
+  const K=kep(),px=fx+K.x*k,py=ocy-K.y*k;
+  // trail
+  s.trail.push([K.x,K.y]);if(s.trail.length>60)s.trail.shift();
+  s.trail.forEach(([tx,ty],i)=>{x.fillStyle=`rgba(143,214,221,${i/60*.6})`;x.beginPath();x.arc(fx+tx*k,ocy-ty*k,2,0,7);x.fill()});
+  // line to Sun
+  x.strokeStyle='rgba(255,255,255,.35)';x.setLineDash([4,3]);x.beginPath();x.moveTo(fx,ocy);x.lineTo(px,py);x.stroke();x.setLineDash([]);
+  x.fillStyle='#8fd6dd';x.beginPath();x.arc(px,py,6,0,7);x.fill();
+  x.font='12px -apple-system,system-ui,sans-serif';x.fillStyle='#c3c8cf';x.textAlign='center';
+  x.fillText('closest to Sun',fx+(1-e)*k- (e>0.3?0:10),ocy+18+(e>0.6?0:0));
+  x.textAlign='left';x.fillText('furthest',ocx-k+4,ocy-6);
+  return K;
+}
+let lastK=null;
+function draw(){
+  if(!cO.clientWidth)return;
+  const [x,W,H]=fit(cO);bg(x,W,H);
+  if(s.mode==='planets')drawPlanets(x,W,H);else lastK=drawEllipse(x,W,H);
+  if(s.mode==='ellipse')readout();
+}
+function fmtT(d){return d<1000?`${d.toFixed(d<100?1:0)} days`:`${(d/YEAR).toFixed(1)} years`}
+function readout(){
+  if(s.mode==='planets'){const p=P[s.p];
+    $('#r1').textContent=`${p.r.toLocaleString('en-GB',{maximumFractionDigits:1})} million km`;$('#l1').textContent=`${p.n}: orbital radius r`;
+    $('#r2').textContent=fmtT(p.T);$('#l2').textContent='orbital period T';
+    $('#r3').textContent=`${vkm(p).toFixed(1)} km/s`;$('#l3').textContent='orbital speed v = 2πr/T';
+    const lt=p.r*1e9/C/60;$('#r4').textContent=lt<100?`${lt.toFixed(1)} min`:`${(lt/60).toFixed(1)} h`;$('#l4').textContent='time for sunlight to arrive';
+  }else{const K=lastK||kep(),e=s.e;
+    $('#r1').textContent=`${K.r.toFixed(2)} AU`;$('#l1').textContent='distance from the Sun';
+    $('#r2').textContent=`${K.v.toFixed(1)} km/s`;$('#l2').textContent='speed now';
+    const vp=Math.sqrt(GM*(2/((1-e)*AU)-1/AU))/1e3,va=Math.sqrt(GM*(2/((1+e)*AU)-1/AU))/1e3;
+    $('#r3').textContent=`${vp.toFixed(1)} km/s`;$('#l3').textContent='fastest (closest to Sun)';
+    $('#r4').textContent=`${va.toFixed(1)} km/s`;$('#l4').textContent='slowest (furthest away)';
+    // energy per kg relative to perihelion GPE
+    const KE=.5*(K.v*1e3)**2, PE=-GM/(K.r*AU), PEmin=-GM/((1-e)*AU), tot=.5*vp*vp*1e6;
+    const pe=PE-PEmin, mx=tot||1;
+    $('#bKE').style.width=(KE/mx*100)+'%';$('#bPE').style.width=(pe/mx*100)+'%';$('#bT').style.width='100%';
+    const MJ=v=>(v/1e6).toFixed(0)+' MJ';$('#nKE').textContent=MJ(KE);$('#nPE').textContent=MJ(pe);$('#nT').textContent=MJ(KE+pe);
+  }
+  $('#spdo').textContent=s.mode==='planets'?`${dps()} d/s`:`${(s.spd/40).toFixed(1)}×`;
+}
+function setMode(m){s.mode=m;s.trail=[];$('#mP').setAttribute('aria-pressed',String(m==='planets'));$('#mE').setAttribute('aria-pressed',String(m==='ellipse'));
+  $('#plist').hidden=m!=='planets';$('#epanel').hidden=m!=='ellipse';$('#eccw').hidden=m!=='ellipse';
+  $('#cap').textContent=m==='planets'?'Top view · periods real, distances squeezed to fit':'Elliptical orbit · a = 1 AU · period 1 year';
+  readout();draw();state();send({type:'sim-height',h:document.body.scrollHeight})}
+const state=()=>send({type:'sim-state',params:s.mode==='planets'?`mode=planets&p=${s.p}&spd=${s.spd}`:`mode=ellipse&e=${s.e.toFixed(2)}&spd=${s.spd}`});
+
+$('#mP').addEventListener('click',()=>{touched();setMode('planets')});
+$('#mE').addEventListener('click',()=>{touched();setMode('ellipse')});
+$('#spd').value=s.spd;$('#ecc').value=s.e;$('#ecco').textContent=s.e.toFixed(2);
+$('#spd').addEventListener('input',e=>{touched();s.spd=+e.target.value;readout();state()});
+$('#ecc').addEventListener('input',e=>{touched();s.e=+e.target.value;$('#ecco').textContent=s.e.toFixed(2);s.trail=[];draw();state()});
+$('#play').addEventListener('click',()=>{touched();s.run=!s.run;$('#play').textContent=s.run?'Pause':'Play';if(s.run){last=0;requestAnimationFrame(loop)}});
+$('#reset').addEventListener('click',()=>{touched();s.days=0;s.trail=[];s.spd=40;$('#spd').value=40;s.e=0.5;$('#ecc').value=.5;$('#ecco').textContent='0.50';pick(2);readout();draw();state()});
+$('#play').textContent=s.run?'Pause':'Play';
+cO.addEventListener('click',e=>{if(s.mode!=='planets')return;const r=cO.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  let best=null,bd=22;hit.forEach(([px,py,i])=>{const d=Math.hypot(px-mx,py-my);if(d<bd){bd=d;best=i}});if(best!==null){touched();pick(best)}});
+
+let last=0;
+function loop(ts){if(!s.run)return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
+  if(s.mode==='planets')s.days+=dt*dps();else s.days+=dt*YEAR*0.12*(s.spd/40);
+  draw();requestAnimationFrame(loop)}
+addEventListener('message',e=>{const d=e.data;if(d&&d.type==='theme'&&(d.theme==='light'||d.theme==='dark')){root.dataset.theme=d.theme;draw()}});
+const ro=new ResizeObserver(()=>{draw();if(!MINI)send({type:'sim-height',h:document.body.scrollHeight})});ro.observe(document.body);
+document.addEventListener('visibilitychange',()=>{last=0});
+
+if(s.mode==='ellipse')s.days=YEAR*0.35;
+setMode(s.mode);pick(s.p);if(s.run)requestAnimationFrame(loop);
+window.__sim={s,P,vkm,kep};
+}
+</script>
+</body>
+</html>
