@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formation of a star · phywivan</title><meta name="robots" content="noindex">
+<style>
+/* Home-page preview animation: Formation of a star. Loops on its own; theme=light|dark param or {type:'theme'} message. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--surface:light-dark(#f7f7f8,#16181b);--ink:light-dark(#111214,#ececee);--muted:light-dark(#62656b,#9a9da3);--line:light-dark(#e4e5e8,#2a2d31);--acc:light-dark(#34588b,#86a6d6);--green:light-dark(#1a7f4b,#5cc48c);--amber:light-dark(#9a6200,#e0b04a);--red:light-dark(#c0322f,#ef7a77)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html,body{margin:0;height:100%;background:var(--surface);overflow:hidden;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#probe{position:absolute;visibility:hidden}
+</style></head><body><canvas id="c"></canvas><span id="probe"></span>
+<script>
+{
+const q=new URLSearchParams(location.search),root=document.documentElement;
+if(q.get('theme')==='light'||q.get('theme')==='dark')root.dataset.theme=q.get('theme');
+const cv=document.getElementById('c'),probe=document.getElementById('probe');
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+let C={};const pal=()=>{C={bg:col('--surface'),ink:col('--ink'),muted:col('--muted'),line:col('--line'),acc:col('--acc'),green:col('--green'),amber:col('--amber'),red:col('--red')}};pal();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,x=null;
+const fit=()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*r);cv.height=Math.round(H*r);x=cv.getContext('2d');x.setTransform(r,0,0,r,0,0)};
+const label=(t,sub)=>{x.font='600 13px -apple-system,system-ui,sans-serif';x.textAlign='left';x.fillStyle=C.ink;x.fillText(t,14,H-30);if(sub){x.font='12px -apple-system,system-ui,sans-serif';x.fillStyle=C.muted;x.fillText(sub,14,H-12)}};
+const rnd=(()=>{let z=7;return()=>(z=z*16807%2147483647)/2147483647})();
+
+const STATIC_STEPS=560;let P=[],t=0,core=0;
+const SPACE='#07090c';
+function init(){P=[];t=0;core=0;const R=Math.min(W,H)*.48;for(let i=0;i<340;i++){const r=R*(.25+.75*Math.sqrt(rnd())),a=rnd()*Math.PI*2;P.push({r,a,s:rnd()*1.3+.5,alive:true})}}
+const stageOf=()=>t<4?0:t<9.5?1:2;
+function step(dt){t+=dt;if(t>15){init();return}
+  const g=t<4?6:t<9.5?60+ (t-4)*40:300;
+  P.forEach(p=>{if(!p.alive)return;p.r-=dt*g*40/(p.r+20);p.a+=dt*(18/(p.r+15));if(p.r<4+core){p.alive=false;core=Math.min(26,core+.09)}})}
+function glow(cx,cy,r,inner,outer){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,inner);g.addColorStop(1,outer);x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+function frame(dt){step(dt);x.fillStyle=SPACE;x.fillRect(0,0,W,H);
+  const cx=W/2,cy=H/2-14,st=stageOf(),heat=Math.min(1,Math.max(0,(t-3)/7));
+  for(let i=0;i<60;i++){x.fillStyle='rgba(255,255,255,.25)';x.fillRect((i*97.3)%W,(i*53.7)%H,1,1)}
+  if(st>=1)glow(cx,cy,30+core*3,`rgba(255,${150+heat*60|0},80,${.25+heat*.35})`,'rgba(255,120,40,0)');
+  if(st===2){const k=Math.min(1,(t-9.5)/1.2),pul=1+.05*Math.sin(t*6);glow(cx,cy,(46+core*2)*pul,`rgba(255,240,200,${.9*k})`,'rgba(255,200,90,0)');x.fillStyle=`rgba(255,250,235,${k})`;x.beginPath();x.arc(cx,cy,8+core*.35,0,7);x.fill()}
+  else if(core>0){x.fillStyle=`rgba(255,${120+heat*80|0},70,.95)`;x.beginPath();x.arc(cx,cy,3+core*.3,0,7);x.fill()}
+  P.forEach(p=>{if(!p.alive)return;const px=cx+p.r*Math.cos(p.a),py=cy+p.r*Math.sin(p.a)*.8;const h=Math.max(0,1-p.r/140)*heat;x.fillStyle=`rgba(${170+85*h|0},${180-30*h|0},${220-150*h|0},.75)`;x.fillRect(px,py,p.s,p.s)});
+  const L=[['Nebula','Gas and dust pull together under gravity'],['Protostar','The cloud collapses and heats up'],['Stable star','Hydrogen fuses into helium and the star shines']][st];
+  x.font='600 13px -apple-system,system-ui,sans-serif';x.fillStyle='#ececee';x.textAlign='left';x.fillText(L[0],14,H-30);x.font='12px -apple-system,system-ui,sans-serif';x.fillStyle='#9a9da3';x.fillText(L[1],14,H-12);}
+
+fit();init();
+addEventListener('resize',()=>{fit();init()});
+addEventListener('message',e=>{const d=e.data;if(d&&d.type==='theme'&&(d.theme==='light'||d.theme==='dark')){root.dataset.theme=d.theme;pal();if(reduce)frame(0)}});
+let last=0;const loop=t=>{const dt=last?Math.min(.05,(t-last)/1000):0;last=t;frame(dt);requestAnimationFrame(loop)};
+document.addEventListener('visibilitychange',()=>{last=0});
+if(reduce){for(let i=0;i<STATIC_STEPS;i++)step(1/60);frame(0)}else requestAnimationFrame(loop);
+}
+</script></body></html>

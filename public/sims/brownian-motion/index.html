@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brownian motion · phywivan</title><meta name="robots" content="noindex">
+<style>
+/* Home-page preview animation: Brownian motion. Loops on its own; theme=light|dark param or {type:'theme'} message. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--surface:light-dark(#f7f7f8,#16181b);--ink:light-dark(#111214,#ececee);--muted:light-dark(#62656b,#9a9da3);--line:light-dark(#e4e5e8,#2a2d31);--acc:light-dark(#34588b,#86a6d6);--green:light-dark(#1a7f4b,#5cc48c);--amber:light-dark(#9a6200,#e0b04a);--red:light-dark(#c0322f,#ef7a77)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html,body{margin:0;height:100%;background:var(--surface);overflow:hidden;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#probe{position:absolute;visibility:hidden}
+</style></head><body><canvas id="c"></canvas><span id="probe"></span>
+<script>
+{
+const q=new URLSearchParams(location.search),root=document.documentElement;
+if(q.get('theme')==='light'||q.get('theme')==='dark')root.dataset.theme=q.get('theme');
+const cv=document.getElementById('c'),probe=document.getElementById('probe');
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+let C={};const pal=()=>{C={bg:col('--surface'),ink:col('--ink'),muted:col('--muted'),line:col('--line'),acc:col('--acc'),green:col('--green'),amber:col('--amber'),red:col('--red')}};pal();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,x=null;
+const fit=()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*r);cv.height=Math.round(H*r);x=cv.getContext('2d');x.setTransform(r,0,0,r,0,0)};
+const label=(t,sub)=>{x.font='600 13px -apple-system,system-ui,sans-serif';x.textAlign='left';x.fillStyle=C.ink;x.fillText(t,14,H-30);if(sub){x.font='12px -apple-system,system-ui,sans-serif';x.fillStyle=C.muted;x.fillText(sub,14,H-12)}};
+const rnd=(()=>{let z=11;return()=>(z=z*16807%2147483647)/2147483647})();
+
+const STATIC_STEPS=400;let S=[],B,trail=[];const M=45;
+function init(){S=[];trail=[];B={x:W/2,y:(H-50)/2,vx:0,vy:0,r:13};for(let i=0;i<80;i++){const a=rnd()*7,sp=200+rnd()*120;S.push({x:rnd()*W,y:rnd()*(H-50),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp})}}
+function step(dt){const h=H-50,sub=3;for(let k=0;k<sub;k++){const d=dt/sub;
+  S.forEach(s=>{s.x+=s.vx*d;s.y+=s.vy*d;if(s.x<2&&s.vx<0||s.x>W-2&&s.vx>0)s.vx*=-1;if(s.y<2&&s.vy<0||s.y>h-2&&s.vy>0)s.vy*=-1;
+    const dx=s.x-B.x,dy=s.y-B.y,dd=Math.hypot(dx,dy);if(dd<B.r+2.5&&dd>0){const nx=dx/dd,ny=dy/dd,rel=(s.vx-B.vx)*nx+(s.vy-B.vy)*ny;if(rel<0){const j=2*rel/(1+1/M);s.vx-=j*nx;s.vy-=j*ny;B.vx+=j/M*nx;B.vy+=j/M*ny}}});
+  B.x+=B.vx*d;B.y+=B.vy*d;const m=W*.2;if(B.x<m&&B.vx<0||B.x>W-m&&B.vx>0)B.vx*=-1;if(B.y<30&&B.vy<0||B.y>h-30&&B.vy>0)B.vy*=-1}
+  trail.push([B.x,B.y]);if(trail.length>700)trail.shift()}
+function frame(dt){step(dt);x.fillStyle=C.bg;x.fillRect(0,0,W,H);
+  x.strokeStyle=C.acc;x.globalAlpha=.35;x.lineWidth=1.2;x.beginPath();trail.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();x.globalAlpha=1;
+  x.fillStyle=C.muted;x.globalAlpha=.55;S.forEach(s=>{x.beginPath();x.arc(s.x,s.y,2.2,0,7);x.fill()});x.globalAlpha=1;
+  x.fillStyle=C.acc;x.beginPath();x.arc(B.x,B.y,B.r,0,7);x.fill();
+  label('Brownian motion','Air molecules (grey) knock the smoke particle about')}
+
+fit();init();
+addEventListener('resize',()=>{fit();init()});
+addEventListener('message',e=>{const d=e.data;if(d&&d.type==='theme'&&(d.theme==='light'||d.theme==='dark')){root.dataset.theme=d.theme;pal();if(reduce)frame(0)}});
+let last=0;const loop=t=>{const dt=last?Math.min(.05,(t-last)/1000):0;last=t;frame(dt);requestAnimationFrame(loop)};
+document.addEventListener('visibilitychange',()=>{last=0});
+if(reduce){for(let i=0;i<STATIC_STEPS;i++)step(1/60);frame(0)}else requestAnimationFrame(loop);
+}
+</script></body></html>

@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import SimFrame from '../components/SimFrame.astro';
 import TopicList from '../components/TopicList.astro';
 import { NOTES, pageImg } from '../data/notes';
 import { SITE } from '../config/site';
@@ -27,8 +26,32 @@ const jsonld = [{
         <p class="small muted" style="margin-top:10px">Built by {SITE.author.displayName}, physics teacher.</p>
       </div>
       <div class="mini">
-        <div class="mini-fig"><SimFrame sim="radioactive-decay" mini title="Live radioactive decay preview" /></div>
-        <div class="mini-bar"><span><span class="dot" style="background:var(--acc)"></span>Radioactive decay, live</span><a class="btn sm" href="/igcse-0625/nuclear-physics/half-life/">Open in the lab →</a></div>
+        <div class="mini-fig"><iframe id="hero-sim" class="hero-sim" data-sim="hero" data-mini="1" title="Live physics preview"></iframe><noscript><iframe class="hero-sim" src="/sims/radioactive-decay/?mini=1" title="Live radioactive decay preview"></iframe></noscript></div>
+        <div class="mini-bar"><span><span class="dot" style="background:var(--acc)"></span><span id="hero-label">Radioactive decay, live</span></span><a class="btn sm" id="hero-link" href="/igcse-0625/nuclear-physics/half-life/">Open in the lab →</a></div>
+        <script is:inline>
+          (function () {
+            // A different preview on every load. Order: radioactive decay, star formation, Brownian motion, energy conversion, collisions.
+            var H = [
+              ['radioactive-decay', 'Radioactive decay, live', '/igcse-0625/nuclear-physics/half-life/', 'Open in the lab →'],
+              ['star-formation', 'Formation of a star', '/igcse-0625/space-physics/stars-and-universe/', 'Open in the lab →'],
+              ['brownian-motion', 'Brownian motion', '/igcse-0625/#ch-2', 'Thermal physics topics →'],
+              ['energy-conversion', 'Energy conversion', '/igcse-0625/#ch-1', 'Energy topics →'],
+              ['collisions', 'Momentum in collisions', '/igcse-0625/#ch-1', 'Momentum topics →']
+            ];
+            var last = -1, i;
+            try { last = parseInt(localStorage.getItem('pv-hero') || '-1', 10); } catch (e) {}
+            do { i = Math.floor(Math.random() * H.length); } while (H.length > 1 && i === last);
+            try { localStorage.setItem('pv-hero', String(i)); } catch (e) {}
+            var h = H[i], r = document.documentElement;
+            var th = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            var f = document.getElementById('hero-sim');
+            f.dataset.sim = h[0]; f.title = h[1] + ' preview';
+            f.src = '/sims/' + h[0] + '/?mini=1&theme=' + th;
+            document.getElementById('hero-label').textContent = h[1];
+            var a = document.getElementById('hero-link'); a.href = h[2]; a.textContent = h[3];
+            a.dataset.track = 'hero_preview_click'; a.dataset.trackWhere = h[0];
+          })();
+        </script>
       </div>
     </div>
   </div>
@@ -85,6 +108,7 @@ const jsonld = [{
   .search input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 14px;font-size:16px;background:var(--bg)}
   .mini{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
   .mini-fig{height:320px}
+  .hero-sim{display:block;width:100%;height:100%;border:0;background:var(--surface)}
   .mini-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;background:var(--bg);flex-wrap:wrap}
   .teach{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
   .teach p{max-width:40em}

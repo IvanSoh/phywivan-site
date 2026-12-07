@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momentum in collisions · phywivan</title><meta name="robots" content="noindex">
+<style>
+/* Home-page preview animation: Momentum in collisions. Loops on its own; theme=light|dark param or {type:'theme'} message. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--surface:light-dark(#f7f7f8,#16181b);--ink:light-dark(#111214,#ececee);--muted:light-dark(#62656b,#9a9da3);--line:light-dark(#e4e5e8,#2a2d31);--acc:light-dark(#34588b,#86a6d6);--green:light-dark(#1a7f4b,#5cc48c);--amber:light-dark(#9a6200,#e0b04a);--red:light-dark(#c0322f,#ef7a77)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html,body{margin:0;height:100%;background:var(--surface);overflow:hidden;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#probe{position:absolute;visibility:hidden}
+</style></head><body><canvas id="c"></canvas><span id="probe"></span>
+<script>
+{
+const q=new URLSearchParams(location.search),root=document.documentElement;
+if(q.get('theme')==='light'||q.get('theme')==='dark')root.dataset.theme=q.get('theme');
+const cv=document.getElementById('c'),probe=document.getElementById('probe');
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+let C={};const pal=()=>{C={bg:col('--surface'),ink:col('--ink'),muted:col('--muted'),line:col('--line'),acc:col('--acc'),green:col('--green'),amber:col('--amber'),red:col('--red')}};pal();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,x=null;
+const fit=()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*r);cv.height=Math.round(H*r);x=cv.getContext('2d');x.setTransform(r,0,0,r,0,0)};
+const label=(t,sub)=>{x.font='600 13px -apple-system,system-ui,sans-serif';x.textAlign='left';x.fillStyle=C.ink;x.fillText(t,14,H-30);if(sub){x.font='12px -apple-system,system-ui,sans-serif';x.fillStyle=C.muted;x.fillText(sub,14,H-12)}};
+const rnd=(()=>{let z=17;return()=>(z=z*16807%2147483647)/2147483647})();
+
+const STATIC_STEPS=150;let A,B,t,mode=0,hit,scale;
+function init(){scale=W/12;const y=H*.52;A={m:2,u:3,v:3,x:W*.12,w:56,y};B={m:1,v:0,x:W*.55,w:40,y};t=0;hit=false}
+function step(dt){t+=dt;A.x+=A.v*scale*dt;B.x+=B.v*scale*dt;
+  if(!hit&&A.x+A.w/2>=B.x-B.w/2){hit=true;t=0;if(mode===0){const u=A.v;A.v=(A.m-B.m)/(A.m+B.m)*u;B.v=2*A.m/(A.m+B.m)*u}else{const v=(A.m*A.v)/(A.m+B.m);A.v=v;B.v=v}}
+  if(hit&&t>2.6||A.x>W+80){mode=1-mode;init()}}
+function cart(c,y,lab,fill){const h=30;x.fillStyle=fill?C.acc:C.bg;x.strokeStyle=fill?C.acc:C.ink;x.lineWidth=1.5;x.beginPath();x.roundRect(c.x-c.w/2,y-h,c.w,h,4);x.fill();x.stroke();x.lineWidth=1;
+  x.fillStyle=fill?C.bg:C.ink;x.font='600 12px -apple-system,system-ui,sans-serif';x.textAlign='center';x.fillText(lab,c.x,y-11);
+  x.fillStyle=C.ink;[c.x-c.w/4,c.x+c.w/4].forEach(wx=>{x.beginPath();x.arc(wx,y+4,4,0,7);x.fill()});
+  if(Math.abs(c.v)>.01&&!(mode===1&&hit&&c===B)){const L=c.v*14,ay=y-44;x.strokeStyle=C.green;x.fillStyle=C.green;x.lineWidth=2;x.beginPath();x.moveTo(c.x,ay);x.lineTo(c.x+L,ay);x.stroke();x.beginPath();x.moveTo(c.x+L,ay);x.lineTo(c.x+L-6,ay-4);x.lineTo(c.x+L-6,ay+4);x.fill();x.lineWidth=1;
+    x.font='12px -apple-system,system-ui,sans-serif';x.fillText(c.v.toFixed(1)+' m/s'+(mode===1&&hit?' together':''),c.x+L/2,ay-8)}}
+function frame(dt){step(dt);x.fillStyle=C.bg;x.fillRect(0,0,W,H);const y=A.y;
+  x.strokeStyle=C.line;x.lineWidth=2;x.beginPath();x.moveTo(0,y+9);x.lineTo(W,y+9);x.stroke();x.lineWidth=1;
+  cart(A,y,'2 kg',true);cart(B,y,'1 kg',false);
+  x.font='13px -apple-system,system-ui,sans-serif';x.textAlign='left';x.fillStyle=C.ink;
+  x.fillText('Before:  p = 2 × 3.0 + 1 × 0 = 6.0 kg m/s',14,24);
+  if(hit){x.fillText(mode===0?'After:  p = 2 × 1.0 + 1 × 4.0 = 6.0 kg m/s':'After:  p = (2 + 1) × 2.0 = 6.0 kg m/s',14,46)}
+  else{x.fillStyle=C.muted;x.fillText('After:  …',14,46)}
+  label('Momentum in collisions',mode===0?'Elastic collision: momentum is conserved':'Carts stick together: momentum is still conserved')}
+
+fit();init();
+addEventListener('resize',()=>{fit();init()});
+addEventListener('message',e=>{const d=e.data;if(d&&d.type==='theme'&&(d.theme==='light'||d.theme==='dark')){root.dataset.theme=d.theme;pal();if(reduce)frame(0)}});
+let last=0;const loop=t=>{const dt=last?Math.min(.05,(t-last)/1000):0;last=t;frame(dt);requestAnimationFrame(loop)};
+document.addEventListener('visibilitychange',()=>{last=0});
+if(reduce){for(let i=0;i<STATIC_STEPS;i++)step(1/60);frame(0)}else requestAnimationFrame(loop);
+}
+</script></body></html>
