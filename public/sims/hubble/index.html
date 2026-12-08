@@ -11,7 +11,7 @@
    Right top: its hydrogen absorption lines against the lab lines: red-shift.  Right bottom: v against d graph, best-fit line through the origin → H0 → age ≈ 1/H0.
    URL params: g (selected galaxy index), all=1 (start with every galaxy measured), mini=1
    postMessage out: sim-event interact | sim-state params | sim-height h.  In: {type:'theme'} */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--surface:light-dark(#f7f7f8,#16181b);--ink:light-dark(#111214,#ececee);--muted:light-dark(#62656b,#9a9da3);--line:light-dark(#e4e5e8,#2a2d31);--acc:light-dark(#34588b,#86a6d6);--on-acc:light-dark(#fff,#0e0f11)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f1c);--surface:light-dark(#f5f7fa,#111a2e);--ink:light-dark(#111214,#ececee);--muted:light-dark(#62656b,#9a9da3);--line:light-dark(#e4e5e8,#223050);--acc:light-dark(#1f4fd1,#7aa7ff);--on-acc:light-dark(#fff,#0a0f1c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans SC",sans-serif}
@@ -153,7 +153,7 @@ function drawG(){
   x.save();x.translate(14,m.t+gh/2);x.rotate(-Math.PI/2);x.fillText('v / km/s',0,0);x.restore();
   const k=slope();
   if(k){const kd=k*MLY/1e3;x.strokeStyle='rgba(134,166,214,.9)';x.lineWidth=1.5;x.beginPath();x.moveTo(X(0),Y(0));const de=Math.min(dmax,vmax/kd);x.lineTo(X(de),Y(kd*de));x.stroke();x.lineWidth=1}
-  s.meas.forEach(i=>{const g=G[i];x.fillStyle=i===s.sel?'#fff':'#86a6d6';x.beginPath();x.arc(X(g.d),Y(g.v/1e3),i===s.sel?5:4,0,7);x.fill()});
+  s.meas.forEach(i=>{const g=G[i];x.fillStyle=i===s.sel?'#fff':'#7aa7ff';x.beginPath();x.arc(X(g.d),Y(g.v/1e3),i===s.sel?5:4,0,7);x.fill()});
   if(!s.meas.size){x.fillStyle='#9aa1ab';x.textAlign='center';x.fillText('No galaxies measured yet',m.l+gw/2,m.t+gh/2)}
 }
 function readout(){

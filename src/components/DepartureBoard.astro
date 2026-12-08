@@ -1,0 +1,60 @@
+---
+// LED departure board: every lab on the network, open ones first.
+import { allTopics, topicUrl } from '../lib/topics';
+import { LINES, LINE_ORDER, SYLLABI } from '../data/syllabi';
+interface Props { limit?: number }
+const { limit = 10 } = Astro.props;
+const topics = await allTopics();
+const lineOf = (t: (typeof topics)[number]) => {
+  const k = t.data.canonical_syllabus as keyof typeof LINES;
+  return LINES[k] ?? LINES['igcse-0625'];
+};
+const sec = (t: (typeof topics)[number]) => {
+  const code = SYLLABI.find((s) => s.key === t.data.canonical_syllabus)?.code;
+  return t.data.syllabi.find((x) => x.code === code)?.section ?? '';
+};
+const rows = topics
+  .slice()
+  .sort((a, b) => (a.data.status === 'live' ? 0 : 1) - (b.data.status === 'live' ? 0 : 1) || LINE_ORDER.indexOf(a.data.canonical_syllabus as never) - LINE_ORDER.indexOf(b.data.canonical_syllabus as never))
+  .slice(0, limit);
+const open = topics.filter((t) => t.data.status === 'live').length;
+---
+<div class="board" role="table" aria-label="Labs on the network">
+  <div class="bh" role="row">
+    <span role="columnheader">Line</span><span role="columnheader">Stn</span><span role="columnheader">Lab</span><span role="columnheader" class="r">Status</span>
+  </div>
+  {rows.map((t, i) => {
+    const l = lineOf(t);
+    const live = t.data.status === 'live';
+    const inner = (
+      <>
+        <span role="cell"><span class:list={['lp sm', l.cls]}><span class="code">{l.code}</span></span></span>
+        <span role="cell" class="led s">{sec(t)}</span>
+        <span role="cell" class="nm">{t.data.title}</span>
+        <span role="cell" class:list={['led st r', { on: live }]}>{live ? 'OPEN' : 'SOON'}</span>
+      </>
+    );
+    return live
+      ? <a class="br" role="row" href={topicUrl(t)} style={`--i:${i}`}>{inner}</a>
+      : <div class="br" role="row" style={`--i:${i}`}>{inner}</div>;
+  })}
+  <p class="bf"><span class="led">{open} OPEN</span> · new stations every week</p>
+</div>
+<style>
+  .board{background:var(--board);color:#e8edf7;border-radius:14px;padding:6px 0 0;border:1px solid #1c2740;overflow:hidden}
+  .bh,.br{display:grid;grid-template-columns:76px 64px minmax(0,1fr) 72px;gap:12px;align-items:center;padding:0 18px}
+  .bh{min-height:40px;font-size:12.5px;color:#7d8aa6;font-family:var(--sign);font-weight:600;border-bottom:1px solid #1c2740}
+  .br{min-height:52px;border-bottom:1px solid #141d33;text-decoration:none;color:inherit;transition:background .15s}
+  a.br:hover{background:#0d1528}
+  a.br:focus-visible{outline:2px solid #7aa7ff;outline-offset:-2px}
+  .nm{font-weight:560;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .s{font-size:17px;color:#ffb020}
+  .st{font-size:17px;color:#7d8aa6}
+  .st.on{color:#45d98e}
+  .r{text-align:right}
+  .bf{margin:0;padding:12px 18px;font-size:13.5px;color:#7d8aa6}
+  .bf .led{font-size:15px}
+  @media(max-width:560px){.bh,.br{grid-template-columns:64px minmax(0,1fr) 60px;padding:0 14px}.bh span:nth-child(2),.br .s{display:none}}
+  @media(prefers-reduced-motion:no-preference){.br{animation:flip .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i) * 45ms)}}
+  @keyframes flip{from{transform:perspective(400px) rotateX(-60deg)}to{transform:none}}
+</style>

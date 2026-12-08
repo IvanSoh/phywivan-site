@@ -1,0 +1,113 @@
+---
+// The syllabus network: each syllabus is a line, each chapter a station.
+// A station is "open" when it has a live lab. Interchanges join chapters that share labs across boards.
+import { OUTLINES } from '../data/outlines';
+import { LINES, LINE_ORDER, SYLLABI, type SyllabusKey } from '../data/syllabi';
+import { allTopics, topicUrl } from '../lib/topics';
+
+const topics = await allTopics();
+const W = 1200, X0 = 70, XR = 1040, XS = 1130;
+const Y: Record<SyllabusKey, number> = { 'igcse-0625': 96, 'edexcel-igcse': 196, 'a-level-9702': 296 };
+// x positions: chapters before the interchange spread evenly; the radioactivity and space chapters sit on the interchange columns.
+const hubs: Record<SyllabusKey, { r: string; s: string }> = {
+  'igcse-0625': { r: '5', s: '6' },
+  'edexcel-igcse': { r: '7', s: '8' },
+  'a-level-9702': { r: '23', s: '25' },
+};
+type Stn = { key: SyllabusKey; n: string; title: string; x: number; y: number; open: number; soon: number; href: string };
+const lines = LINE_ORDER.map((key) => {
+  const code = SYLLABI.find((s) => s.key === key)!.code;
+  const chs = OUTLINES[key].chapters;
+  const ri = chs.findIndex((c) => c.n === hubs[key].r);
+  const stns: Stn[] = chs.map((c, i) => {
+    let x: number;
+    if (i <= ri) x = X0 + ((XR - X0) * i) / ri;
+    else if (c.n === hubs[key].s) x = XS;
+    else x = XR + ((XS - XR) * (i - ri)) / (chs.length - 1 - ri);
+    const secs = c.sections.map((s) => s.n);
+    const mine = topics.filter((t) => t.data.syllabi.some((x) => x.code === code && (secs.includes(x.section) || x.section === c.n)));
+    const live = mine.filter((t) => t.data.status === 'live');
+    return { key, n: c.n, title: c.title, x, y: Y[key], open: live.length, soon: mine.length - live.length, href: live.length === 1 ? topicUrl(live[0]) : `/${key}/#ch-${c.n}` };
+  });
+  return { key, line: LINES[key], stns, y: Y[key] };
+});
+const label = (s: Stn) => `${LINES[s.key].name} · ${s.n} ${s.title}${s.open ? ` · ${s.open} lab${s.open > 1 ? 's' : ''} open` : s.soon ? ' · lab coming' : ''}`;
+---
+<div class="net" data-net>
+  <div class="scroll">
+    <svg class="map" viewBox={`0 0 ${W} 360`} role="group" aria-label="Syllabus network map">
+      <defs>
+        {lines.map((l) => <path id={`trk-${l.key}`} d={`M${X0} ${l.y}H${XS}`} />)}
+      </defs>
+      {[XR, XS].map((x) => <rect class="ix" x={x - 15} y={Y['igcse-0625'] - 15} width="30" height={Y['a-level-9702'] - Y['igcse-0625'] + 30} rx="15" />)}
+      <text class="ixl" x={XR} y="34" text-anchor="middle">Radioactivity</text>
+      <text class="ixl" x={XS} y="52" text-anchor="middle">Space</text>
+      {lines.map((l) => (
+        <g class:list={['ln', l.line.cls]}>
+          <path class="trk" d={`M${X0} ${l.y}H${XS}`} />
+          <g class="train" aria-hidden="true">
+            <rect x="-18" y="-7" width="36" height="14" rx="7" /><rect class="win" x="-11" y="-2.5" width="22" height="5" rx="2.5" />
+            <animateMotion dur={l.key === 'a-level-9702' ? '22s' : l.key === 'edexcel-igcse' ? '17s' : '14s'} repeatCount="indefinite" begin={l.key === 'edexcel-igcse' ? '-6s' : l.key === 'a-level-9702' ? '-11s' : '0s'}><mpath href={`#trk-${l.key}`} /></animateMotion>
+          </g>
+          <g class="term">
+            <rect x={X0 - 50} y={l.y - 46} width={l.line.name.length * 8.6 + 44} height="26" rx="13" />
+            <text x={X0 - 37} y={l.y - 28}>{l.line.code}</text>
+            <text class="tn" x={X0 - 37 + 40} y={l.y - 28}>{l.line.name.replace(/ \S+$/, '')}</text>
+          </g>
+          {l.stns.map((s) => {
+            return (
+              <a href={s.href} class:list={['st', { open: s.open > 0 }]} data-label={label(s)} aria-label={label(s)}>
+                <circle cx={s.x} cy={s.y} r="16" class="hit" />
+                <circle cx={s.x} cy={s.y} r={s.open ? 8 : 6} class="dotc" />
+                {s.open > 0 && s.x < XR - 1 && <text x={s.x} y={s.y + 30} text-anchor="middle" class="sl">{s.title.length > 18 ? s.title.split(/[ ,]/)[0] : s.title}</text>}
+              </a>
+            );
+          })}
+        </g>
+      ))}
+    </svg>
+  </div>
+  <p class="cap" aria-live="polite"><span class="led" data-cap>Tap a station</span><span class="swipe small muted">Swipe the map to see every line</span></p>
+  <ul class="key">
+    <li><svg width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="var(--ink)" /></svg>Open station: lab live</li>
+    <li><svg width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5" fill="var(--bg)" stroke="var(--muted)" stroke-width="3" /></svg>Station: lab on the way</li>
+    <li><svg width="30" height="18" aria-hidden="true"><rect x="1" y="2" width="28" height="14" rx="7" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" /></svg>Interchange: one lab, several boards</li>
+  </ul>
+</div>
+<style>
+  .net{position:relative}
+  .scroll{overflow-x:auto;scrollbar-width:thin;margin-inline:calc(-1 * max(4vw,16px));padding-inline:max(4vw,16px)}
+  .map{display:block;width:100%;min-width:880px;height:auto}
+  .trk{fill:none;stroke:var(--lc);stroke-width:8;stroke-linecap:round}
+  .ix{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+  .ixl{font-family:var(--sign);font-weight:600;font-size:14px;fill:var(--muted)}
+  .train rect{fill:var(--lc);stroke:var(--bg);stroke-width:2}
+  .train .win{fill:var(--bg);stroke:none}
+  .term rect{fill:var(--lf,var(--lc))}
+  .term text{font-family:var(--sign);font-weight:700;font-size:13px;fill:#0a0f1c}
+  .term .tn{font-weight:600}
+  .st{cursor:pointer;outline:none}
+  .hit{fill:transparent}
+  .dotc{fill:var(--bg);stroke:var(--lc);stroke-width:4;transition:r .15s}
+  .st.open .dotc{fill:var(--ink);stroke:var(--lc);stroke-width:4}
+  .st:is(:hover,:focus-visible) .dotc{r:11}
+  .st:focus-visible .hit{stroke:var(--acc);stroke-width:2}
+  .sl{font-family:var(--sign);font-weight:600;font-size:13px;fill:var(--ink)}
+  .cap{margin:6px 0 0;min-height:28px;font-size:18px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+  .swipe{display:none;font-family:var(--font)}
+  @media(max-width:880px){.swipe{display:inline}}
+  .key{list-style:none;display:flex;flex-wrap:wrap;gap:8px 24px;padding:0;margin:14px 0 0;font-size:13.5px;color:var(--muted)}
+  .key li{display:flex;align-items:center;gap:8px}
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-net]').forEach((net) => {
+    const cap = net.querySelector<HTMLElement>('[data-cap]')!;
+    const show = (t: string) => { cap.textContent = t; };
+    net.querySelectorAll<SVGAElement>('.st').forEach((a) => {
+      const t = a.dataset.label || '';
+      a.addEventListener('mouseenter', () => show(t));
+      a.addEventListener('focus', () => show(t));
+    });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) (net.querySelector('svg') as SVGSVGElement).pauseAnimations();
+  });
+</script>

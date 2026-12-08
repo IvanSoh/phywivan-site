@@ -70,7 +70,7 @@ const order = ['igcse-0625', 'edexcel-igcse', 'a-level-9702'];
               <h3>The papers</h3>
               <table>
                 <thead><tr><th>Paper</th><th>What it is</th><th>Time</th><th>Marks</th></tr></thead>
-                <tbody>{p.papers.map(([a, b, c, d]) => <tr><td>{a}</td><td>{b}</td><td class="num">{c}</td><td class="num">{d}</td></tr>)}</tbody>
+                <tbody>{p.papers.map(([a, b, c, d]) => <tr><td class="num">{a}</td><td>{b}</td><td class="num">{c}</td><td class="num">{d}</td></tr>)}</tbody>
               </table>
             </div>
             <div>

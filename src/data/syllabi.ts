@@ -64,3 +64,11 @@ export const SYLLABI: Syllabus[] = [
 
 export const byKey = (k: string) => SYLLABI.find((s) => s.key === k);
 export const byCode = (c: string) => SYLLABI.find((s) => s.code === c);
+
+/** Each syllabus is a line on the network. `cls` sets --lc for .lp / .stn. */
+export const LINES: Record<SyllabusKey, { cls: string; code: string; name: string; board: string }> = {
+  'igcse-0625': { cls: 'l-0625', code: '0625', name: 'IGCSE 0625', board: 'Cambridge IGCSE' },
+  'edexcel-igcse': { cls: 'l-4ph1', code: '4PH1', name: 'Edexcel 4PH1', board: 'Edexcel International GCSE' },
+  'a-level-9702': { cls: 'l-9702', code: '9702', name: 'A-Level 9702', board: 'Cambridge AS & A Level' },
+};
+export const LINE_ORDER: SyllabusKey[] = ['igcse-0625', 'edexcel-igcse', 'a-level-9702'];
