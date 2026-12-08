@@ -3,7 +3,6 @@ import { SITE, isSet } from '../config/site';
 const year = new Date().getFullYear();
 ---
 <footer class="ftr">
-  <div class="rails" aria-hidden="true"><i style="background:var(--l0625)"></i><i style="background:var(--l4ph1)"></i><i style="background:var(--l9702)"></i></div>
   <div class="wrap band in">
     <div><b>phywivan</b><p>Interactive physics for IGCSE and A-Level students. Made by {SITE.author.displayName}.</p></div>
     <div><b>Syllabus</b><a href="/igcse-0625/">IGCSE 0625</a><a href="/edexcel-igcse/">Edexcel IGCSE</a><a href="/a-level-9702/">A-Level 9702</a><a href="/past-papers/">Past papers</a><a href="/notes/">Free notes</a><a href="/guides/">Guides</a></div>
@@ -18,12 +17,11 @@ const year = new Date().getFullYear();
   <div class="wrap legal">© {year} Ivan Soh · #phywivan · Exam-style questions on this site are original and not taken from Cambridge or Pearson papers.</div>
 </footer>
 <style>
-  .ftr{font-size:14px;color:var(--muted);background:var(--panel)}
-  .rails{display:grid;gap:3px}.rails i{display:block;height:4px}
+  .ftr{font-size:14px;color:var(--muted);background:var(--panel);border-top:1px solid var(--line)}
   .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
   .ftr a{display:block;text-decoration:none;padding:4px 0}
   .ftr a:hover{color:var(--ink)}
-  .ftr b{color:var(--ink);font-family:var(--sign);font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+  .ftr b{color:var(--ink);font-weight:500;font-size:15px;display:block;margin-bottom:6px}
   .legal{padding-bottom:24px;font-size:12.5px}
   @media(max-width:720px){.in{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>

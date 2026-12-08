@@ -78,7 +78,7 @@ const jsonld = [
           {d.syllabi.map((s, i) => {
             const sy = byCode(s.code);
             const L = sy ? LINES[sy.key] : null;
-            return L ? <a class:list={['lp sm', L.cls]} href={`/${sy!.key}/#ch-${s.section.match(/^\d+/)?.[0] ?? ''}`}><span class="code">{L.code}</span>Station {s.section}</a> : <span class="chip">{chipLabel(s.code, s.section)}</span>;
+            return L ? <a class="lp sm" href={`/${sy!.key}/#ch-${s.section.match(/^\d+/)?.[0] ?? ''}`}><span class="code">{L.code}</span>Section {s.section}</a> : <span class="chip">{chipLabel(s.code, s.section)}</span>;
           })}
         </div>
         <h1>{d.title}</h1>
@@ -246,8 +246,8 @@ const jsonld = [
   .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
   .head h1{margin-bottom:6px}
   .chips{gap:8px;margin-bottom:12px}
-  .tabs{display:flex;gap:6px;margin-top:22px;overflow-x:auto;scrollbar-width:none;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface);width:fit-content;max-width:100%}
-  .tabs a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 16px;text-decoration:none;color:var(--muted);border-radius:999px;font-size:15px;font-family:var(--sign);font-weight:600;transition:background .15s,color .15s}
+  .tabs{display:flex;gap:6px;margin-top:22px;overflow-x:auto;scrollbar-width:none;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--glass);width:fit-content;max-width:100%}
+  .tabs a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 16px;text-decoration:none;color:var(--muted);border-radius:999px;font-size:15px;font-weight:500;transition:background .15s,color .15s}
   .tabs a:hover{color:var(--ink)}
   .tabs a[aria-selected=true]{color:var(--bg);background:var(--ink)}
   .content{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(20px,4vw,48px);align-items:start}

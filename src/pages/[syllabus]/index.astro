@@ -14,22 +14,17 @@ const { syl, topics } = Astro.props;
 const outline = OUTLINES[syl.key];
 const secsOf = (t: Topic) => t.data.syllabi.filter((x) => x.code === syl.code).map((x) => x.section);
 const topicsFor = (n: string) => topics.filter((t) => secsOf(t).includes(n)).sort((a, b) => (a.data.status === 'live' ? -1 : 1) - (b.data.status === 'live' ? -1 : 1));
-const live = topics.filter((t) => t.data.status === 'live').length;
-const total = outline.chapters.reduce((k, c) => k + c.sections.length, 0);
-const covered = outline.chapters.reduce((k, c) => k + c.sections.filter((s) => topicsFor(s.n).some((t) => t.data.status === 'live')).length, 0);
 const others = SYLLABI.filter((s) => s.key !== syl.key);
-const L = LINES[syl.key];
 ---
 <Base
   title={`${syl.title}: full syllabus with simulators, notes and questions`}
   description={`The full ${syl.title} syllabus, topic by topic, with free interactive simulators, revision notes, graded questions and mark schemes for each topic as it goes live.`}
   crumbs={[{ name: syl.short, url: `/${syl.key}/` }]}
 >
-  <div class:list={['wrap band', L.cls]}>
-    <div class="hl"><span class:list={['lp', L.cls]}><span class="code">{L.code}</span>{L.name} line</span>
-      <span class="other small muted">Change line: {others.map((o) => <a class:list={['lp sm', LINES[o.key].cls]} href={`/${o.key}/`}><span class="code">{LINES[o.key].code}</span>{LINES[o.key].name}</a>)}</span></div>
+  <div class="wrap band">
+    <div class="hl"><span class="small muted">Switch syllabus</span>{others.map((o) => <a class="lp sm" href={`/${o.key}/`}><span class="code">{LINES[o.key].code}</span>{LINES[o.key].name}</a>)}</div>
     <h1>{syl.title}</h1>
-    <p class="lead">The full syllabus, section by section. Sections with a lab have a simulator, notes, graded questions and the key definitions. {live} topic{live === 1 ? '' : 's'} live, covering {covered} of {total} sections, with more added every week.</p>
+    <p class="lead">The full syllabus, section by section. Where a section has a lab, it has a simulator, notes, graded questions and the key definitions.</p>
     <p class="small muted">Section numbers follow the <a href={outline.sourceUrl} rel="noopener">{outline.source}</a>. <a href="/past-papers/">Past papers →</a></p>
 
     <nav class="toc" aria-label="Chapters">
@@ -46,19 +41,12 @@ const L = LINES[syl.key];
             const lv = ts.filter((t) => t.data.status === 'live');
             return (
               <div class:list={['r', { has: lv.length }]}>
-                <span class:list={['stn', { open: lv.length }]}></span><span class="sc">{s.n}</span>
+                <span class="sc">{s.n}</span>
                 <span class="mid">
                   <span class="t">{s.title}</span>
                   {s.subs && <span class="subs small muted">{s.subs.map((x) => `${x.n} ${x.title}`).join(' · ')}</span>}
-                  {ts.length > 0 && (
-                    <span class="links">
-                      {ts.map((t) => t.data.status === 'live'
-                        ? <a class="lab" href={topicUrl(t)}>Lab: {t.data.title} →</a>
-                        : <span class="soon">Coming: {t.data.title}</span>)}
-                    </span>
-                  )}
                 </span>
-                <span class:list={['st', { on: lv.length }]}>{lv.length ? 'Open' : ts.length ? 'Coming' : 'Planned'}</span>
+                {lv.length > 0 && <span class="links">{lv.map((t) => <a class="lab" href={topicUrl(t)}>Open lab <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>)}</span>}
               </div>
             );
           })}
@@ -68,29 +56,24 @@ const L = LINES[syl.key];
   </div>
 </Base>
 <style>
-  .hl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-bottom:18px}
-  .other{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-  .toc{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 8px}
-  .toc a{font-size:13.5px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
-  .toc a:hover{color:var(--ink);border-color:var(--lc)}
-  .chap{padding:24px 0 8px;scroll-margin-top:80px}
-  .lvl{font-family:var(--sign);font-size:14px;color:var(--muted);margin:12px 0 8px;font-weight:600}
-  h2{display:flex;gap:12px;align-items:baseline}
-  .cn{display:inline-grid;place-items:center;min-width:40px;height:32px;padding:0 10px;border-radius:999px;background:var(--lf,var(--lc));color:#0a0f1c;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
-  .rows{position:relative;margin-top:8px}
-  .rows::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:6px;border-radius:3px;background:var(--lc)}
-  .r{position:relative;display:grid;grid-template-columns:24px 56px minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px 4px 14px 2px}
-  .r .stn{width:20px;height:20px;border-width:4px;margin-top:2px;position:relative;z-index:1}
-  .r .stn.open{background:var(--ink);box-shadow:none;border-color:var(--lc)}
-  .sc{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px;font-family:var(--sign);font-weight:600}
-  .mid{display:flex;flex-direction:column;gap:5px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:-14px}
-  .t{font-weight:600;font-size:16.5px}
-  .r:not(.has) .t{font-weight:450}
-  .links{display:flex;flex-wrap:wrap;gap:6px 14px}
-  .lab{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--lc);font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
-  .lab:hover{background:var(--lf,var(--lc));color:#0a0f1c}
-  .soon{font-size:13.5px;color:var(--muted)}
-  .st{font-size:13px;color:var(--muted);white-space:nowrap;padding-top:3px;font-family:var(--sign);font-weight:600}
-  .st.on{color:var(--green)}
-  @media(max-width:560px){.r{grid-template-columns:24px auto minmax(0,1fr);gap:2px 12px}.sc{grid-column:2;grid-row:1}.st{grid-column:3;grid-row:1;text-align:right}.mid{grid-column:2/-1;grid-row:2}.r .stn{grid-row:1}}
+  .hl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:24px}
+  .hl .muted{margin-right:4px}
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin:24px 0 8px}
+  .toc a{font-size:13.5px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--glass);transition:color .15s,border-color .15s}
+  .toc a:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+  .chap{padding:40px 0 8px;scroll-margin-top:80px}
+  .lvl{font-size:13px;color:var(--faint);margin:16px 0 8px}
+  h2{display:flex;gap:14px;align-items:baseline}
+  .cn{color:var(--faint);font-variant-numeric:tabular-nums}
+  .rows{margin-top:12px;border-top:1px solid var(--line)}
+  .r{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 4px;border-bottom:1px solid var(--line)}
+  .sc{color:var(--faint);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
+  .mid{display:flex;flex-direction:column;gap:4px}
+  .t{font-size:16.5px;letter-spacing:-.01em}
+  .r.has .t{font-weight:500}
+  .subs{line-height:1.5}
+  .links{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  .lab{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:opacity .15s}
+  .lab:hover{opacity:.85}
+  @media(max-width:560px){.r{grid-template-columns:44px minmax(0,1fr);gap:4px 12px}.links{grid-column:2;justify-content:flex-start;margin-top:8px}}
 </style>
