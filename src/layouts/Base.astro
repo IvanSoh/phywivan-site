@@ -49,11 +49,11 @@ const cfToken = SITE.analytics.cloudflareToken;
   <meta name="twitter:title" content={fullTitle} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={og} />
-  <meta name="theme-color" content="#080808" />
+  <meta name="theme-color" content="#f4f2ee" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   <script is:inline>
-    var th = 'dark'; try { const t = localStorage.getItem('pv-theme'); if (t === 'light' || t === 'dark') th = t; } catch (_) {} document.documentElement.dataset.theme = th;
+    var th = 'light'; try { const t = localStorage.getItem('pv-theme'); if (t === 'light' || t === 'dark') th = t; } catch (_) {} document.documentElement.dataset.theme = th;
   </script>
   {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
   {isSet(cfToken) && (

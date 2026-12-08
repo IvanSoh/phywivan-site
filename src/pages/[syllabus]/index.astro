@@ -61,16 +61,17 @@ const others = SYLLABI.filter((s) => s.key !== syl.key);
   .toc{display:flex;flex-wrap:wrap;gap:6px;margin:24px 0 8px}
   .toc a{font-size:13.5px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--glass);transition:color .15s,border-color .15s}
   .toc a:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
-  .chap{padding:40px 0 8px;scroll-margin-top:80px}
+  .chap{padding:48px 0 8px;scroll-margin-top:80px}
+  h1{font-size:clamp(40px,6.4vw,84px);line-height:.92;letter-spacing:-.055em}
   .lvl{font-size:13px;color:var(--faint);margin:16px 0 8px}
   h2{display:flex;gap:14px;align-items:baseline}
   .cn{color:var(--faint);font-variant-numeric:tabular-nums}
-  .rows{margin-top:12px;border-top:1px solid var(--line)}
+  .rows{margin-top:12px;border-top:1px solid var(--rule)}
   .r{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 4px;border-bottom:1px solid var(--line)}
   .sc{color:var(--faint);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
   .mid{display:flex;flex-direction:column;gap:4px}
-  .t{font-size:16.5px;letter-spacing:-.01em}
-  .r.has .t{font-weight:500}
+  .t{font-size:clamp(17px,1.7vw,20px);letter-spacing:-.02em}
+  .r.has .t{font-weight:600}
   .subs{line-height:1.5}
   .links{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
   .lab{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:opacity .15s}

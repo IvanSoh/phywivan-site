@@ -13,71 +13,72 @@ const jsonld = [{
 }];
 ---
 <Base title="Home" jsonld={jsonld}>
-  <section class="space" aria-labelledby="hero-h">
-    <canvas class="stars" aria-hidden="true"></canvas>
-    <div class="glow" aria-hidden="true"></div>
-    <div class="wrap hero">
-      <p class="meta"><span>IGCSE and A-Level physics</span><span>Free, no login</span></p>
-      <h1 id="hero-h">Physics you can play&nbsp;with.</h1>
-      <div class="below">
-        <div class="hcopy">
-          <p class="lead">Interactive labs mapped to your exam. Move the sliders, watch the physics, then try the exam question underneath.</p>
-          <div class="sylls">
-            {LINE_ORDER.map((k) => <a class="lp" href={`/${k}/`} data-track="line_pick" data-track-where={k}><span class="code">{LINES[k].code}</span>{LINES[k].name}</a>)}
-          </div>
-          <form class="search" id="hero-search" role="search">
-            <label class="sr-only" for="hero-q">Search topics</label>
-            <input id="hero-q" type="search" placeholder="Search a topic, e.g. half-life" autocomplete="off" />
-            <button class="btn ink" type="submit">Search</button>
-          </form>
-          <p class="by"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0v12M0 6h12" stroke="currentColor" stroke-width="1.2"/></svg>Built by {SITE.author.displayName}, physics teacher</p>
-        </div>
-        <div class="preview">
-          <div class="mini-fig"><iframe id="hero-sim" class="hero-sim" data-sim="hero" data-mini="1" title="Live physics preview"></iframe><noscript><iframe class="hero-sim" src="/sims/radioactive-decay/?mini=1" title="Live radioactive decay preview"></iframe></noscript></div>
-          <div class="mini-bar"><span id="hero-label">Radioactive decay</span><a class="btn sm pill" id="hero-link" href="/igcse-0625/nuclear-physics/half-life/">Open the lab</a></div>
-          <script is:inline>
-          (function () {
-            // A different preview on every load: radioactive decay, star formation, Brownian motion, energy conversion, collisions.
-            var H = [
-              ['radioactive-decay', 'Radioactive decay', '/igcse-0625/nuclear-physics/half-life/', 'Open the lab'],
-              ['star-formation', 'Formation of a star', '/igcse-0625/space-physics/stars-and-universe/', 'Open the lab'],
-              ['brownian-motion', 'Brownian motion', '/igcse-0625/#ch-2', 'See thermal physics'],
-              ['energy-conversion', 'Energy conversion', '/igcse-0625/#ch-1', 'See energy topics'],
-              ['collisions', 'Momentum in collisions', '/igcse-0625/#ch-1', 'See momentum topics']
-            ];
-            var last = -1, i;
-            try { last = parseInt(localStorage.getItem('pv-hero') || '-1', 10); } catch (e) {}
-            do { i = Math.floor(Math.random() * H.length); } while (H.length > 1 && i === last);
-            try { localStorage.setItem('pv-hero', String(i)); } catch (e) {}
-            var h = H[i], r = document.documentElement;
-            var th = r.dataset.theme || 'dark';
-            var f = document.getElementById('hero-sim');
-            f.dataset.sim = h[0]; f.title = h[1] + ' preview';
-            f.src = '/sims/' + h[0] + '/?mini=1&theme=' + th;
-            document.getElementById('hero-label').textContent = h[1];
-                        var a = document.getElementById('hero-link'); a.href = h[2]; a.textContent = h[3];
-            a.dataset.track = 'hero_preview_click'; a.dataset.trackWhere = h[0];
-          })();
-        </script>
-        </div>
-      </div>
+  <section class="wrap hero" aria-labelledby="hero-h">
+    <div class="idx small"><span>Interactive physics</span>{LINE_ORDER.map((k) => <span>{LINES[k].name}</span>)}<span class="gap">Free, no login</span><span>By {SITE.author.displayName}</span></div>
+    <div class="hmain">
+      <h1 id="hero-h">Physics you can play with.</h1>
+      <p class="sub">Interactive labs mapped to your exam. Move the sliders, watch the physics, then try the exam question underneath.</p>
     </div>
   </section>
 
-<div class="wrap band" id="topics">
-    <h2>Find a topic</h2>
-    <p class="muted" style="margin:0">Every lab is tagged with its syllabus section, so you only see what's in your exam.</p>
-    <TopicList />
-  </div>
+  <section class="wrap bento" aria-label="Start here">
+    <a class="t big" id="fig1" href="/igcse-0625/nuclear-physics/half-life/" data-track="hero_preview_click">
+      <span class="fig"><iframe data-sim="hero" data-mini="1" title="Live physics preview" tabindex="-1" loading="eager"></iframe></span>
+      <span class="cap"><span>Fig. 1 — <b class="lbl">Radioactive decay</b>, live</span><span class="go">Open the lab →</span></span>
+    </a>
+    {LINE_ORDER.map((k, i) => (
+      <a class:list={['t sy', { inv: i === 2 }]} href={`/${k}/`} data-track="line_pick" data-track-where={k}>
+        <span class="small kind">{LINES[k].board}</span>
+        <span class="code">{LINES[k].code}<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+    ))}
+    <form class="t find" id="hero-search" role="search">
+      <h3>Find a topic</h3>
+      <p class="small muted">Every lab is tagged with its syllabus section.</p>
+      <label class="sr-only" for="hero-q">Search topics</label>
+      <input id="hero-q" type="search" placeholder="e.g. half-life" autocomplete="off" />
+    </form>
+    <a class="t wide" id="fig2" href="/igcse-0625/space-physics/stars-and-universe/" data-track="hero_preview_click">
+      <span class="fig"><iframe data-sim="hero2" data-mini="1" title="Live physics preview" tabindex="-1" loading="lazy"></iframe></span>
+      <span class="cap"><span>Fig. 2 — <b class="lbl">Formation of a star</b></span><span class="go">Open the lab →</span></span>
+    </a>
+    <a class="t" href="/notes/" data-track="notes_card" data-track-where="home_tile">
+      <h3>Free notes</h3><p class="small muted">Four pages per topic, as a PDF.</p>
+      <span class="code act">Get the PDF<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a class="t inv" href="/learn-with-ivan/" data-track="cta_click" data-track-where="home_tile">
+      <h3>Learn with Ivan</h3><p class="small">Weekly classes online and at VBest.</p>
+      <span class="code act">See classes<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <script is:inline>
+    (function () {
+      // Two different previews on every load, never the same first figure twice in a row.
+      var H = [
+        ['radioactive-decay', 'Radioactive decay', '/igcse-0625/nuclear-physics/half-life/'],
+        ['star-formation', 'Formation of a star', '/igcse-0625/space-physics/stars-and-universe/'],
+        ['brownian-motion', 'Brownian motion', '/igcse-0625/#ch-2'],
+        ['energy-conversion', 'Energy conversion', '/igcse-0625/#ch-1'],
+        ['collisions', 'Momentum in collisions', '/igcse-0625/#ch-1']
+      ];
+      var last = -1, i, j;
+      try { last = parseInt(localStorage.getItem('pv-hero') || '-1', 10); } catch (e) {}
+      do { i = Math.floor(Math.random() * H.length); } while (i === last);
+      do { j = Math.floor(Math.random() * H.length); } while (j === i);
+      try { localStorage.setItem('pv-hero', String(i)); } catch (e) {}
+      var th = document.documentElement.dataset.theme || 'light';
+      [['fig1', H[i]], ['fig2', H[j]]].forEach(function (p) {
+        var a = document.getElementById(p[0]), h = p[1], f = a.querySelector('iframe');
+        a.href = h[2]; a.dataset.trackWhere = h[0]; a.querySelector('.lbl').textContent = h[1];
+        f.dataset.sim = h[0]; f.title = h[1] + ' preview';
+        f.src = '/sims/' + h[0] + '/?mini=1&theme=' + th;
+      });
+    })();
+    </script>
+  </section>
 
-<div class="wrap band rule">
-    <div class="teach">
-      <div>
-        <h2>Learn with the person who built this</h2>
-        <p class="muted" style="margin:0">{SITE.author.displayName} teaches Cambridge IGCSE 0625, Edexcel IGCSE and A-Level 9702, in groups and 1-to-1, online and at VBest.</p>
-      </div>
-      <a class="btn pri" href="/learn-with-ivan/" data-track="cta_click" data-track-where="home_teaser">See classes →</a>
-    </div>
+<div class="wrap band" id="topics">
+    <div class="ihead"><h2>Index of labs</h2><span class="small muted">Tagged by syllabus section</span></div>
+    <TopicList />
   </div>
 
   <div class="wrap band rule" id="notes">
@@ -104,57 +105,46 @@ const jsonld = [{
   </div>
 </Base>
 <style>
-  .space{position:relative;overflow:hidden;isolation:isolate;padding:clamp(56px,10vw,128px) 0 clamp(48px,7vw,96px);border-bottom:1px solid var(--line)}
-  .stars{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-  .glow{position:absolute;left:50%;top:22%;width:min(900px,120vw);aspect-ratio:2/1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 9%,transparent),transparent);z-index:-1;pointer-events:none}
-  .meta{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);margin:0 0 8px;max-width:980px;margin-inline:auto}
-  .hero h1{font-size:clamp(48px,10.5vw,148px);line-height:.95;letter-spacing:-.055em;font-weight:250;text-align:center;margin:0 auto clamp(36px,6vw,72px);max-width:12ch}
-  .below{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:start}
-  @media(max-width:880px){.below{grid-template-columns:minmax(0,1fr)}}
-  .lead{color:var(--ink);font-size:clamp(18px,1.6vw,20px);line-height:1.45;letter-spacing:-.01em;max-width:24em;margin-bottom:24px}
-  .sylls{display:flex;flex-wrap:wrap;gap:8px}
-  .search{display:flex;gap:8px;margin-top:16px;max-width:460px}
-  .search input{flex:1;min-height:46px;border:1px solid var(--line);border-radius:999px;padding:0 18px;font-size:16px;background:var(--glass)}
-  .by{display:flex;align-items:center;gap:10px;margin:20px 0 0;font-size:14px;color:var(--muted)}
-  .preview{border-radius:20px;overflow:hidden;background:var(--glass);border:1px solid var(--line);padding:6px}
-  .mini-fig{height:340px;border-radius:15px;overflow:hidden}
-  .hero-sim{display:block;width:100%;height:100%;border:0;background:var(--surface)}
-  .mini-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 6px 4px 12px;font-size:14.5px;flex-wrap:wrap}
-  .btn.pill{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  .btn.pill:hover{opacity:.88}
+  .hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 20px;padding-top:clamp(24px,4vw,40px)}
+  .idx{grid-column:1/4;display:flex;flex-direction:column;line-height:1.6;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px}
+  .idx .gap{margin-top:14px}
+  .hmain{grid-column:4/13;border-top:1px solid var(--rule);padding-top:10px}
+  .hero h1{font-size:clamp(50px,9.4vw,128px);line-height:.88;letter-spacing:-.06em;font-weight:600;margin:0;text-wrap:balance}
+  .sub{font-size:clamp(17px,1.6vw,19px);line-height:1.45;letter-spacing:-.01em;max-width:30em;margin:26px 0 0}
+  @media(max-width:820px){.idx{display:none}.hmain{grid-column:1/13}}
+  .bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:190px;gap:12px;margin-top:clamp(32px,4vw,44px)}
+  .t{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:var(--ink);transition:border-color .15s}
+  a.t:hover,.find:focus-within{border-color:var(--ink)}
+  .t h3{font-size:20px;font-weight:600;letter-spacing:-.025em;margin:0}
+  .t p{margin:4px 0 0;line-height:1.4}
+  .kind{color:var(--muted)}
+  .code{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;font-size:54px;font-weight:600;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+  .code svg{flex:none;margin-bottom:6px}
+  .code.act{font-size:20px;font-weight:500;letter-spacing:-.02em}.code.act svg{margin:0}
+  .inv{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .inv .kind,.inv p{color:color-mix(in srgb,var(--bg) 68%,transparent)}
+  .big{grid-column:span 2;grid-row:span 2;padding:0}
+  .wide{grid-column:span 2;padding:0}
+  .fig{flex:1;display:block;background:var(--panel)}
+  .fig iframe{display:block;width:100%;height:100%;border:0;pointer-events:none}
+  .cap{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line)}
+  .cap b{font-weight:400}.go{color:var(--ink);white-space:nowrap}
+  .find input{margin-top:auto;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 16px;font-size:16px;background:var(--bg)}
+  @media(max-width:860px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:160px}.big,.wide{grid-row:span 2;grid-column:span 2}.code{font-size:40px}.t{padding:16px}.big,.wide{padding:0}}
+  .ihead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--rule);padding-top:12px}
   .ghead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
   .glist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
   @media(max-width:820px){.glist{grid-template-columns:minmax(0,1fr)}}
-  .gitem{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--glass);text-decoration:none;transition:border-color .15s}
-  .gitem:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
-  .gitem b{font-weight:500;line-height:1.35;letter-spacing:-.01em}
-  .teach{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-  .teach p{max-width:40em}
+  .gitem{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-decoration:none;transition:border-color .15s}
+  .gitem:hover{border-color:var(--ink)}
+  .gitem b{font-weight:600;line-height:1.3;letter-spacing:-.015em}
   .note{display:flex;flex-direction:column;gap:4px;text-decoration:none;transition:border-color .15s}
-  .note:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
-  .note h3{font-weight:500}
-  .cover{width:100%;height:auto;aspect-ratio:480/680;object-fit:cover;object-position:top;border-radius:10px;margin-bottom:10px;background:#fff}
+  .note:hover{border-color:var(--ink)}
+  .note h3{font-weight:600}
+  .cover{width:100%;height:auto;aspect-ratio:480/680;object-fit:cover;object-position:top;border-radius:8px;margin-bottom:10px;background:#fff}
 </style>
 <script>
   import { track } from '../scripts/site.ts';
-  // Starfield: a fixed field of faint stars, a few twinkle. Still for reduced motion.
-  const cv = document.querySelector<HTMLCanvasElement>('.stars');
-  if (cv) {
-    const ctx = cv.getContext('2d')!;
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const S = Array.from({ length: 220 }, () => ({ x: rnd(), y: rnd(), r: rnd() * 1.1 + 0.25, a: rnd() * 0.55 + 0.15, p: rnd() * 6.28, tw: rnd() < 0.18 }));
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let W = 0, H = 0;
-    const fit = () => { const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
-    const ink = () => (document.documentElement.dataset.theme === 'light' ? '10,10,10' : '250,250,250');
-    const draw = (t: number) => {
-      ctx.clearRect(0, 0, W, H); const c = ink();
-      for (const s of S) { const a = s.tw && !still ? s.a * (0.55 + 0.45 * Math.sin(t / 900 + s.p)) : s.a; ctx.fillStyle = `rgba(${c},${a})`; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 7); ctx.fill(); }
-    };
-    fit(); draw(0); addEventListener('resize', () => { fit(); draw(performance.now()); });
-    document.getElementById('theme-toggle')?.addEventListener('click', () => requestAnimationFrame(() => draw(performance.now())));
-    if (!still) { const loop = (t: number) => { draw(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
-  }
   document.getElementById('hero-search')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const v = (document.getElementById('hero-q') as HTMLInputElement).value.trim();
