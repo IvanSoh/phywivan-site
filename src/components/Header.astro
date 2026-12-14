@@ -3,6 +3,7 @@ import { LINES, LINE_ORDER } from '../data/syllabi';
 const path = Astro.url.pathname;
 const syl = LINE_ORDER.map((k) => ({ href: `/${k}/`, label: LINES[k].name, sub: LINES[k].board, cls: LINES[k].cls, code: LINES[k].code }));
 const links = [
+  { href: '/play/', label: 'Play' },
   { href: '/past-papers/', label: 'Past papers' },
   { href: '/notes/', label: 'Free notes' },
   { href: '/guides/', label: 'Guides' },

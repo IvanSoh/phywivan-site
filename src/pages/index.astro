@@ -22,6 +22,10 @@ const jsonld = [{
   </section>
 
   <section class="wrap bento" aria-label="Start here">
+    <a class="t run" href="/play/" data-track="play_tile" data-track-where="home">
+      <span class="rtxt"><h3>Play a 5-round challenge</h3><p class="small muted">Predict the answer, then watch the lab play it out. About three minutes.</p></span>
+      <span class="code act">Start the run<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
     <a class="t big" id="fig1" href="/igcse-0625/nuclear-physics/half-life/" data-track="hero_preview_click">
       <span class="fig"><iframe data-sim="hero" data-mini="1" title="Live physics preview" tabindex="-1" loading="eager"></iframe></span>
       <span class="cap"><span>Fig. 1 — <b class="lbl">Radioactive decay</b>, live</span><span class="go">Open the lab →</span></span>
@@ -123,6 +127,10 @@ const jsonld = [{
   .code.act{font-size:20px;font-weight:500;letter-spacing:-.02em}.code.act svg{margin:0}
   .inv{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .inv .kind,.inv p{color:color-mix(in srgb,var(--bg) 68%,transparent)}
+  .run{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;border-color:var(--ink)}
+  .run .code{margin:0;gap:12px;white-space:nowrap}
+  .bento{grid-template-rows:auto}
+  @media(max-width:560px){.run{flex-direction:column;align-items:flex-start}}
   .big{grid-column:span 2;grid-row:span 2;padding:0}
   .wide{grid-column:span 2;padding:0}
   .fig{flex:1;display:block;background:var(--panel)}

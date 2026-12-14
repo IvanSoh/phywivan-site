@@ -1,0 +1,441 @@
+---
+// Challenge run: five "predict, then watch" rounds across the collisions and radioactive decay labs.
+// The student commits to an answer, the lab plays it out, and the score depends on how close they were.
+import Base from '../layouts/Base.astro';
+import NotesForm from '../components/NotesForm.astro';
+---
+<Base title="Challenge run: predict, then watch" description="Five quick physics challenges. Predict the answer, then watch the lab play it out and see how close you were. Momentum and half-life, IGCSE and A-Level." cta={false} crumbs={[{ name: 'Challenge run', url: '/play/' }]}>
+  <div class="wrap band play" id="play">
+    <!-- Intro -->
+    <section id="p-intro">
+      <div class="phead"><span class="small muted">Challenge run</span><span class="small muted" id="p-best"></span></div>
+      <h1>Predict, then watch.</h1>
+      <p class="sub">Five quick challenges. Lock in your answer, then the lab plays it out and scores how close you were. About three minutes.</p>
+      <p class="small muted lbl">Pick your level</p>
+      <div class="levels" role="radiogroup" aria-label="Level">
+        <button type="button" class="lv" role="radio" aria-checked="false" data-level="1"><b>IGCSE warm-up</b><span>Whole-number answers, one step</span></button>
+        <button type="button" class="lv" role="radio" aria-checked="true" data-level="2"><b>IGCSE exam level</b><span>Directions, background count, two steps</span></button>
+        <button type="button" class="lv" role="radio" aria-checked="false" data-level="3"><b>A-Level</b><span>Elastic collisions, energy, exponential decay</span></button>
+      </div>
+      <button type="button" class="btn pri big" id="p-start">Start the run</button>
+    </section>
+
+    <!-- Round -->
+    <section id="p-round" hidden>
+      <div class="phead">
+        <span class="small muted"><span id="p-n">Round 1 of 5</span> · <span id="p-lab"></span></span>
+        <span class="small" id="p-score">0 points</span>
+      </div>
+      <div class="dots" id="p-dots" aria-hidden="true"></div>
+      <div class="stage"><canvas id="p-cv" role="img" aria-label="Lab animation"></canvas></div>
+      <p class="prompt" id="p-prompt"></p>
+      <div class="answer" id="p-answer">
+        <div class="num">
+          <button type="button" class="st" id="p-minus" aria-label="Decrease">−</button>
+          <label class="sr-only" for="p-val">Your prediction</label>
+          <input id="p-val" type="number" inputmode="decimal" />
+          <span class="unit" id="p-unit"></span>
+          <button type="button" class="st" id="p-plus" aria-label="Increase">+</button>
+        </div>
+        <label class="sr-only" for="p-range">Prediction slider</label>
+        <input id="p-range" type="range" />
+        <button type="button" class="btn pri big" id="p-lock" disabled>Lock in my prediction</button>
+      </div>
+      <div class="reveal" id="p-reveal" hidden aria-live="polite">
+        <div class="verdict"><b id="p-verdict"></b><span id="p-points"></span></div>
+        <p class="cmp" id="p-cmp"></p>
+        <ol class="work" id="p-work"></ol>
+        <button type="button" class="btn pri big" id="p-next">Next challenge →</button>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section id="p-result" hidden>
+      <div class="phead"><span class="small muted">Run complete · <span id="r-level"></span></span><span class="small muted" id="r-best"></span></div>
+      <h1><span id="r-score">0</span><span class="of"> / 500</span></h1>
+      <p class="sub" id="r-line"></p>
+      <div class="rows" id="r-rows"></div>
+      <div class="offers" id="r-offers">
+        <div id="r-notes"><NotesForm id="em-play" topic="half-life" title="Free notes" /></div>
+        <a class="card cls" id="r-class" href="/learn-with-ivan/" data-track="cta_click" data-track-where="play_result">
+          <h3>Stuck on this? Learn it with Mr Ivan.</h3>
+          <p class="small">The weekly class covers these questions with past-paper practice and feedback on your working.</p>
+          <span class="go">See classes →</span>
+        </a>
+      </div>
+      <div class="again">
+        <button type="button" class="btn pri" id="r-again">Play again with new numbers</button>
+        <button type="button" class="btn" id="r-up" hidden>Try the next level</button>
+        <a class="btn" href="/igcse-0625/nuclear-physics/half-life/">Open the half-life lab</a>
+      </div>
+    </section>
+    <span id="p-probe" aria-hidden="true"></span>
+  </div>
+</Base>
+
+<style>
+  .play{max-width:820px}
+  .phead{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding-top:10px;margin-bottom:18px}
+  h1{font-size:clamp(40px,7vw,76px);line-height:.92;letter-spacing:-.055em;margin:0 0 16px}
+  h1 .of{color:var(--faint);font-weight:500}
+  .sub{font-size:clamp(17px,1.6vw,19px);line-height:1.45;max-width:32em;margin:0 0 28px}
+  .lbl{margin:0 0 8px}
+  .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+  @media(max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}
+  .lv{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,background .15s,color .15s}
+  .lv b{font-weight:600;letter-spacing:-.015em}
+  .lv span{font-size:13.5px;color:var(--muted)}
+  .lv:hover{border-color:var(--ink)}
+  .lv[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .lv[aria-checked=true] span{color:color-mix(in srgb,var(--bg) 68%,transparent)}
+  .btn.big{min-height:52px;padding:0 28px;font-size:16px}
+  .dots{display:flex;gap:6px;margin:-6px 0 14px}
+  .dots :global(i){flex:1;height:3px;border-radius:2px;background:var(--line)}
+  .dots :global(i.done){background:var(--ink)}
+  .dots :global(i.now){background:var(--muted)}
+  .stage{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;height:clamp(220px,34vw,280px)}
+  canvas{display:block;width:100%;height:100%}
+  .prompt{font-size:clamp(18px,2vw,21px);line-height:1.4;letter-spacing:-.015em;margin:18px 0 16px}
+  .answer{display:grid;gap:14px}
+  .num{display:flex;align-items:center;gap:10px}
+  .num input{width:120px;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;font-size:24px;font-weight:600;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+  .num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .unit{color:var(--muted);margin-right:auto}
+  .st{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;touch-action:manipulation}
+  .st:hover{border-color:var(--ink)}
+  #p-range{width:100%;height:32px;accent-color:var(--ink);margin:0}
+  .answer .btn{justify-self:start}
+  .answer .btn:disabled{opacity:.4;cursor:default}
+  .hint{margin:-6px 0 0}
+  .reveal{border-top:1px solid var(--rule);padding-top:14px}
+  .reveal[hidden],.answer[hidden]{display:none}
+  .verdict{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:clamp(24px,3.4vw,34px);letter-spacing:-.035em}
+  .verdict b{font-weight:600}
+  .verdict span{font-variant-numeric:tabular-nums}
+  .cmp{margin:6px 0 14px;color:var(--muted)}
+  .work{margin:0 0 20px;padding:14px 18px 14px 38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-variant-numeric:tabular-nums}
+  .work :global(li){padding:2px 0}
+  .rows{border-top:1px solid var(--rule);margin-bottom:28px}
+  .rows :global(.r){display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+  .rows :global(.r i){font-style:normal;color:var(--faint);font-size:14px}
+  .rows :global(.r small){display:block;color:var(--muted);font-size:13.5px}
+  .rows :global(.r b){font-weight:600;font-variant-numeric:tabular-nums}
+  .offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+  @media(max-width:640px){.offers{grid-template-columns:minmax(0,1fr)}}
+  .offers.class-first #r-class{order:-1}
+  .cls{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .cls h3{margin:0}
+  .cls p{margin:0;color:color-mix(in srgb,var(--bg) 70%,transparent)}
+  .cls .go{margin-top:auto;padding-top:14px;font-weight:500}
+  .again{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  #p-probe{position:absolute;visibility:hidden}
+  section[hidden],.btn[hidden]{display:none}
+</style>
+
+<script>
+  import { track } from '../scripts/site.ts';
+
+  type Col = { kind: 'col'; m1: number; m2: number; u1: number; u2: number; v1: number; v2: number; stick: boolean; ask: 'A' | 'B' | 'AB' | null; ke?: [number, number] };
+  type Dec = { kind: 'dec'; start: number; bg: number; T: number; tEnd: number; unitT: string; yUnit: string; mode: 'value' | 'time'; tAsk?: number; target?: number; known?: [number, number][] };
+  type Q = { topic: 'momentum' | 'half-life'; lab: string; prompt: string; unit: string; min: number; max: number; step: number; dp: number; answer: number; work: string[]; scene: Col | Dec };
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const ri = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+  const whole = (v: number, k = 10) => Math.abs(v * k - Math.round(v * k)) < 1e-9;
+  const wu = (v: number, dp: number, unit: string) => `${f(v, dp)}${unit === '%' ? '' : ' '}${v === 1 && /^(hours|minutes|days)$/.test(unit) ? unit.slice(0, -1) : unit}`;
+  const f = (v: number, dp = 1) => { const s = v.toFixed(dp); return (dp ? s.replace(/\.?0+$/, '') : s).replace(/^-0$/, '0').replace('-', '−'); };
+  const until = <T,>(gen: () => T | null): T => { for (;;) { const v = gen(); if (v) return v; } };
+
+  /* ---------- question generators ---------- */
+  const LAB_C = 'Collisions lab', LAB_D = 'Radioactive decay lab';
+
+  // Trolley hits a stationary trolley and they stick.
+  const mStick = (): Q => until(() => {
+    const m1 = ri(1, 5), m2 = ri(1, 4), u = ri(2, 8), v = m1 * u / (m1 + m2);
+    if (!whole(v) || m1 === m2 && Math.random() < .5) return null;
+    return { topic: 'momentum', lab: LAB_C, unit: 'm/s', min: 0, max: u + 2, step: .1, dp: 1, answer: v,
+      prompt: `A ${m1} kg trolley moving at ${u} m/s hits a stationary ${m2} kg trolley. They stick together. How fast do they move after the collision?`,
+      work: [`Momentum before = ${m1} × ${u} = ${m1 * u} kg m/s`, `Momentum after = (${m1} + ${m2}) × v, and momentum is conserved`, `v = ${m1 * u} ÷ ${m1 + m2} = ${f(v)} m/s`],
+      scene: { kind: 'col', m1, m2, u1: u, u2: 0, v1: v, v2: v, stick: true, ask: 'AB' } };
+  });
+  // Both moving the same way, then stick.
+  const mChase = (): Q => until(() => {
+    const m1 = ri(1, 4), m2 = ri(1, 4), u2 = ri(1, 3), u1 = u2 + ri(2, 5), v = (m1 * u1 + m2 * u2) / (m1 + m2);
+    if (!whole(v)) return null;
+    return { topic: 'momentum', lab: LAB_C, unit: 'm/s', min: 0, max: u1 + 2, step: .1, dp: 1, answer: v,
+      prompt: `A ${m1} kg trolley moving at ${u1} m/s catches up with a ${m2} kg trolley moving the same way at ${u2} m/s. They stick together. What is their speed afterwards?`,
+      work: [`Momentum before = ${m1} × ${u1} + ${m2} × ${u2} = ${m1 * u1 + m2 * u2} kg m/s`, `Momentum after = (${m1} + ${m2}) × v`, `v = ${m1 * u1 + m2 * u2} ÷ ${m1 + m2} = ${f(v)} m/s`],
+      scene: { kind: 'col', m1, m2, u1, u2, v1: v, v2: v, stick: true, ask: 'AB' } };
+  });
+  // Head-on, then stick: the sign of the answer matters.
+  const mHeadOn = (): Q => until(() => {
+    const m1 = ri(1, 4), m2 = ri(1, 4), u1 = ri(2, 6), w = ri(1, 6), v = (m1 * u1 - m2 * w) / (m1 + m2);
+    if (!whole(v) || v === 0) return null;
+    return { topic: 'momentum', lab: LAB_C, unit: 'm/s', min: -8, max: 8, step: .1, dp: 1, answer: v,
+      prompt: `A ${m1} kg trolley moving right at ${u1} m/s hits a ${m2} kg trolley moving left at ${w} m/s. They stick together. What is their velocity afterwards? Take right as positive.`,
+      work: [`Momentum before = ${m1} × ${u1} + ${m2} × (−${w}) = ${f(m1 * u1 - m2 * w)} kg m/s`, `Momentum after = (${m1} + ${m2}) × v`, `v = ${f(m1 * u1 - m2 * w)} ÷ ${m1 + m2} = ${f(v)} m/s${v < 0 ? ', so they move left' : v > 0 ? ', so they move right' : ', so they stop'}`],
+      scene: { kind: 'col', m1, m2, u1, u2: -w, v1: v, v2: v, stick: true, ask: 'AB' } };
+  });
+  // First trolley's final speed is given; find the second.
+  const mSecond = (): Q => until(() => {
+    const m1 = ri(2, 5), m2 = ri(1, 3), u = ri(3, 8), vA = ri(1, u - 1), vB = m1 * (u - vA) / m2;
+    if (m1 === m2 || !whole(vB) || vB <= vA || m1 * vA * vA + m2 * vB * vB > m1 * u * u + 1e-9) return null;
+    return { topic: 'momentum', lab: LAB_C, unit: 'm/s', min: 0, max: Math.ceil(vB) + 4, step: .1, dp: 1, answer: vB,
+      prompt: `A ${m1} kg trolley moving at ${u} m/s hits a stationary ${m2} kg trolley. Afterwards the ${m1} kg trolley is still moving forwards at ${vA} m/s. How fast is the ${m2} kg trolley moving?`,
+      work: [`Momentum before = ${m1} × ${u} = ${m1 * u} kg m/s`, `Momentum after = ${m1} × ${vA} + ${m2} × v = ${m1 * u}`, `${m2} × v = ${m1 * u} − ${m1 * vA} = ${m1 * (u - vA)}, so v = ${f(vB)} m/s`],
+      scene: { kind: 'col', m1, m2, u1: u, u2: 0, v1: vA, v2: vB, stick: false, ask: 'B' } };
+  });
+  // Perfectly elastic collision with a stationary target.
+  const mElastic = (): Q => until(() => {
+    const m1 = ri(1, 5), m2 = ri(1, 5), u = ri(2, 6), vB = 2 * m1 * u / (m1 + m2), vA = (m1 - m2) * u / (m1 + m2);
+    if (m1 === m2 || !whole(vB) || !whole(vA)) return null;
+    return { topic: 'momentum', lab: LAB_C, unit: 'm/s', min: 0, max: 2 * u + 2, step: .1, dp: 1, answer: vB,
+      prompt: `A ${m1} kg trolley moving at ${u} m/s makes a perfectly elastic collision with a stationary ${m2} kg trolley. How fast does the ${m2} kg trolley move afterwards?`,
+      work: [`Momentum: ${m1} × ${u} = ${m1} × v₁ + ${m2} × v₂`, `Elastic, so speed of separation = speed of approach: v₂ − v₁ = ${u}`, `Solving the pair: v₁ = ${f(vA)} m/s and v₂ = ${f(vB)} m/s`],
+      scene: { kind: 'col', m1, m2, u1: u, u2: 0, v1: vA, v2: vB, stick: false, ask: 'B' } };
+  });
+  // Kinetic energy lost when two trolleys stick.
+  const mEnergy = (): Q => until(() => {
+    const m1 = ri(1, 4), m2 = ri(1, 4), u = ri(2, 6), v = m1 * u / (m1 + m2), k0 = .5 * m1 * u * u, k1 = .5 * (m1 + m2) * v * v;
+    if (!whole(v) || !whole(k0 - k1)) return null;
+    return { topic: 'momentum', lab: LAB_C, unit: 'J', min: 0, max: Math.ceil(k0 / 5) * 5 + 5, step: .1, dp: 1, answer: k0 - k1,
+      prompt: `A ${m1} kg trolley moving at ${u} m/s hits a stationary ${m2} kg trolley and they stick together. How much kinetic energy is lost in the collision?`,
+      work: [`Common speed v = ${m1 * u} ÷ ${m1 + m2} = ${f(v)} m/s`, `KE before = ½ × ${m1} × ${u}² = ${f(k0)} J. KE after = ½ × ${m1 + m2} × ${f(v)}² = ${f(k1)} J`, `KE lost = ${f(k0)} − ${f(k1)} = ${f(k0 - k1)} J`],
+      scene: { kind: 'col', m1, m2, u1: u, u2: 0, v1: v, v2: v, stick: true, ask: null, ke: [k0, k1] } };
+  });
+
+  const UT = ['minutes', 'hours', 'days'];
+  // Count rate after a whole number of half-lives.
+  const dRate = (lo: number, hi: number) => (): Q => {
+    const N0 = pick([400, 640, 800, 960, 1200, 1600]), T = pick([2, 3, 4, 5, 6, 8]), n = ri(lo, hi), u = pick(UT), a = N0 / 2 ** n;
+    const chain = Array.from({ length: n + 1 }, (_, i) => f(N0 / 2 ** i, 0)).join(' → ');
+    return { topic: 'half-life', lab: LAB_D, unit: 'counts/s', min: 0, max: N0, step: 5, dp: 0, answer: a,
+      prompt: `A radioactive source gives a count rate of ${N0} counts/s. Its half-life is ${T} ${u}. What is the count rate after ${n * T} ${u}? Ignore background radiation.`,
+      work: [`${n * T} ÷ ${T} = ${n} half-lives`, `Halve ${n} times: ${chain}`, `Count rate = ${f(a, 0)} counts/s`],
+      scene: { kind: 'dec', start: N0, bg: 0, T, tEnd: (n + 1) * T, unitT: u, yUnit: 'counts/s', mode: 'value', tAsk: n * T, known: [[0, N0]] } };
+  };
+  // Half-life from two readings.
+  const dHalf = (): Q => {
+    const N0 = pick([400, 800, 960, 1600]), T = pick([2, 3, 4, 5, 6, 8]), n = ri(2, 3), u = pick(UT), t = n * T, N1 = N0 / 2 ** n;
+    return { topic: 'half-life', lab: LAB_D, unit: u, min: 0, max: t, step: .5, dp: 1, answer: T,
+      prompt: `The count rate from a source falls from ${N0} counts/s to ${N1} counts/s in ${t} ${u}. What is the half-life? Ignore background radiation.`,
+      work: [`${Array.from({ length: n + 1 }, (_, i) => f(N0 / 2 ** i, 0)).join(' → ')}: that is ${n} halvings`, `${n} half-lives take ${t} ${u}`, `Half-life = ${t} ÷ ${n} = ${T} ${u}`],
+      scene: { kind: 'dec', start: N0, bg: 0, T, tEnd: t * 1.2, unitT: u, yUnit: 'counts/s', mode: 'time', known: [[0, N0], [t, N1]] } };
+  };
+  // Half-life from two readings that include background.
+  const dBackground = (): Q => {
+    const bg = pick([20, 40]), S = pick([400, 800, 1600]), T = pick([2, 3, 4, 6]), n = ri(2, 3), t = n * T, r0 = S + bg, r1 = S / 2 ** n + bg;
+    return { topic: 'half-life', lab: LAB_D, unit: 'hours', min: 0, max: t, step: .5, dp: 1, answer: T,
+      prompt: `The background count is ${bg} counts/min. A detector next to a source reads ${r0} counts/min at the start and ${r1} counts/min after ${t} hours. What is the half-life of the source?`,
+      work: [`Subtract background first: ${r0} − ${bg} = ${S} and ${r1} − ${bg} = ${S / 2 ** n}`, `${Array.from({ length: n + 1 }, (_, i) => f(S / 2 ** i, 0)).join(' → ')}: that is ${n} half-lives in ${t} hours`, `Half-life = ${t} ÷ ${n} = ${T} hours`],
+      scene: { kind: 'dec', start: r0, bg, T, tEnd: t * 1.2, unitT: 'hours', yUnit: 'counts/min', mode: 'time', known: [[0, r0], [t, r1]] } };
+  };
+  // Percentage left after a non-whole number of half-lives.
+  const dPercent = (): Q => {
+    const T = pick([4, 6, 8, 12]), x = pick([.5, 1.5, 2.5, 3.5]), t = T * x, a = 100 * .5 ** x;
+    return { topic: 'half-life', lab: LAB_D, unit: '%', min: 0, max: 100, step: .1, dp: 1, answer: a,
+      prompt: `A nuclide has a half-life of ${T} days. What percentage of the original nuclei are still undecayed after ${t} days?`,
+      work: [`Number of half-lives = ${t} ÷ ${T} = ${x}`, `Fraction left = (½)^${x}, which is the same as e^(−λt) with λ = ln 2 ÷ ${T}`, `(½)^${x} = ${(a / 100).toFixed(3)}, so ${f(a)}% remain`],
+      scene: { kind: 'dec', start: 100, bg: 0, T, tEnd: Math.ceil(x + 1) * T, unitT: 'days', yUnit: '%', mode: 'value', tAsk: t, known: [[0, 100]] } };
+  };
+  // Time for the activity to fall to a given percentage.
+  const dTime = (): Q => {
+    const T = pick([3, 4, 5, 6, 8]), p = pick([10, 20, 5]), n = Math.log2(100 / p), a = T * n;
+    return { topic: 'half-life', lab: LAB_D, unit: 'hours', min: 0, max: 6 * T, step: .1, dp: 1, answer: a,
+      prompt: `A source has a half-life of ${T} hours. How long does it take for its activity to fall to ${p}% of its starting value?`,
+      work: [`${p / 100} = (½)^(t ÷ ${T})`, `t ÷ ${T} = log₂(${100 / p}) = ln ${100 / p} ÷ ln 2 = ${n.toFixed(2)}`, `t = ${n.toFixed(2)} × ${T} = ${f(a)} hours`],
+      scene: { kind: 'dec', start: 100, bg: 0, T, tEnd: 6 * T, unitT: 'hours', yUnit: '% of start', mode: 'time', target: p, known: [[0, 100]] } };
+  };
+
+  const RUNS: Record<number, (() => Q)[]> = {
+    1: [mStick, dRate(2, 3), mChase, dHalf, mStick],
+    2: [mHeadOn, dBackground, mSecond, dRate(3, 4), mChase],
+    3: [mElastic, dPercent, mEnergy, dTime, mHeadOn],
+  };
+  const LEVELS: Record<number, string> = { 1: 'IGCSE warm-up', 2: 'IGCSE exam level', 3: 'A-Level' };
+  const TOPIC: Record<string, string> = { momentum: 'Momentum', 'half-life': 'Half-life' };
+
+  /* ---------- canvas ---------- */
+  const cv = $<HTMLCanvasElement>('p-cv'), probe = $('p-probe');
+  let x = cv.getContext('2d')!, W = 0, H = 0, C: Record<string, string> = {};
+  const col = (v: string) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+  const pal = () => { C = { bg: col('--surface'), ink: col('--ink'), muted: col('--muted'), faint: col('--faint'), line: col('--line'), green: col('--green'), amber: col('--amber') }; };
+  const fit = () => { const r = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * r); cv.height = Math.round(H * r); x = cv.getContext('2d')!; x.setTransform(r, 0, 0, r, 0, 0); };
+  const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif';
+  const text = (s: string, px: number, py: number, c = C.ink, align: CanvasTextAlign = 'left', weight = 400, size = 13) => { x.font = `${weight} ${size}px ${FONT}`; x.textAlign = align; x.fillStyle = c; x.fillText(s, px, py); };
+  const arrow = (cx: number, y: number, len: number, c: string, lab: string) => {
+    x.strokeStyle = c; x.fillStyle = c; x.lineWidth = 2;
+    if (Math.abs(len) > 3) { const d = Math.sign(len); x.beginPath(); x.moveTo(cx, y); x.lineTo(cx + len, y); x.stroke(); x.beginPath(); x.moveTo(cx + len, y); x.lineTo(cx + len - 6 * d, y - 4); x.lineTo(cx + len - 6 * d, y + 4); x.fill(); }
+    x.lineWidth = 1; text(lab, cx + len / 2, y - 8, c, 'center', 500, 12);
+  };
+
+  // Collision: t < 0 is the still preview; contact happens at T1, then the carts run on for T2 seconds.
+  const T1 = 1.2, T2 = 2.2;
+  function drawCol(s: Col, t: number, guess: number | null) {
+    const wA = 40 + s.m1 * 6, wB = 40 + s.m2 * 6, h = 30, y = H * .62;
+    const vmax = Math.max(Math.abs(s.u1), Math.abs(s.u2), Math.abs(s.v1), Math.abs(s.v2), guess === null ? 0 : Math.abs(guess), 1);
+    const k = (W * .36) / (vmax * T2), al = Math.min(22, (W * .12) / vmax);
+    const fwd = (s.v1 + s.v2) / 2, xc = W * (fwd > .2 * vmax ? .42 : fwd < -.2 * vmax ? .58 : .5);
+    const tt = Math.max(0, t), pre = Math.min(tt, T1), post = Math.max(0, tt - T1), hit = tt >= T1;
+    const ax = xc - wA / 2 - s.u1 * k * (T1 - pre) + s.v1 * k * post, bx = xc + wB / 2 - s.u2 * k * (T1 - pre) + s.v2 * k * post;
+    x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+    x.strokeStyle = C.line; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y + 9); x.lineTo(W, y + 9); x.stroke(); x.lineWidth = 1;
+    const cart = (cx: number, w: number, lab: string, fill: boolean) => {
+      x.fillStyle = fill ? C.ink : C.bg; x.strokeStyle = C.ink; x.lineWidth = 1.5; x.beginPath(); x.roundRect(cx - w / 2, y - h, w, h, 4); x.fill(); x.stroke(); x.lineWidth = 1;
+      text(lab, cx, y - 10, fill ? C.bg : C.ink, 'center', 600, 12);
+      x.fillStyle = C.ink; [cx - w / 4, cx + w / 4].forEach((wx) => { x.beginPath(); x.arc(wx, y + 4, 4, 0, 7); x.fill(); });
+    };
+    // Ghost of the prediction, drawn as a dashed outline that runs at the predicted velocity.
+    if (guess !== null && hit && s.ask) {
+      const gw = s.ask === 'AB' ? wA + wB : s.ask === 'A' ? wA : wB, g0 = s.ask === 'AB' ? xc + (wB - wA) / 2 : s.ask === 'A' ? xc - wA / 2 : xc + wB / 2, gx = g0 + guess * k * post;
+      x.setLineDash([5, 4]); x.strokeStyle = C.amber; x.lineWidth = 1.5; x.beginPath(); x.roundRect(gx - gw / 2, y - h - 6, gw, h + 6, 5); x.stroke(); x.setLineDash([]); x.lineWidth = 1;
+      text('your prediction', gx, y + 30, C.amber, 'center', 500, 12);
+    }
+    cart(ax, wA, `${s.m1} kg`, true); cart(bx, wB, `${s.m2} kg`, false);
+    const lab = (v: number) => `${f(v)} m/s`;
+    if (!hit) { arrow(ax, y - 46, s.u1 * al, C.green, lab(s.u1)); if (s.u2) arrow(bx, y - 46, s.u2 * al, C.green, lab(s.u2)); else text('at rest', bx, y - 46, C.muted, 'center', 400, 12); }
+    else if (s.stick) { if (Math.abs(s.v1) > 1e-9) arrow((ax + bx) / 2, y - 46, s.v1 * al, C.green, lab(s.v1)); else text('stopped', (ax + bx) / 2, y - 46, C.green, 'center', 500, 12); }
+    else { arrow(ax, y - 46, s.v1 * al, C.green, lab(s.v1)); arrow(bx, y - 46, s.v2 * al, C.green, lab(s.v2)); }
+    text(t < 0 ? 'Before the collision' : hit ? 'After the collision' : 'Before the collision', 14, 24, C.muted);
+    if (s.ke) {
+      const bw = Math.min(150, W * .36), bx0 = W - bw - 14, max = s.ke[0], row = (lab2: string, v: number, yy: number, on: boolean) => {
+        text(lab2, bx0, yy - 5, C.muted, 'left', 400, 12); x.strokeStyle = C.line; x.strokeRect(bx0, yy, bw, 8);
+        if (on) { x.fillStyle = C.ink; x.fillRect(bx0, yy, bw * v / max, 8); text(`${f(v)} J`, bx0 + bw, yy - 5, C.ink, 'right', 500, 12); } else text('?', bx0 + bw, yy - 5, C.muted, 'right', 500, 12);
+      };
+      row('KE before', s.ke[0], 28, t >= 0); row('KE after', s.ke[1], 60, hit);
+    }
+  }
+
+  // Decay: the curve sweeps from 0 to tEnd over SWEEP seconds while the nuclei on the left decay.
+  const SWEEP = 3.2;
+  let seeds: number[] = [];
+  function drawDec(s: Dec, t: number, guess: number | null, answer: number) {
+    x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+    const p = t < 0 ? 0 : Math.min(1, t / SWEEP), now = p * s.tEnd, val = (tt: number) => s.bg + (s.start - s.bg) * .5 ** (tt / s.T);
+    // nuclei
+    const gw = Math.min(130, W * .28), n = 10, cell = Math.min((gw - 14) / n, (H - 90) / n), gx = 16, gy = 30;
+    let left = 0;
+    seeds.forEach((r, i) => {
+      const alive = now < -s.T * Math.log2(r), cx = gx + (i % n) * cell + cell / 2, cy = gy + Math.floor(i / n) * cell + cell / 2;
+      x.beginPath(); x.arc(cx, cy, cell * .32, 0, 7); if (alive) { left++; x.fillStyle = C.ink; x.fill(); } else { x.strokeStyle = C.line; x.stroke(); }
+    });
+    text(`${left} of 100 left`, gx, gy + n * cell + 18, C.muted, 'left', 400, 12);
+    // plot
+    const px0 = gx + n * cell + 46, px1 = W - 16, py0 = H - 44, py1 = 30, X = (tt: number) => px0 + (px1 - px0) * tt / s.tEnd, Y = (v: number) => py0 - (py0 - py1) * v / s.start;
+    x.strokeStyle = C.line; x.beginPath(); x.moveTo(px0, py1); x.lineTo(px0, py0); x.lineTo(px1, py0); x.stroke();
+    text(f(s.start, 0), px0 - 6, py1 + 4, C.muted, 'right', 400, 12); text('0', px0 - 6, py0 + 4, C.muted, 'right', 400, 12);
+    text(s.yUnit, px0 + 6, py1 - 8, C.muted, 'left', 400, 12); text(`time / ${s.unitT}`, px1, py0 + 34, C.muted, 'right', 400, 12);
+    text('0', px0, py0 + 16, C.muted, 'center', 400, 12);
+    if (s.bg) { x.setLineDash([3, 4]); x.strokeStyle = C.faint; x.beginPath(); x.moveTo(px0, Y(s.bg)); x.lineTo(px1, Y(s.bg)); x.stroke(); x.setLineDash([]); text('background', px0 + 6, Y(s.bg) - 5, C.faint, 'left', 400, 11); }
+    if (s.target) { x.setLineDash([3, 4]); x.strokeStyle = C.faint; x.beginPath(); x.moveTo(px0, Y(s.target)); x.lineTo(px1, Y(s.target)); x.stroke(); x.setLineDash([]); text(`${s.target}%`, px1, Y(s.target) - 5, C.faint, 'right', 400, 11); }
+    if (p > 0) { x.strokeStyle = C.ink; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= 80; i++) { const tt = now * i / 80; i ? x.lineTo(X(tt), Y(val(tt))) : x.moveTo(X(tt), Y(val(tt))); } x.stroke(); x.lineWidth = 1; }
+    const dot = (tt: number, v: number, c: string, fill = true) => { x.beginPath(); x.arc(X(tt), Y(v), 4.5, 0, 7); if (fill) { x.fillStyle = c; x.fill(); } else { x.fillStyle = C.bg; x.fill(); x.strokeStyle = c; x.lineWidth = 1.5; x.stroke(); x.lineWidth = 1; } };
+    const tick = (tt: number, c = C.muted) => { x.strokeStyle = c; x.beginPath(); x.moveTo(X(tt), py0); x.lineTo(X(tt), py0 + 4); x.stroke(); text(f(tt), X(tt), py0 + 16, c, 'center', 400, 12); };
+    if (s.mode === 'value') {
+      const ta = s.tAsk!; tick(ta);
+      x.setLineDash([3, 4]); x.strokeStyle = C.faint; x.beginPath(); x.moveTo(X(ta), py0); x.lineTo(X(ta), py1); x.stroke(); x.setLineDash([]);
+      dot(0, s.start, C.ink);
+      if (guess === null) text('?', X(ta) + 8, (py0 + py1) / 2, C.muted, 'left', 600, 16);
+      else { dot(ta, guess, C.amber, false); text('you', X(ta) + 9, Y(guess) + (guess >= answer ? -6 : 14), C.amber, 'left', 500, 12); }
+      if (now >= ta && p > 0) { dot(ta, answer, C.green); text(f(answer, s.yUnit === '%' ? 1 : 0), X(ta) - 9, Y(answer) + (guess !== null && guess >= answer ? 14 : -6), C.green, 'right', 600, 12); }
+    } else {
+      (s.known || []).forEach(([tt, v]) => { tick(tt); dot(tt, v, C.ink); });
+      const vline = (tt: number, c: string, lab: string, up: boolean) => { x.setLineDash([5, 4]); x.strokeStyle = c; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X(tt), py0); x.lineTo(X(tt), py1 + 14); x.stroke(); x.setLineDash([]); x.lineWidth = 1; text(lab, X(tt) + 5, py1 + (up ? 24 : 40), c, 'left', 500, 12); };
+      if (guess !== null) vline(guess, C.amber, 'you', true);
+      if (p >= 1 || (p > 0 && now >= answer)) { vline(answer, C.green, `${f(answer)} ${s.unitT}`, false); }
+    }
+  }
+
+  /* ---------- run state ---------- */
+  let level = 2, run: Q[] = [], idx = 0, total = 0, log: { q: Q; guess: number; pts: number }[] = [], cur: Q, guess: number | null = null, t = -1, raf = 0, last = 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const intro = $('p-intro'), round = $('p-round'), result = $('p-result'), range = $<HTMLInputElement>('p-range'), val = $<HTMLInputElement>('p-val');
+  const draw = () => { if (!cur || round.hidden) return; if (cv.clientWidth !== W || cv.clientHeight !== H) fit(); if (W < 80 || H < 80) return; cur.scene.kind === 'col' ? drawCol(cur.scene, t, guess) : drawDec(cur.scene, t, guess, cur.answer); };
+  const duration = () => (cur.scene.kind === 'col' ? T1 + T2 : SWEEP + .2);
+  const loop = (now: number) => {
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; t += dt; draw();
+    if (t < duration()) raf = requestAnimationFrame(loop); else reveal();
+  };
+  const show = (el: HTMLElement) => { [intro, round, result].forEach((s) => (s.hidden = s !== el)); document.getElementById('play')!.scrollIntoView({ block: 'start' }); };
+  const best = (lv: number) => { try { return parseInt(localStorage.getItem(`pv-play-best-${lv}`) || '0', 10) || 0; } catch (_) { return 0; } };
+
+  function score(q: Q, g: number) {
+    const err = Math.abs(g - q.answer) / Math.max(Math.abs(q.answer), .2 * (q.max - q.min));
+    return err <= .03 ? 100 : Math.max(0, Math.round(100 * (1 - (err - .03) / .47)));
+  }
+  const clamp = (v: number) => Math.min(cur.max, Math.max(cur.min, Math.round(v / cur.step) * cur.step));
+  const touched = (on: boolean) => { $<HTMLButtonElement>('p-lock').disabled = !on; };
+  const setVal = (v: number) => { const c = clamp(v); range.value = String(c); val.value = c.toFixed(cur.dp); };
+
+  function load() {
+    cur = run[idx]; guess = null; t = -1; cancelAnimationFrame(raf);
+    seeds = Array.from({ length: 100 }, () => Math.max(1e-6, Math.random()));
+    $('p-n').textContent = `Round ${idx + 1} of ${run.length}`; $('p-lab').textContent = cur.lab; $('p-score').textContent = `${total} points`;
+    $('p-dots').innerHTML = run.map((_, i) => `<i class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></i>`).join('');
+    $('p-prompt').textContent = cur.prompt; $('p-unit').textContent = cur.unit;
+    range.min = val.min = String(cur.min); range.max = val.max = String(cur.max); range.step = val.step = String(cur.step);
+    setVal(0); touched(false);
+    $('p-answer').hidden = false; $('p-reveal').hidden = true;
+    $('p-next').textContent = idx === run.length - 1 ? 'See my result →' : 'Next challenge →';
+    fit(); pal(); draw();
+  }
+  function lock() {
+    const v = parseFloat(val.value); if (Number.isNaN(v)) { val.focus(); return; }
+    guess = clamp(v); $('p-answer').hidden = true; t = 0; last = 0;
+    if (reduce) { t = duration(); draw(); reveal(); } else raf = requestAnimationFrame(loop);
+  }
+  function reveal() {
+    const pts = score(cur, guess!); total += pts; log.push({ q: cur, guess: guess!, pts });
+    $('p-verdict').textContent = pts >= 95 ? 'Spot on.' : pts >= 70 ? 'Close.' : pts >= 30 ? 'Not quite.' : 'Way off.';
+    $('p-points').textContent = `+${pts}`; $('p-score').textContent = `${total} points`;
+    $('p-cmp').textContent = `You predicted ${wu(guess!, cur.dp, cur.unit)}. The lab gives ${wu(cur.answer, cur.dp, cur.unit)}.`;
+    $('p-work').innerHTML = cur.work.map((w) => `<li>${w}</li>`).join('');
+    $('p-reveal').hidden = false;
+    track('play_round', { level, n: idx + 1, topic: cur.topic, points: pts });
+  }
+  function finish() {
+    const prev = best(level); if (total > prev) { try { localStorage.setItem(`pv-play-best-${level}`, String(total)); } catch (_) {} }
+    $('r-level').textContent = LEVELS[level]; $('r-score').textContent = String(total);
+    $('r-best').textContent = total > prev && prev ? `New best, up from ${prev}` : prev ? `Your best: ${Math.max(prev, total)}` : '';
+    const avg = (tp: string) => { const r = log.filter((l) => l.q.topic === tp); return r.reduce((a, l) => a + l.pts, 0) / r.length; };
+    const aM = avg('momentum'), aH = avg('half-life'), weak = aM <= aH ? 'momentum' : 'half-life', wAvg = Math.round(Math.min(aM, aH));
+    $('r-line').textContent = total >= 450 ? `Nearly flawless. ${level < 3 ? 'The next level is harder.' : 'That is exam-ready.'}`
+      : total >= 250 ? `Good run. ${TOPIC[weak]} cost you the most points (average ${wAvg} out of 100 a round).`
+      : `${TOPIC[weak]} cost you the most points (average ${wAvg} out of 100 a round). The working for each round is the method the mark scheme wants.`;
+    $('r-rows').innerHTML = log.map((l, i) => `<div class="r"><i>${i + 1}</i><span>${TOPIC[l.q.topic]}<small>You said ${wu(l.guess, l.q.dp, l.q.unit)}, the lab gave ${wu(l.q.answer, l.q.dp, l.q.unit)}</small></span><b>${l.pts}</b></div>`).join('');
+    // Offer matched to the weakest topic; the class card leads when the whole run went badly.
+    const notes = $('r-notes'), form = notes.querySelector<HTMLFormElement>('form')!;
+    notes.querySelector('h3')!.textContent = weak === 'half-life' ? 'Free notes: Radioactive decay and half-life' : 'Free notes: Momentum';
+    notes.querySelector('p')!.textContent = weak === 'half-life' ? 'The 4-page summary, plus one exam question in your inbox each week.' : 'These notes are being finished. Leave your email and Mr Ivan will send them as soon as they are ready.';
+    form.dataset.topic = `${weak} (challenge run)`; form.querySelector<HTMLInputElement>('input[name=topic]')!.value = `${weak} (challenge run)`;
+    $('r-offers').classList.toggle('class-first', total < 250);
+    $('r-up').hidden = !(level < 3 && total >= 350);
+    show(result);
+    track('play_finish', { level, score: total, weakest: weak });
+  }
+  function start(lv: number) {
+    level = lv; run = RUNS[lv].map((g) => g()); idx = 0; total = 0; log = [];
+    show(round); load(); track('play_start', { level });
+  }
+
+  /* ---------- wiring ---------- */
+  const lvBtns = [...document.querySelectorAll<HTMLButtonElement>('.lv')];
+  const choose = (lv: number) => { level = lv; lvBtns.forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.level) === lv))); const b = best(lv); $('p-best').textContent = b ? `Your best at this level: ${b} / 500` : ''; };
+  lvBtns.forEach((b) => b.addEventListener('click', () => choose(Number(b.dataset.level))));
+  choose(2);
+  $('p-start').addEventListener('click', () => start(level));
+  range.addEventListener('input', () => { setVal(parseFloat(range.value)); touched(true); });
+  val.addEventListener('change', () => { setVal(parseFloat(val.value) || 0); touched(true); });
+  val.addEventListener('input', () => touched(val.value !== ''));
+  val.addEventListener('keydown', (e) => { if (e.key === 'Enter') { setVal(parseFloat(val.value) || 0); lock(); } });
+  $('p-minus').addEventListener('click', () => { setVal(parseFloat(val.value) - cur.step); touched(true); });
+  $('p-plus').addEventListener('click', () => { setVal(parseFloat(val.value) + cur.step); touched(true); });
+  $('p-lock').addEventListener('click', lock);
+  $('p-next').addEventListener('click', () => { idx++; idx < run.length ? (load(), document.getElementById('play')!.scrollIntoView({ block: 'start' })) : finish(); });
+  $('r-again').addEventListener('click', () => start(level));
+  $('r-up').addEventListener('click', () => { choose(level + 1); start(level); });
+  addEventListener('resize', () => { if (!round.hidden) { fit(); draw(); } });
+  document.getElementById('theme-toggle')?.addEventListener('click', () => requestAnimationFrame(() => { pal(); draw(); }));
+  document.addEventListener('visibilitychange', () => { last = 0; });
+</script>
