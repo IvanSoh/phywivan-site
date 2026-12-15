@@ -4,19 +4,21 @@
 import Base from '../layouts/Base.astro';
 import NotesForm from '../components/NotesForm.astro';
 ---
-<Base title="Challenge run: predict, then watch" description="Five quick physics challenges. Predict the answer, then watch the lab play it out and see how close you were. Momentum and half-life, IGCSE and A-Level." cta={false} crumbs={[{ name: 'Challenge run', url: '/play/' }]}>
+<Base title="Challenge run: predict, then watch" description="Five quick physics challenges from eight experiments: collisions, half-life, braking, falling, springs, moments, light and circuits. Predict the answer, then watch the lab play it out." cta={false} crumbs={[{ name: 'Challenge run', url: '/play/' }]}>
   <div class="wrap band play" id="play">
     <!-- Intro -->
     <section id="p-intro">
       <div class="phead"><span class="small muted">Challenge run</span><span class="small muted" id="p-best"></span></div>
       <h1>Predict, then watch.</h1>
-      <p class="sub">Five quick challenges. Lock in your answer, then the lab plays it out and scores how close you were. About three minutes.</p>
+      <p class="sub">Five quick challenges from eight experiments. Lock in your answer, then the lab plays it out and scores how close you were. About three minutes.</p>
       <p class="small muted lbl">Pick your level</p>
       <div class="levels" role="radiogroup" aria-label="Level">
         <button type="button" class="lv" role="radio" aria-checked="false" data-level="1"><b>IGCSE warm-up</b><span>Whole-number answers, one step</span></button>
-        <button type="button" class="lv" role="radio" aria-checked="true" data-level="2"><b>IGCSE exam level</b><span>Directions, background count, two steps</span></button>
-        <button type="button" class="lv" role="radio" aria-checked="false" data-level="3"><b>A-Level</b><span>Elastic collisions, energy, exponential decay</span></button>
+        <button type="button" class="lv" role="radio" aria-checked="true" data-level="2"><b>IGCSE exam level</b><span>Two-step questions with the usual traps</span></button>
+        <button type="button" class="lv" role="radio" aria-checked="false" data-level="3"><b>A-Level</b><span>Elastic collisions, projectiles, Snell's law</span></button>
       </div>
+      <p class="small muted lbl">Pick what to play</p>
+      <div class="exps" id="p-exps" role="radiogroup" aria-label="Experiment"></div>
       <button type="button" class="btn pri big" id="p-start">Start the run</button>
     </section>
 
@@ -66,7 +68,7 @@ import NotesForm from '../components/NotesForm.astro';
       <div class="again">
         <button type="button" class="btn pri" id="r-again">Play again with new numbers</button>
         <button type="button" class="btn" id="r-up" hidden>Try the next level</button>
-        <a class="btn" href="/igcse-0625/nuclear-physics/half-life/">Open the half-life lab</a>
+        <a class="btn" id="r-lab" href="/igcse-0625/nuclear-physics/half-life/">Open the half-life lab</a>
       </div>
     </section>
     <span id="p-probe" aria-hidden="true"></span>
@@ -88,6 +90,10 @@ import NotesForm from '../components/NotesForm.astro';
   .lv:hover{border-color:var(--ink)}
   .lv[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
   .lv[aria-checked=true] span{color:color-mix(in srgb,var(--bg) 68%,transparent)}
+  .exps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+  .exps :global(.ex){min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+  .exps :global(.ex:hover){border-color:var(--ink)}
+  .exps :global(.ex[aria-checked=true]){background:var(--ink);border-color:var(--ink);color:var(--bg)}
   .btn.big{min-height:52px;padding:0 28px;font-size:16px}
   .dots{display:flex;gap:6px;margin:-6px 0 14px}
   .dots :global(i){flex:1;height:3px;border-radius:2px;background:var(--line)}
@@ -137,13 +143,13 @@ import NotesForm from '../components/NotesForm.astro';
 
   type Col = { kind: 'col'; m1: number; m2: number; u1: number; u2: number; v1: number; v2: number; stick: boolean; ask: 'A' | 'B' | 'AB' | null; ke?: [number, number] };
   type Dec = { kind: 'dec'; start: number; bg: number; T: number; tEnd: number; unitT: string; yUnit: string; mode: 'value' | 'time'; tAsk?: number; target?: number; known?: [number, number][] };
-  type Q = { topic: 'momentum' | 'half-life'; lab: string; prompt: string; unit: string; min: number; max: number; step: number; dp: number; answer: number; work: string[]; scene: Col | Dec };
+  type Q = { topic: string; lab: string; prompt: string; unit: string; min: number; max: number; step: number; dp: number; answer: number; work: string[]; scene: Col | Dec | Brake | Fall | Spring | Beam | Ray | Circ };
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const ri = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
   const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
   const whole = (v: number, k = 10) => Math.abs(v * k - Math.round(v * k)) < 1e-9;
-  const wu = (v: number, dp: number, unit: string) => `${f(v, dp)}${unit === '%' ? '' : ' '}${v === 1 && /^(hours|minutes|days)$/.test(unit) ? unit.slice(0, -1) : unit}`;
+  const wu = (v: number, dp: number, unit: string) => `${f(v, dp)}${unit === '%' || unit === '°' ? '' : ' '}${v === 1 && /^(hours|minutes|days)$/.test(unit) ? unit.slice(0, -1) : unit}`;
   const f = (v: number, dp = 1) => { const s = v.toFixed(dp); return (dp ? s.replace(/\.?0+$/, '') : s).replace(/^-0$/, '0').replace('-', '−'); };
   const until = <T,>(gen: () => T | null): T => { for (;;) { const v = gen(); if (v) return v; } };
 
@@ -248,13 +254,129 @@ import NotesForm from '../components/NotesForm.astro';
       scene: { kind: 'dec', start: 100, bg: 0, T, tEnd: 6 * T, unitT: 'hours', yUnit: '% of start', mode: 'time', target: p, known: [[0, 100]] } };
   };
 
-  const RUNS: Record<number, (() => Q)[]> = {
-    1: [mStick, dRate(2, 3), mChase, dHalf, mStick],
-    2: [mHeadOn, dBackground, mSecond, dRate(3, 4), mChase],
-    3: [mElastic, dPercent, mEnergy, dTime, mHeadOn],
-  };
+  /* ---------- more experiments ---------- */
+  const an = (n: number) => (/^(8|11|18)/.test(String(n)) ? 'an' : 'a'), An = (n: number) => (an(n) === 'an' ? 'An' : 'A');
+  const G = 9.8, rad = Math.PI / 180, nice = (v: number, k: number) => Math.ceil(v / k) * k;
+  // Braking car: where does it stop?
+  const bEasy = (): Q => until(() => { const u = ri(5, 15) * 2, tb = ri(2, 6), d = u * tb / 2; if (u / tb > 8) return null;
+    return { topic: 'braking', lab: '', unit: 'm', min: 0, max: nice(u * tb * 1.2, 10), step: .5, dp: 1, answer: d,
+      prompt: `A car travelling at ${u} m/s brakes steadily and stops in ${tb} s. How far does it travel while braking?`,
+      work: [`Average speed while braking = (${u} + 0) ÷ 2 = ${f(u / 2)} m/s`, `Distance = average speed × time, the area under the speed-time graph`, `= ${f(u / 2)} × ${tb} = ${f(d)} m`],
+      scene: { kind: 'brake', u, a: u / tb, tr: 0, d, max: nice(u * tb * 1.2, 10) } }; });
+  const bForce = (): Q => until(() => { const m = pick([800, 1000, 1200, 1500]), u = pick([10, 15, 20, 25, 30]), F = pick([4000, 5000, 6000, 7500, 8000, 10000]), ke = .5 * m * u * u, d = ke / F;
+    if (!whole(d, 2) || d > 120 || d < 8 || F / m > 9) return null; const max = nice(d * 1.8, 10);
+    return { topic: 'braking', lab: '', unit: 'm', min: 0, max, step: .5, dp: 1, answer: d,
+      prompt: `${An(m)} ${m} kg car travelling at ${u} m/s brakes with a constant braking force of ${F} N. How far does it travel before it stops?`,
+      work: [`Kinetic energy = ½ × ${m} × ${u}² = ${ke} J`, `Work done by the brakes = force × distance = ${F} × d`, `d = ${ke} ÷ ${F} = ${f(d)} m`],
+      scene: { kind: 'brake', u, a: F / m, tr: 0, d, max } }; });
+  const bReact = (): Q => until(() => { const u = pick([15, 20, 25, 30]), tr = pick([.5, .6, .8, 1]), a = pick([5, 6, 7.5, 8, 10]), th = u * tr, br = u * u / (2 * a), d = th + br;
+    if (!whole(d, 2) || !whole(br, 2)) return null; const max = nice(d * 1.7, 10);
+    return { topic: 'braking', lab: '', unit: 'm', min: 0, max, step: .5, dp: 1, answer: d,
+      prompt: `A driver travelling at ${u} m/s sees a hazard. Her reaction time is ${tr} s, then the car decelerates at ${a} m/s². What is the total stopping distance?`,
+      work: [`Thinking distance = ${u} × ${tr} = ${f(th)} m`, `Braking distance: v² = u² + 2as, so s = ${u}² ÷ (2 × ${a}) = ${f(br)} m`, `Total = ${f(th)} + ${f(br)} = ${f(d)} m`],
+      scene: { kind: 'brake', u, a, tr, d, max } }; });
+  // Falling ball and projectile.
+  const fSpeed = (): Q => { const tf = pick([.5, 1, 1.5, 2, 2.5, 3]), v = G * tf;
+    return { topic: 'falling', lab: '', unit: 'm/s', min: 0, max: 40, step: .1, dp: 1, answer: v,
+      prompt: `A ball is dropped from rest and falls for ${tf} s. How fast is it moving at that moment? Take g = 9.8 m/s² and ignore air resistance.`,
+      work: [`Acceleration = change in speed ÷ time, so change in speed = g × t`, `v = 9.8 × ${tf}`, `= ${f(v)} m/s`],
+      scene: { kind: 'fall', mode: 'drop', h: 0, tf, u: 0, gmax: 40, note: `after ${tf} s` } }; };
+  const fEnergy = (): Q => { const [h, v] = pick([[.4, 2.8], [.9, 4.2], [1.6, 5.6], [2.5, 7], [3.6, 8.4], [4.9, 9.8], [6.4, 11.2], [10, 14]]);
+    return { topic: 'falling', lab: '', unit: 'm/s', min: 0, max: 20, step: .1, dp: 1, answer: v,
+      prompt: `A ball is dropped from a height of ${h} m. How fast is it moving just before it hits the ground? Take g = 9.8 m/s² and ignore air resistance.`,
+      work: [`GPE lost = KE gained: mgh = ½mv², so the mass cancels`, `v² = 2gh = 2 × 9.8 × ${h} = ${f(2 * G * h, 2)}`, `v = √${f(2 * G * h, 2)} = ${f(v)} m/s`],
+      scene: { kind: 'fall', mode: 'drop', h, tf: v / G, u: 0, gmax: 20, note: '' } }; };
+  const fProj = (): Q => { const [h, tf] = pick([[1.225, .5], [4.9, 1], [19.6, 2], [44.1, 3]]), u = pick([2, 3, 4, 5, 6, 8, 10]), R = u * tf, max = nice(R * 1.8, 5);
+    return { topic: 'falling', lab: '', unit: 'm', min: 0, max, step: .1, dp: 1, answer: R,
+      prompt: `A ball rolls off the edge of a ${h} m high ${h < 2 ? 'table' : 'cliff'} with a horizontal speed of ${u} m/s. How far from the base does it land? Take g = 9.8 m/s² and ignore air resistance.`,
+      work: [`Vertical: h = ½gt², so t = √(2 × ${h} ÷ 9.8) = ${tf} s`, `Horizontal speed stays at ${u} m/s the whole time`, `Range = ${u} × ${tf} = ${f(R)} m`],
+      scene: { kind: 'fall', mode: 'proj', h, tf, u, gmax: max, note: '' } }; };
+  // Springs.
+  const sRatio = (): Q => { const x1 = ri(2, 5), F1 = pick([2, 4, 5, 10]), k = pick([1.5, 2, 2.5, 3]), F2 = F1 * k, x2 = x1 * k, max = nice(x2 * 1.8, 5);
+    return { topic: 'springs', lab: '', unit: 'cm', min: 0, max, step: .1, dp: 1, answer: x2,
+      prompt: `A spring stretches ${x1} cm when a ${F1} N load hangs from it. How far does it stretch with a ${f(F2)} N load? The limit of proportionality is not passed.`,
+      work: [`Extension is directly proportional to load`, `${f(F2)} N is ${k} times ${F1} N`, `Extension = ${k} × ${x1} = ${f(x2)} cm`],
+      scene: { kind: 'spring', ext: x2, max, layout: 'single', load: `${f(F2)} N` } }; };
+  const sMass = (): Q => until(() => { const k = pick([49, 98, 24.5, 19.6]), m = pick([100, 200, 250, 300, 400, 500]), W = m / 1000 * G, x = W / k * 100;
+    if (!whole(x) || x > 30) return null; const max = nice(x * 1.8, 5);
+    return { topic: 'springs', lab: '', unit: 'cm', min: 0, max, step: .1, dp: 1, answer: x,
+      prompt: `A spring has a spring constant of ${k} N/m. A ${m} g mass is hung from it. What is the extension in cm? Take g = 9.8 N/kg.`,
+      work: [`Weight = mg = ${m / 1000} × 9.8 = ${f(W, 2)} N`, `x = F ÷ k = ${f(W, 2)} ÷ ${k} = ${f(x / 100, 3)} m`, `= ${f(x)} cm`],
+      scene: { kind: 'spring', ext: x, max, layout: 'single', load: `${m} g` } }; });
+  const sCombo = (): Q => until(() => { const k = pick([20, 40, 50, 100, 200]), F = pick([2, 4, 5, 10, 20]), ser = Math.random() < .5, x = (ser ? 2 * F / k : F / (2 * k)) * 100;
+    if (!whole(x) || x > 40 || x < 1) return null; const max = nice(x * 1.8, 5);
+    return { topic: 'springs', lab: '', unit: 'cm', min: 0, max, step: .1, dp: 1, answer: x,
+      prompt: `Two identical springs, each with a spring constant of ${k} N/m, are joined in ${ser ? 'series' : 'parallel'}. A ${F} N load hangs from them. What is the total extension in cm?`,
+      work: ser ? [`In series each spring carries the full ${F} N`, `Each one stretches ${F} ÷ ${k} = ${f(F / k, 3)} m`, `Total = 2 × ${f(F / k, 3)} m = ${f(x)} cm`]
+        : [`In parallel the springs share the load: ${f(F / 2)} N each`, `Extension = ${f(F / 2)} ÷ ${k} = ${f(F / 2 / k, 4)} m`, `= ${f(x)} cm`],
+      scene: { kind: 'spring', ext: x, max, layout: ser ? 'series' : 'parallel', load: `${F} N` } }; });
+  // See-saw: moments about the pivot.
+  const tOne = (): Q => until(() => { const W1 = ri(2, 12), d1 = ri(2, 8) / 5, W2 = ri(2, 12), d2 = W1 * d1 / W2;
+    if (W1 === W2 || !whole(d2, 20) || d2 > 1.9 || d2 < .2) return null;
+    return { topic: 'moments', lab: '', unit: 'm', min: 0, max: 2, step: .05, dp: 2, answer: d2,
+      prompt: `${An(W1)} ${W1} N weight sits ${f(d1)} m to the left of the pivot of a see-saw. How far to the right of the pivot must ${an(W2)} ${W2} N weight go to balance it?`,
+      work: [`Anticlockwise moment = ${W1} × ${f(d1)} = ${f(W1 * d1, 2)} N m`, `Clockwise moment = ${W2} × d, and the two must be equal`, `d = ${f(W1 * d1, 2)} ÷ ${W2} = ${f(d2, 2)} m`],
+      scene: { kind: 'beam', L: 4, p: 2, items: [{ x: 2 - d1, w: W1 }], unk: 'x', uw: W2, bw: 0 } }; });
+  const tTwo = (): Q => until(() => { const W1 = ri(2, 8), d1 = ri(6, 9) / 5, W2 = ri(2, 8), d2 = ri(1, 4) / 5, W3 = ri(4, 16), M = W1 * d1 + W2 * d2, d3 = M / W3;
+    if (!whole(d3, 20) || d3 > 1.9 || d3 < .2 || d1 - d2 < .4) return null;
+    return { topic: 'moments', lab: '', unit: 'm', min: 0, max: 2, step: .05, dp: 2, answer: d3,
+      prompt: `On the left of a see-saw, ${an(W1)} ${W1} N weight sits ${f(d1)} m from the pivot and ${an(W2)} ${W2} N weight sits ${f(d2)} m from the pivot. How far to the right of the pivot must ${an(W3)} ${W3} N weight go to balance them?`,
+      work: [`Anticlockwise moments = ${W1} × ${f(d1)} + ${W2} × ${f(d2)} = ${f(M, 2)} N m`, `Clockwise moment = ${W3} × d`, `d = ${f(M, 2)} ÷ ${W3} = ${f(d3, 2)} m`],
+      scene: { kind: 'beam', L: 4, p: 2, items: [{ x: 2 - d1, w: W1 }, { x: 2 - d2, w: W2 }], unk: 'x', uw: W3, bw: 0 } }; });
+  const tPlank = (): Q => until(() => { const L = pick([2, 3, 4]), p = pick([.4, .5, .8, 1, 1.2]), Wp = ri(2, 12) * 10, arm = L / 2 - p, F = Wp * arm / p;
+    if (arm <= 0 || !whole(F, 1)) return null; const max = nice(F * 1.8, 20);
+    return { topic: 'moments', lab: '', unit: 'N', min: 0, max, step: 1, dp: 0, answer: F,
+      prompt: `A uniform plank is ${L} m long and weighs ${Wp} N. It rests on a pivot ${f(p)} m from its left end. What downward force on the left end keeps it balanced?`,
+      work: [`The weight acts at the centre, ${f(L / 2)} − ${f(p)} = ${f(arm)} m to the right of the pivot`, `Clockwise moment = ${Wp} × ${f(arm)} = ${f(Wp * arm, 2)} N m`, `F × ${f(p)} = ${f(Wp * arm, 2)}, so F = ${f(F, 0)} N`],
+      scene: { kind: 'beam', L, p, items: [], unk: 'w', uw: 0, bw: Wp } }; });
+  // Light rays.
+  const rMirror = (): Q => { const a = ri(4, 14) * 5, i = 90 - a;
+    return { topic: 'light', lab: '', unit: '°', min: 0, max: 90, step: .5, dp: 1, answer: i,
+      prompt: `A ray of light hits a plane mirror at ${a}° to the mirror surface. What is the angle of reflection?`,
+      work: [`Angles are measured from the normal, not from the mirror`, `Angle of incidence = 90 − ${a} = ${i}°`, `Angle of reflection = angle of incidence = ${i}°`],
+      scene: { kind: 'ray', mode: 'reflect', i, out: i, top: '', bottom: '', given: a } }; };
+  const MED: [number, string][] = [[1.5, 'glass'], [1.33, 'water'], [1.6, 'a plastic block']];
+  const rGlass = (): Q => { const [n, name] = pick(MED), i = ri(6, 13) * 5, s = Math.sin(i * rad) / n, r = Math.round(Math.asin(s) / rad * 10) / 10;
+    return { topic: 'light', lab: '', unit: '°', min: 0, max: 90, step: .1, dp: 1, answer: r,
+      prompt: `A ray of light travels from air into ${name} (refractive index ${n}) with an angle of incidence of ${i}°. What is the angle of refraction?`,
+      work: [`n = sin i ÷ sin r`, `sin r = sin ${i}° ÷ ${n} = ${s.toFixed(3)}`, `r = ${f(r)}°, bending towards the normal`],
+      scene: { kind: 'ray', mode: 'refract', i, out: r, top: 'air', bottom: `${name.replace('a ', '')}, n = ${n}`, given: 0 } }; };
+  const rOut = (): Q => until(() => { const [n, name] = pick(MED), i = ri(3, 7) * 5, s = n * Math.sin(i * rad); if (s > .97) return null; const r = Math.round(Math.asin(s) / rad * 10) / 10;
+    return { topic: 'light', lab: '', unit: '°', min: 0, max: 90, step: .1, dp: 1, answer: r,
+      prompt: `A ray of light inside ${name} (refractive index ${n}) meets the surface with air at an angle of incidence of ${i}°. What is the angle of refraction in the air?`,
+      work: [`Leaving the denser medium: sin r = n × sin i`, `sin r = ${n} × sin ${i}° = ${s.toFixed(3)}`, `r = ${f(r)}°, bending away from the normal`],
+      scene: { kind: 'ray', mode: 'refract', i, out: r, top: `${name.replace('a ', '')}, n = ${n}`, bottom: 'air', given: 0 } }; });
+  // Circuits.
+  const cOne = (): Q => until(() => { const V = pick([3, 6, 9, 12]), R = pick([2, 3, 4, 5, 6, 8, 10, 12]), I = V / R; if (!whole(I, 20)) return null; const max = Math.max(2, Math.ceil(I * 1.8));
+    return { topic: 'circuits', lab: '', unit: 'A', min: 0, max, step: .05, dp: 2, answer: I,
+      prompt: `A ${V} V battery is connected across ${an(R)} ${R} Ω resistor. What is the current in the circuit?`,
+      work: [`I = V ÷ R`, `= ${V} ÷ ${R}`, `= ${f(I, 2)} A`],
+      scene: { kind: 'circ', V, series: [R], par: null, I, max } }; });
+  const cSeries = (): Q => until(() => { const V = pick([6, 9, 12]), R1 = ri(2, 12), R2 = ri(2, 12), I = V / (R1 + R2); if (R1 === R2 || !whole(I, 20)) return null; const max = Math.max(2, Math.ceil(I * 1.8));
+    return { topic: 'circuits', lab: '', unit: 'A', min: 0, max, step: .05, dp: 2, answer: I,
+      prompt: `A ${V} V battery is connected to ${an(R1)} ${R1} Ω resistor and ${an(R2)} ${R2} Ω resistor in series. What is the current in the circuit?`,
+      work: [`Series resistances add: ${R1} + ${R2} = ${R1 + R2} Ω`, `I = V ÷ R = ${V} ÷ ${R1 + R2}`, `= ${f(I, 2)} A, the same everywhere in a series circuit`],
+      scene: { kind: 'circ', V, series: [R1, R2], par: null, I, max } }; });
+  const cMixed = (): Q => until(() => { const [Ra, Rb, Rp] = pick([[6, 3, 2], [12, 6, 4], [4, 4, 2], [12, 4, 3], [10, 10, 5], [20, 5, 4]]), R3 = pick([1, 2, 3, 4, 6, 8]), V = pick([6, 9, 12, 24]), I = V / (R3 + Rp); if (!whole(I, 20)) return null; const max = Math.max(2, Math.ceil(I * 1.8));
+    return { topic: 'circuits', lab: '', unit: 'A', min: 0, max, step: .05, dp: 2, answer: I,
+      prompt: `${An(R3)} ${R3} Ω resistor is in series with a parallel pair of ${Ra} Ω and ${Rb} Ω resistors, across a ${V} V battery. What is the current from the battery?`,
+      work: [`Parallel pair: 1/R = 1/${Ra} + 1/${Rb}, so R = ${Rp} Ω`, `Total resistance = ${R3} + ${Rp} = ${R3 + Rp} Ω`, `I = ${V} ÷ ${R3 + Rp} = ${f(I, 2)} A`],
+      scene: { kind: 'circ', V, series: [R3], par: [Ra, Rb], I, max } }; });
+
+  const EXPS: { key: string; name: string; topic: string; gens: Record<number, (() => Q)[]> }[] = [
+    { key: 'momentum', name: 'Collisions', topic: 'Momentum', gens: { 1: [mStick, mChase], 2: [mHeadOn, mSecond, mChase], 3: [mElastic, mEnergy, mHeadOn] } },
+    { key: 'half-life', name: 'Radioactive decay', topic: 'Half-life', gens: { 1: [dRate(2, 3), dHalf], 2: [dBackground, dRate(3, 4)], 3: [dPercent, dTime] } },
+    { key: 'braking', name: 'Braking car', topic: 'Stopping distance', gens: { 1: [bEasy], 2: [bForce], 3: [bReact] } },
+    { key: 'falling', name: 'Falling ball', topic: 'Falling and projectiles', gens: { 1: [fSpeed], 2: [fEnergy], 3: [fProj] } },
+    { key: 'springs', name: 'Springs', topic: 'Springs', gens: { 1: [sRatio], 2: [sMass], 3: [sCombo] } },
+    { key: 'moments', name: 'See-saw', topic: 'Moments', gens: { 1: [tOne], 2: [tTwo], 3: [tPlank] } },
+    { key: 'light', name: 'Light rays', topic: 'Reflection and refraction', gens: { 1: [rMirror], 2: [rGlass], 3: [rOut] } },
+    { key: 'circuits', name: 'Circuits', topic: 'Circuits', gens: { 1: [cOne], 2: [cSeries], 3: [cMixed] } },
+  ];
   const LEVELS: Record<number, string> = { 1: 'IGCSE warm-up', 2: 'IGCSE exam level', 3: 'A-Level' };
-  const TOPIC: Record<string, string> = { momentum: 'Momentum', 'half-life': 'Half-life' };
+  const TOPIC: Record<string, string> = Object.fromEntries(EXPS.map((e) => [e.key, e.topic]));
+  const LAB: Record<string, string> = Object.fromEntries(EXPS.map((e) => [e.key, e.name]));
+
 
   /* ---------- canvas ---------- */
   const cv = $<HTMLCanvasElement>('p-cv'), probe = $('p-probe');
@@ -347,23 +469,157 @@ import NotesForm from '../components/NotesForm.astro';
     }
   }
 
+  /* ---------- scenes for the newer experiments ---------- */
+  const ease = (p: number) => 1 - (1 - Math.min(1, Math.max(0, p))) ** 3;
+  const clear = () => { x.fillStyle = C.bg; x.fillRect(0, 0, W, H); };
+  const dash = (x0: number, y0: number, x1: number, y1: number, c: string, d = [5, 4], w = 1.5) => { x.setLineDash(d); x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); x.setLineDash([]); x.lineWidth = 1; };
+  const seg = (x0: number, y0: number, x1: number, y1: number, c: string, w = 1.5) => { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); x.lineWidth = 1; };
+  // Meter strip along the bottom for answers that are not a position (speed, current).
+  const gauge = (label: string, max: number, g: number | null, actual: number, frac: number, unit: string, dp: number) => {
+    const y = H - 30, x0 = 16, x1 = W - 16, w = x1 - x0;
+    text(label, x0, y - 10, C.muted, 'left', 400, 12);
+    x.strokeStyle = C.line; x.strokeRect(x0, y, w, 6);
+    if (frac > 0) { x.fillStyle = C.green; x.fillRect(x0, y, w * actual / max * Math.min(1, frac), 6); }
+    text('0', x0, y + 22, C.muted, 'left', 400, 12); text(`${f(max, 0)} ${unit}`, x1, y + 22, C.muted, 'right', 400, 12);
+    if (g !== null) { const gx = x0 + w * g / max; seg(gx, y - 5, gx, y + 11, C.amber, 2); text('you', gx, y + 24, C.amber, gx > x1 - 60 ? 'right' : gx < x0 + 40 ? 'left' : 'center', 500, 12); }
+    text(frac >= 1 ? `${f(actual, dp)} ${unit}` : '?', x1, y - 10, frac >= 1 ? C.green : C.muted, 'right', 600, 13);
+  };
+
+  type Brake = { kind: 'brake'; u: number; a: number; tr: number; d: number; max: number };
+  function drawBrake(s: Brake, t: number, g: number | null) {
+    clear(); const y = H * .62, x0 = 66, x1 = W - 22, X = (m: number) => x0 + (x1 - x0) * m / s.max;
+    const tStop = s.tr + s.u / s.a, tau = t < 0 ? 0 : Math.min(tStop, t / 3 * tStop), tb = Math.max(0, tau - s.tr), done = t >= 0 && tau >= tStop;
+    const pos = s.u * Math.min(tau, s.tr) + s.u * tb - .5 * s.a * tb * tb, v = Math.max(0, s.u - s.a * tb);
+    seg(0, y, W, y, C.line, 2);
+    [0, s.max / 2, s.max].forEach((m) => { seg(X(m), y, X(m), y + 5, C.muted, 1); text(`${f(m)} m`, X(m), y + 20, C.muted, m === s.max ? 'right' : 'center', 400, 12); });
+    if (s.tr && t >= 0 && tau >= s.tr) { dash(X(s.u * s.tr), y - 30, X(s.u * s.tr), y, C.faint, [3, 4], 1); text('brakes on', X(s.u * s.tr), y + 38, C.faint, 'center', 400, 11); }
+    if (g !== null) { dash(X(g), y - 92, X(g), y, C.amber); text('you', X(g) + 5, y - 84, C.amber, 'left', 500, 12); }
+    if (done) { dash(X(s.d), y - 92, X(s.d), y, C.green); text(`${f(s.d)} m`, X(s.d) - 5, y - 66, C.green, 'right', 600, 12); }
+    const cx = X(pos); x.fillStyle = C.ink; x.beginPath(); x.roundRect(cx - 46, y - 24, 46, 17, 4); x.fill(); x.beginPath(); x.roundRect(cx - 36, y - 33, 22, 11, 3); x.fill();
+    [cx - 36, cx - 10].forEach((wx) => { x.beginPath(); x.arc(wx, y - 5, 5, 0, 7); x.fill(); });
+    text(`${f(v)} m/s`, cx - 23, y - 40, C.ink, 'center', 500, 12);
+    text(t < 0 ? 'Before braking' : done ? 'Stopped' : s.tr && tau < s.tr ? 'Reacting' : 'Braking', 14, 24, C.muted);
+  }
+
+  type Fall = { kind: 'fall'; mode: 'drop' | 'proj'; h: number; tf: number; u: number; gmax: number; note: string };
+  function drawFall(s: Fall, t: number, g: number | null, answer: number) {
+    clear(); const p = t < 0 ? 0 : Math.min(1, t / 2.1), tau = p * s.tf;
+    if (s.mode === 'drop') {
+      const top = 30, gy = H - 74, bx = W * .5, by = top + (gy - 9 - top) * p * p;
+      if (s.note) { dash(bx - 70, gy, bx + 70, gy, C.faint, [3, 4], 1); text(s.note, bx + 78, gy + 4, C.muted, 'left', 400, 12); }
+      else { seg(bx - 90, gy, bx + 90, gy, C.line, 2); seg(bx - 60, top, bx - 60, gy, C.line, 1); seg(bx - 65, top, bx - 55, top, C.line, 1); text(`${f(s.h, 2)} m`, bx - 68, (top + gy) / 2, C.muted, 'right', 400, 12); }
+      x.fillStyle = C.ink; x.beginPath(); x.arc(bx, by, 9, 0, 7); x.fill();
+      text(t < 0 ? 'at rest' : `${f(G * tau)} m/s`, bx + 18, by + 4, t < 0 ? C.muted : C.ink, 'left', 500, 12);
+      gauge('Speed', s.gmax, g, answer, p, 'm/s', 1);
+    } else {
+      const cx0 = Math.max(54, W * .14), yt = H * .24, gy = H - 36, X = (m: number) => cx0 + (W - 22 - cx0) * m / s.gmax, Y = (tt: number) => yt + (gy - 8 - yt) * (tt / s.tf) ** 2;
+      x.fillStyle = C.line; x.fillRect(0, yt, cx0, gy - yt); seg(0, gy, W, gy, C.line, 2);
+      text(`${f(s.h, 3)} m`, cx0 - 6, (yt + gy) / 2, C.muted, 'right', 400, 12);
+      [0, s.gmax].forEach((m) => text(`${f(m)} m`, X(m), gy + 18, C.muted, m ? 'right' : 'left', 400, 12));
+      if (p > 0) { x.setLineDash([2, 4]); x.strokeStyle = C.muted; x.beginPath(); for (let i = 0; i <= 40; i++) { const tt = tau * i / 40; i ? x.lineTo(X(s.u * tt), Y(tt)) : x.moveTo(X(0), Y(0)); } x.stroke(); x.setLineDash([]); }
+      if (g !== null) { dash(X(g), gy - 46, X(g), gy, C.amber); text('you', X(g) + 5, gy - 38, C.amber, 'left', 500, 12); }
+      if (p >= 1) { dash(X(answer), gy - 46, X(answer), gy, C.green); text(`${f(answer)} m`, X(answer) - 5, gy - 22, C.green, 'right', 600, 12); }
+      x.fillStyle = C.ink; x.beginPath(); x.arc(X(s.u * tau), Y(tau) - 1, 8, 0, 7); x.fill();
+      if (t < 0) arrow(X(0) + 14, yt - 14, 34, C.green, `${f(s.u)} m/s`);
+    }
+  }
+
+  type Spring = { kind: 'spring'; ext: number; max: number; layout: 'single' | 'series' | 'parallel'; load: string };
+  function drawSpring(s: Spring, t: number, g: number | null) {
+    clear(); const cx = W * .4, top = 22, L0 = (H - top) * .26, pc = ((H - top) * .5) / s.max, e = t < 0 ? 0 : s.ext * ease(t / 1.6), bot = top + L0 + e * pc, done = t >= 1.6;
+    const zig = (xc: number, y0: number, y1: number) => { const n = 9, dy = (y1 - y0 - 12) / n; x.strokeStyle = C.ink; x.lineWidth = 1.5; x.beginPath(); x.moveTo(xc, y0); x.lineTo(xc, y0 + 6); for (let i = 0; i < n; i++) x.lineTo(xc + (i % 2 ? -9 : 9), y0 + 6 + dy * (i + .5)); x.lineTo(xc, y1 - 6); x.lineTo(xc, y1); x.stroke(); x.lineWidth = 1; };
+    seg(cx - 56, top, cx + 56, top, C.ink, 2.5);
+    if (s.layout === 'parallel') { zig(cx - 18, top, bot); zig(cx + 18, top, bot); seg(cx - 26, bot, cx + 26, bot, C.ink, 2); }
+    else if (s.layout === 'series') { const mid = (top + bot) / 2; zig(cx, top, mid); zig(cx, mid, bot); x.fillStyle = C.ink; x.beginPath(); x.arc(cx, mid, 3, 0, 7); x.fill(); }
+    else zig(cx, top, bot);
+    if (t >= 0) { x.fillStyle = C.ink; x.beginPath(); x.roundRect(cx - 28, bot, 56, 26, 4); x.fill(); text(s.load, cx, bot + 17, C.bg, 'center', 600, 12); }
+    else text(`Load to add: ${s.load}`, cx, bot + 20, C.muted, 'center', 400, 12);
+    const rx = cx + 84, y0 = top + L0; seg(rx, y0, rx, y0 + s.max * pc, C.line, 1);
+    [0, s.max / 2, s.max].forEach((m) => { seg(rx, y0 + m * pc, rx + 6, y0 + m * pc, C.muted, 1); text(`${f(m)} cm`, rx + 10, y0 + m * pc + 4, C.muted, 'left', 400, 12); });
+    dash(cx - 40, y0, rx, y0, C.faint, [3, 4], 1);
+    if (g !== null) { dash(cx - 60, y0 + g * pc, rx, y0 + g * pc, C.amber); text('you', cx - 64, y0 + g * pc + 4, C.amber, 'right', 500, 12); }
+    if (done) { dash(cx - 60, y0 + s.ext * pc, rx, y0 + s.ext * pc, C.green); text(`${f(s.ext)} cm`, cx - 64, y0 + s.ext * pc + (g !== null && g < s.ext ? 16 : -6), C.green, 'right', 600, 12); }
+    text(t < 0 ? 'Unloaded' : 'Loaded', 14, 24, C.muted);
+  }
+
+  type Beam = { kind: 'beam'; L: number; p: number; items: { x: number; w: number }[]; unk: 'x' | 'w'; uw: number; bw: number };
+  function drawBeam(s: Beam, t: number, g: number | null, q: Q) {
+    clear(); const xl = 34, pm = (W - 68) / s.L, px = xl + s.p * pm, y = H * .6, locked = g !== null && t >= 0;
+    const net = g === null ? 0 : s.items.reduce((a, it) => a + it.w * (it.x - s.p), 0) + s.bw * (s.L / 2 - s.p) + (s.unk === 'x' ? s.uw * g : -g * s.p);
+    const bal = g !== null && miss(q, g) <= .03, lim = Math.min(.16, 30 / (Math.max(s.p, s.L - s.p) * pm));
+    const ang = locked && !bal ? Math.sign(net) * lim * ease(t / 1.2) : 0, shown = t >= 1.3;
+    x.fillStyle = C.ink; x.beginPath(); x.moveTo(px, y); x.lineTo(px - 14, y + 26); x.lineTo(px + 14, y + 26); x.fill(); seg(0, y + 26, W, y + 26, C.line, 2);
+    x.save(); x.translate(px, y); x.rotate(ang);
+    const bx = (m: number) => (m - s.p) * pm;
+    x.fillStyle = C.ink; x.fillRect(bx(0), -7, s.L * pm, 7);
+    const box = (m: number, w: number, c: string, fill: boolean, lab: string) => { x.fillStyle = fill ? c : C.bg; x.strokeStyle = c; x.lineWidth = 1.5; x.beginPath(); x.roundRect(bx(m) - 22, -31, 44, 24, 4); x.fill(); x.stroke(); x.lineWidth = 1; text(`${f(w)} N`, bx(m), -14, fill ? C.bg : c, 'center', 600, 12); if (lab) text(lab, bx(m), -38, C.muted, 'center', 400, 12); };
+    const down = (m: number, c: string, lab: string) => { seg(bx(m), -44, bx(m), -9, c, 2); x.fillStyle = c; x.beginPath(); x.moveTo(bx(m), -7); x.lineTo(bx(m) - 5, -15); x.lineTo(bx(m) + 5, -15); x.fill(); text(lab, bx(m) + (m < .2 ? 2 : 0), -50, c, m < .2 ? 'left' : 'center', 600, 12); };
+    s.items.forEach((it) => box(it.x, it.w, C.ink, true, `${f(Math.abs(it.x - s.p), 2)} m`));
+    if (s.bw) down(s.L / 2, C.ink, `${f(s.bw)} N`);
+    if (s.unk === 'x') {
+      if (g === null) text(`${f(s.uw)} N goes where?`, bx(s.p + (s.L - s.p) / 2), -16, C.muted, 'center', 400, 12);
+      else box(s.p + g, s.uw, C.amber, false, '');
+      if (shown) { seg(bx(s.p + q.answer), 0, bx(s.p + q.answer), 9, C.green, 2); text(`${f(q.answer, 2)} m`, bx(s.p + q.answer), 22, C.green, 'center', 600, 12); }
+    } else down(0, g === null ? C.muted : C.amber, g === null ? '? N' : `${f(g, 0)} N`);
+    x.restore();
+    if (s.unk === 'w' && shown) text(`Needs ${f(q.answer, 0)} N`, W - 14, 24, C.green, 'right', 600, 13);
+    text(!locked ? 'Will it balance?' : t < 1.2 ? 'Letting go' : bal ? 'Balanced' : net > 0 ? 'Tips to the right' : 'Tips to the left', 14, 24, C.muted);
+  }
+
+  type Ray = { kind: 'ray'; mode: 'reflect' | 'refract'; i: number; out: number; top: string; bottom: string; given: number };
+  function drawRay(s: Ray, t: number, g: number | null) {
+    clear(); const refl = s.mode === 'reflect', cx = W / 2, cy = refl ? H * .74 : H * .5, R = Math.min(W * .42, refl ? cy - 26 : H * .5 - 16), p = t < 0 ? 0 : Math.min(1, t / 1.3);
+    const end = (deg: number, r = R): [number, number] => [cx + r * Math.sin(deg * rad), refl ? cy - r * Math.cos(deg * rad) : cy + r * Math.cos(deg * rad)];
+    if (refl) { seg(cx - R, cy, cx + R, cy, C.ink, 2.5); for (let hx = cx - R; hx < cx + R; hx += 10) seg(hx, cy, hx - 6, cy + 7, C.muted, 1); text('mirror', cx + R, cy + 22, C.muted, 'right', 400, 12); }
+    else { x.globalAlpha = .45; x.fillStyle = C.line; x.fillRect(0, s.bottom === 'air' ? 0 : cy, W, s.bottom === 'air' ? cy : H - cy); x.globalAlpha = 1; seg(0, cy, W, cy, C.muted, 1); text(s.top, 14, 24, C.muted); text(s.bottom, 14, H - 14, C.muted); }
+    dash(cx, cy - R, cx, refl ? cy : cy + R, C.faint, [4, 4], 1); text('normal', cx + 6, cy - R + 10, C.faint, 'left', 400, 11);
+    const ax = cx - R * Math.sin(s.i * rad), ay = cy - R * Math.cos(s.i * rad);
+    seg(ax, ay, cx, cy, C.ink, 2); const mx = (ax + cx) / 2, my = (ay + cy) / 2, a0 = Math.atan2(cy - ay, cx - ax);
+    x.fillStyle = C.ink; x.beginPath(); x.moveTo(mx + 7 * Math.cos(a0), my + 7 * Math.sin(a0)); x.lineTo(mx + 6 * Math.cos(a0 + 2.5), my + 6 * Math.sin(a0 + 2.5)); x.lineTo(mx + 6 * Math.cos(a0 - 2.5), my + 6 * Math.sin(a0 - 2.5)); x.fill();
+    x.strokeStyle = C.muted; x.beginPath();
+    if (s.given) { x.arc(cx, cy, 34, Math.PI, Math.PI + s.given * rad); x.stroke(); text(`${s.given}°`, cx - 52, cy - 8 - s.given * .12, C.ink, 'right', 500, 12); }
+    else { x.arc(cx, cy, 30, -Math.PI / 2 - s.i * rad, -Math.PI / 2); x.stroke(); text(`${s.i}°`, cx - R * .5 * Math.sin(s.i * rad) - 10, cy - R * .5 * Math.cos(s.i * rad) + 4, C.ink, 'right', 500, 12); }
+    if (g !== null) { const [gx, gy] = end(g); dash(cx, cy, gx, gy, C.amber); text('you', gx + (g > 70 ? -4 : 6), gy + (refl ? -4 : 12), C.amber, g > 70 ? 'right' : 'left', 500, 12); }
+    else { const [qx, qy] = end(45, R * .5); text('?', qx, qy, C.muted, 'center', 600, 18); }
+    if (p > 0) { const [ox, oy] = end(s.out, R * p); seg(cx, cy, ox, oy, C.green, 2); if (p >= 1) text(`${f(s.out)}°`, ox + (g !== null && g > s.out ? -8 : 8), oy + (refl ? 14 : -6), C.green, g !== null && g > s.out ? 'right' : 'left', 600, 12); }
+  }
+
+  type Circ = { kind: 'circ'; V: number; series: number[]; par: number[] | null; I: number; max: number };
+  function drawCirc(s: Circ, t: number, g: number | null, answer: number) {
+    clear(); const L = Math.max(40, W * .14), Rr = W - L, T = s.par ? 54 : 40, B = H - 84, per = 2 * (Rr - L) + 2 * (B - T);
+    x.strokeStyle = C.ink; x.lineWidth = 1.5; x.strokeRect(L, T, Rr - L, B - T); x.lineWidth = 1;
+    // charge carriers drift clockwise, faster for a bigger current
+    const off = t < 0 ? 0 : t * (26 + 120 * s.I / s.max), n = 16; x.fillStyle = C.muted;
+    for (let i = 0; i < n; i++) { let d = (i * per / n + off) % per, cxp: number, cyp: number; const w = Rr - L, h = B - T;
+      if (d < w) { cxp = L + d; cyp = T; } else if ((d -= w) < h) { cxp = Rr; cyp = T + d; } else if ((d -= h) < w) { cxp = Rr - d; cyp = B; } else { cxp = L; cyp = B - (d - w); }
+      x.beginPath(); x.arc(cxp, cyp, 2.5, 0, 7); x.fill(); }
+    const ym = (T + B) / 2; x.fillStyle = C.bg; x.fillRect(L - 14, ym - 8, 28, 16); seg(L - 12, ym - 5, L + 12, ym - 5, C.ink, 1.5); seg(L - 6, ym + 5, L + 6, ym + 5, C.ink, 4); text(`${s.V} V`, L + 20, ym + 4, C.ink, 'left', 500, 12);
+    const xm = (L + Rr) / 2; x.fillStyle = C.bg; x.strokeStyle = C.ink; x.lineWidth = 1.5; x.beginPath(); x.arc(xm, B, 14, 0, 7); x.fill(); x.stroke(); x.lineWidth = 1; text('A', xm, B + 5, C.ink, 'center', 600, 13);
+    const slots = s.series.length + (s.par ? 1 : 0), res = (rx: number, ry: number, r: number, above: boolean) => { x.fillStyle = C.bg; x.strokeStyle = C.ink; x.lineWidth = 1.5; x.fillRect(rx - 24, ry - 9, 48, 18); x.strokeRect(rx - 24, ry - 9, 48, 18); x.lineWidth = 1; text(`${r} Ω`, rx, ry + (above ? -15 : 26), C.ink, 'center', 500, 12); };
+    s.series.forEach((r, i) => res(L + (Rr - L) * (i + 1) / (slots + 1), T, r, true));
+    if (s.par) { const rx = L + (Rr - L) * slots / (slots + 1); x.fillStyle = C.bg; x.fillRect(rx - 40, T - 18, 80, 36); x.strokeStyle = C.ink; x.lineWidth = 1.5; x.strokeRect(rx - 40, T - 18, 80, 36); x.lineWidth = 1; res(rx, T - 18, s.par[0], true); res(rx, T + 18, s.par[1], false); }
+    gauge('Ammeter', s.max, g, answer, t < 0 ? 0 : t / 1.4, 'A', 2);
+  }
+  const DUR: Record<string, number> = { col: T1 + T2, dec: SWEEP + .2, brake: 3.4, fall: 2.5, spring: 2.5, beam: 2.6, ray: 2.2, circ: 2.4 };
+
   /* ---------- run state ---------- */
-  let level = 2, run: Q[] = [], idx = 0, total = 0, log: { q: Q; guess: number; pts: number }[] = [], cur: Q, guess: number | null = null, t = -1, raf = 0, last = 0;
+  let level = 2, mode = 'mix', run: Q[] = [], idx = 0, total = 0, log: { q: Q; guess: number; pts: number }[] = [], cur: Q, guess: number | null = null, t = -1, raf = 0, last = 0;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const intro = $('p-intro'), round = $('p-round'), result = $('p-result'), range = $<HTMLInputElement>('p-range'), val = $<HTMLInputElement>('p-val');
-  const draw = () => { if (!cur || round.hidden) return; if (cv.clientWidth !== W || cv.clientHeight !== H) fit(); if (W < 80 || H < 80) return; cur.scene.kind === 'col' ? drawCol(cur.scene, t, guess) : drawDec(cur.scene, t, guess, cur.answer); };
-  const duration = () => (cur.scene.kind === 'col' ? T1 + T2 : SWEEP + .2);
+  const draw = () => { if (!cur || round.hidden) return; if (cv.clientWidth !== W || cv.clientHeight !== H) fit(); if (W < 80 || H < 80) return; const s = cur.scene;
+    s.kind === 'col' ? drawCol(s, t, guess) : s.kind === 'dec' ? drawDec(s, t, guess, cur.answer) : s.kind === 'brake' ? drawBrake(s, t, guess) : s.kind === 'fall' ? drawFall(s, t, guess, cur.answer)
+      : s.kind === 'spring' ? drawSpring(s, t, guess) : s.kind === 'beam' ? drawBeam(s, t, guess, cur) : s.kind === 'ray' ? drawRay(s, t, guess) : drawCirc(s, t, guess, cur.answer); };
+  const duration = () => DUR[cur.scene.kind];
   const loop = (now: number) => {
     const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; t += dt; draw();
     if (t < duration()) raf = requestAnimationFrame(loop); else reveal();
   };
   const show = (el: HTMLElement) => { [intro, round, result].forEach((s) => (s.hidden = s !== el)); document.getElementById('play')!.scrollIntoView({ block: 'start' }); };
-  const best = (lv: number) => { try { return parseInt(localStorage.getItem(`pv-play-best-${lv}`) || '0', 10) || 0; } catch (_) { return 0; } };
+  const bkey = (lv: number) => `pv-play-best-${lv}${mode === 'mix' ? '' : '-' + mode}`;
+  const best = (lv: number) => { try { return parseInt(localStorage.getItem(bkey(lv)) || '0', 10) || 0; } catch (_) { return 0; } };
 
-  function score(q: Q, g: number) {
-    const err = Math.abs(g - q.answer) / Math.max(Math.abs(q.answer), .2 * (q.max - q.min));
-    return err <= .03 ? 100 : Math.max(0, Math.round(100 * (1 - (err - .03) / .47)));
-  }
+  const miss = (q: Q, g: number) => Math.abs(g - q.answer) / Math.max(Math.abs(q.answer), .2 * (q.max - q.min));
+  function score(q: Q, g: number) { const err = miss(q, g); return err <= .03 ? 100 : Math.max(0, Math.round(100 * (1 - (err - .03) / .47))); }
   const clamp = (v: number) => Math.min(cur.max, Math.max(cur.min, Math.round(v / cur.step) * cur.step));
   const touched = (on: boolean) => { $<HTMLButtonElement>('p-lock').disabled = !on; };
   const setVal = (v: number) => { const c = clamp(v); range.value = String(c); val.value = c.toFixed(cur.dp); };
@@ -371,7 +627,7 @@ import NotesForm from '../components/NotesForm.astro';
   function load() {
     cur = run[idx]; guess = null; t = -1; cancelAnimationFrame(raf);
     seeds = Array.from({ length: 100 }, () => Math.max(1e-6, Math.random()));
-    $('p-n').textContent = `Round ${idx + 1} of ${run.length}`; $('p-lab').textContent = cur.lab; $('p-score').textContent = `${total} points`;
+    $('p-n').textContent = `Round ${idx + 1} of ${run.length}`; $('p-lab').textContent = LAB[cur.topic]; $('p-score').textContent = `${total} points`;
     $('p-dots').innerHTML = run.map((_, i) => `<i class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></i>`).join('');
     $('p-prompt').textContent = cur.prompt; $('p-unit').textContent = cur.unit;
     range.min = val.min = String(cur.min); range.max = val.max = String(cur.max); range.step = val.step = String(cur.step);
@@ -395,34 +651,41 @@ import NotesForm from '../components/NotesForm.astro';
     track('play_round', { level, n: idx + 1, topic: cur.topic, points: pts });
   }
   function finish() {
-    const prev = best(level); if (total > prev) { try { localStorage.setItem(`pv-play-best-${level}`, String(total)); } catch (_) {} }
-    $('r-level').textContent = LEVELS[level]; $('r-score').textContent = String(total);
+    const prev = best(level); if (total > prev) { try { localStorage.setItem(bkey(level), String(total)); } catch (_) {} }
+    $('r-level').textContent = `${LEVELS[level]} · ${mode === 'mix' ? 'Mixed run' : LAB[mode]}`; $('r-score').textContent = String(total);
     $('r-best').textContent = total > prev && prev ? `New best, up from ${prev}` : prev ? `Your best: ${Math.max(prev, total)}` : '';
-    const avg = (tp: string) => { const r = log.filter((l) => l.q.topic === tp); return r.reduce((a, l) => a + l.pts, 0) / r.length; };
-    const aM = avg('momentum'), aH = avg('half-life'), weak = aM <= aH ? 'momentum' : 'half-life', wAvg = Math.round(Math.min(aM, aH));
+    const by: Record<string, number[]> = {}; log.forEach((l) => (by[l.q.topic] ||= []).push(l.pts));
+    const [weak, wAvg] = Object.entries(by).map(([k, v]) => [k, Math.round(v.reduce((a, b) => a + b, 0) / v.length)] as [string, number]).sort((a, b) => a[1] - b[1])[0];
+    const cost = mode === 'mix' ? `${TOPIC[weak]} cost you the most points (${wAvg} out of 100).` : `You averaged ${wAvg} out of 100 a round on ${TOPIC[weak].toLowerCase()}.`;
     $('r-line').textContent = total >= 450 ? `Nearly flawless. ${level < 3 ? 'The next level is harder.' : 'That is exam-ready.'}`
-      : total >= 250 ? `Good run. ${TOPIC[weak]} cost you the most points (average ${wAvg} out of 100 a round).`
-      : `${TOPIC[weak]} cost you the most points (average ${wAvg} out of 100 a round). The working for each round is the method the mark scheme wants.`;
+      : total >= 250 ? `Good run. ${cost}` : `${cost} The working for each round is the method the mark scheme wants.`;
     $('r-rows').innerHTML = log.map((l, i) => `<div class="r"><i>${i + 1}</i><span>${TOPIC[l.q.topic]}<small>You said ${wu(l.guess, l.q.dp, l.q.unit)}, the lab gave ${wu(l.q.answer, l.q.dp, l.q.unit)}</small></span><b>${l.pts}</b></div>`).join('');
     // Offer matched to the weakest topic; the class card leads when the whole run went badly.
     const notes = $('r-notes'), form = notes.querySelector<HTMLFormElement>('form')!;
-    notes.querySelector('h3')!.textContent = weak === 'half-life' ? 'Free notes: Radioactive decay and half-life' : 'Free notes: Momentum';
-    notes.querySelector('p')!.textContent = weak === 'half-life' ? 'The 4-page summary, plus one exam question in your inbox each week.' : 'These notes are being finished. Leave your email and Mr Ivan will send them as soon as they are ready.';
+    const kin = level === 3 && (weak === 'falling' || weak === 'braking');
+    notes.querySelector('h3')!.textContent = weak === 'half-life' ? 'Free notes: Radioactive decay and half-life' : kin ? 'Free notes: Kinematics (A-Level 9702)' : `Free notes: ${TOPIC[weak]}`;
+    notes.querySelector('p')!.textContent = weak === 'half-life' ? 'The 4-page summary, plus one exam question in your inbox each week.' : kin ? 'Graphs, suvat, projectiles and measuring g in 4 pages, plus one exam question in your inbox each week.' : 'These notes are being finished. Leave your email and Mr Ivan will send them as soon as they are ready.';
     form.dataset.topic = `${weak} (challenge run)`; form.querySelector<HTMLInputElement>('input[name=topic]')!.value = `${weak} (challenge run)`;
     $('r-offers').classList.toggle('class-first', total < 250);
-    $('r-up').hidden = !(level < 3 && total >= 350);
+    $('r-up').hidden = !(level < 3 && total >= 350); $('r-lab').hidden = weak !== 'half-life';
     show(result);
-    track('play_finish', { level, score: total, weakest: weak });
+    track('play_finish', { level, mode, score: total, weakest: weak });
   }
   function start(lv: number) {
-    level = lv; run = RUNS[lv].map((g) => g()); idx = 0; total = 0; log = [];
-    show(round); load(); track('play_start', { level });
+    level = lv; idx = 0; total = 0; log = [];
+    // Mixed run: five different experiments. Single experiment: five rounds of it, cycling its question types.
+    const one = EXPS.find((e) => e.key === mode);
+    run = one ? Array.from({ length: 5 }, (_, i) => one.gens[lv][i % one.gens[lv].length]()) : [...EXPS].sort(() => Math.random() - .5).slice(0, 5).map((e) => pick(e.gens[lv])());
+    show(round); load(); track('play_start', { level, mode });
   }
 
   /* ---------- wiring ---------- */
   const lvBtns = [...document.querySelectorAll<HTMLButtonElement>('.lv')];
   const choose = (lv: number) => { level = lv; lvBtns.forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.level) === lv))); const b = best(lv); $('p-best').textContent = b ? `Your best at this level: ${b} / 500` : ''; };
   lvBtns.forEach((b) => b.addEventListener('click', () => choose(Number(b.dataset.level))));
+  const exBox = $('p-exps');
+  exBox.innerHTML = `<button type="button" class="ex" role="radio" aria-checked="true" data-mode="mix">Mixed run</button>` + EXPS.map((e) => `<button type="button" class="ex" role="radio" aria-checked="false" data-mode="${e.key}">${e.name}</button>`).join('');
+  exBox.addEventListener('click', (ev) => { const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('.ex'); if (!b) return; mode = b.dataset.mode!; exBox.querySelectorAll('.ex').forEach((o) => o.setAttribute('aria-checked', String(o === b))); choose(level); });
   choose(2);
   $('p-start').addEventListener('click', () => start(level));
   range.addEventListener('input', () => { setVal(parseFloat(range.value)); touched(true); });
