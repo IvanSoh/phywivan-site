@@ -4,18 +4,18 @@
 import Base from '../layouts/Base.astro';
 import NotesForm from '../components/NotesForm.astro';
 ---
-<Base title="Challenge run: predict, then watch" description="Five quick physics challenges from eight experiments: collisions, half-life, braking, falling, springs, moments, light and circuits. Predict the answer, then watch the lab play it out." cta={false} crumbs={[{ name: 'Challenge run', url: '/play/' }]}>
+<Base title="Challenge run: predict, then watch" description="Five quick physics challenges picked from 14 experiments, from collisions and circuits to magnetism and space. Predict the answer, then watch the lab play it out." cta={false} crumbs={[{ name: 'Challenge run', url: '/play/' }]}>
   <div class="wrap band play" id="play">
     <!-- Intro -->
     <section id="p-intro">
       <div class="phead"><span class="small muted">Challenge run</span><span class="small muted" id="p-best"></span></div>
       <h1>Predict, then watch.</h1>
-      <p class="sub">Five quick challenges from eight experiments. Lock in your answer, then the lab plays it out and scores how close you were. About three minutes.</p>
+      <p class="sub">Five quick challenges picked from 14 experiments. Lock in your answer, then the lab plays it out and scores how close you were. About three minutes.</p>
       <p class="small muted lbl">Pick your level</p>
       <div class="levels" role="radiogroup" aria-label="Level">
         <button type="button" class="lv" role="radio" aria-checked="false" data-level="1"><b>IGCSE warm-up</b><span>Whole-number answers, one step</span></button>
         <button type="button" class="lv" role="radio" aria-checked="true" data-level="2"><b>IGCSE exam level</b><span>Two-step questions with the usual traps</span></button>
-        <button type="button" class="lv" role="radio" aria-checked="false" data-level="3"><b>A-Level</b><span>Elastic collisions, projectiles, Snell's law</span></button>
+        <button type="button" class="lv" role="radio" aria-checked="false" data-level="3"><b>A-Level</b><span>Elastic collisions, projectiles, Faraday's law</span></button>
       </div>
       <p class="small muted lbl">Pick what to play</p>
       <div class="exps" id="p-exps" role="radiogroup" aria-label="Experiment"></div>
@@ -143,7 +143,7 @@ import NotesForm from '../components/NotesForm.astro';
 
   type Col = { kind: 'col'; m1: number; m2: number; u1: number; u2: number; v1: number; v2: number; stick: boolean; ask: 'A' | 'B' | 'AB' | null; ke?: [number, number] };
   type Dec = { kind: 'dec'; start: number; bg: number; T: number; tEnd: number; unitT: string; yUnit: string; mode: 'value' | 'time'; tAsk?: number; target?: number; known?: [number, number][] };
-  type Q = { topic: string; lab: string; prompt: string; unit: string; min: number; max: number; step: number; dp: number; answer: number; work: string[]; scene: Col | Dec | Brake | Fall | Spring | Beam | Ray | Circ };
+  type Q = { topic: string; lab: string; prompt: string; unit: string; min: number; max: number; step: number; dp: number; answer: number; work: string[]; scene: Col | Dec | Brake | Fall | Spring | Beam | Ray | Circ | Trans | Wire | Induct | Orbit | Signal | Hubble };
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const ri = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
@@ -256,6 +256,7 @@ import NotesForm from '../components/NotesForm.astro';
 
   /* ---------- more experiments ---------- */
   const an = (n: number) => (/^(8|11|18)/.test(String(n)) ? 'an' : 'a'), An = (n: number) => (an(n) === 'an' ? 'An' : 'A');
+  const sp = (n: number) => (n >= 10000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(n));
   const G = 9.8, rad = Math.PI / 180, nice = (v: number, k: number) => Math.ceil(v / k) * k;
   // Braking car: where does it stop?
   const bEasy = (): Q => until(() => { const u = ri(5, 15) * 2, tb = ri(2, 6), d = u * tb / 2; if (u / tb > 8) return null;
@@ -362,6 +363,105 @@ import NotesForm from '../components/NotesForm.astro';
       prompt: `${An(R3)} ${R3} Ω resistor is in series with a parallel pair of ${Ra} Ω and ${Rb} Ω resistors, across a ${V} V battery. What is the current from the battery?`,
       work: [`Parallel pair: 1/R = 1/${Ra} + 1/${Rb}, so R = ${Rp} Ω`, `Total resistance = ${R3} + ${Rp} = ${R3 + Rp} Ω`, `I = ${V} ÷ ${R3 + Rp} = ${f(I, 2)} A`],
       scene: { kind: 'circ', V, series: [R3], par: [Ra, Rb], I, max } }; });
+  // Transformers.
+  const xVolt = (): Q => until(() => { const Vp = pick([12, 24, 120, 230, 240]), Np = pick([100, 200, 400, 500, 1000]), Ns = pick([20, 50, 100, 200, 400, 1000, 2000]), Vs = Vp * Ns / Np;
+    if (Ns === Np || !whole(Vs) || Vs > 1000 || Vs < 1) return null; const max = nice(Vs * 1.8, Vs > 50 ? 50 : 5);
+    return { topic: 'transformer', lab: '', unit: 'V', min: 0, max, step: Vs > 50 ? .5 : .1, dp: 1, answer: Vs,
+      prompt: `A transformer has ${Np} turns on its primary coil and ${Ns} turns on its secondary coil. The primary voltage is ${Vp} V. What is the secondary voltage?`,
+      work: [`Vs ÷ Vp = Ns ÷ Np`, `Vs = ${Vp} × ${Ns} ÷ ${Np}`, `= ${f(Vs)} V, a step-${Ns > Np ? 'up' : 'down'} transformer`],
+      scene: { kind: 'trans', a: `${Np} turns`, b: `${Ns} turns`, va: `${Vp} V`, vb: '?', ratio: Ns / Np, glabel: 'Secondary voltage', gmax: max, gdp: 1 } }; });
+  const xCurrent = (): Q => until(() => { const Vp = pick([240, 120]), Vs = pick([6, 12, 24]), Is = pick([2, 4, 5, 10]), Ip = Vs * Is / Vp; if (!whole(Ip, 100)) return null; const max = Math.max(1, nice(Ip * 1.8, 1));
+    return { topic: 'transformer', lab: '', unit: 'A', min: 0, max, step: .01, dp: 2, answer: Ip,
+      prompt: `A 100% efficient transformer steps ${Vp} V down to ${Vs} V. The secondary coil supplies ${Is} A to a lamp. What is the current in the primary coil?`,
+      work: [`100% efficient, so power in = power out: Vp × Ip = Vs × Is`, `${Vp} × Ip = ${Vs} × ${Is} = ${Vs * Is} W`, `Ip = ${Vs * Is} ÷ ${Vp} = ${f(Ip, 2)} A`],
+      scene: { kind: 'trans', a: `${Vp} V`, b: `${Vs} V`, va: '? A', vb: `${Is} A`, ratio: Vs / Vp, glabel: 'Primary current', gmax: max, gdp: 2 } }; });
+  const xLoss = (): Q => until(() => { const P = pick([20, 50, 100, 200]), V = pick([2, 5, 10, 20, 25]), R = pick([2, 4, 5, 10]), I = P / V, loss = I * I * R / 1000;
+    if (!whole(I) || !whole(loss, 100) || loss > P * .4 || loss < .05) return null; const max = nice(loss * 1.8, loss > 5 ? 5 : 1);
+    return { topic: 'transformer', lab: '', unit: 'kW', min: 0, max, step: .01, dp: 2, answer: loss,
+      prompt: `A power station sends ${P} kW along cables with a total resistance of ${R} Ω. A transformer steps the voltage up to ${V} kV first. How much power is wasted as heat in the cables?`,
+      work: [`Current in the cables: I = P ÷ V = ${P * 1000} ÷ ${V * 1000} = ${f(I)} A`, `Power wasted = I²R = ${f(I)}² × ${R} = ${f(loss * 1000, 0)} W`, `= ${f(loss, 2)} kW, which is why transmission uses a high voltage`],
+      scene: { kind: 'trans', a: 'station', b: `${V} kV`, va: `${P} kW`, vb: `${R} Ω cables`, ratio: 3, glabel: 'Power wasted in cables', gmax: max, gdp: 2 } }; });
+  // Force on a current-carrying wire.
+  const wRatio = (two: boolean) => (): Q => { const F1 = pick([.1, .2, .3, .4]), I1 = ri(1, 2), k = ri(2, 4), b = two ? pick([2, 3]) : 1, F2 = F1 * k * b, max = Math.max(1, nice(F2 * 1.8, 1));
+    return { topic: 'wire', lab: '', unit: 'N', min: 0, max, step: .01, dp: 2, answer: F2,
+      prompt: `A wire in a magnetic field feels a force of ${F1} N when it carries a current of ${I1} A. The current is raised to ${I1 * k} A${two ? ` and the magnets are swapped for ones that give ${b === 2 ? 'twice' : 'three times'} the field strength` : ''}. What is the force on the wire now?`,
+      work: two ? [`${k} times the current gives ${k} times the force`, `${b} times the field strength gives ${b} times the force as well`, `F = ${F1} × ${k} × ${b} = ${f(F2, 2)} N`] : [`The force is proportional to the current`, `${I1 * k} A is ${k} times ${I1} A`, `F = ${k} × ${F1} = ${f(F2, 2)} N`],
+      scene: { kind: 'wire', mode: 'force', info: two ? 'stronger field' : 'field', cur: `${I1 * k} A`, glabel: 'Force on the wire', gmax: max, gunit: 'N' } }; };
+  const wForce = (): Q => until(() => { const B = pick([.1, .2, .4, .5]), I = ri(2, 5), L = pick([.1, .2, .25, .5]), F = B * I * L; if (!whole(F, 100)) return null; const max = Math.max(.5, nice(F * 1.8, .5));
+    return { topic: 'wire', lab: '', unit: 'N', min: 0, max, step: .01, dp: 2, answer: F,
+      prompt: `A wire ${L} m long carries a current of ${I} A at right angles to a magnetic field of ${B} T. What is the force on the wire?`,
+      work: [`F = B × I × L`, `= ${B} × ${I} × ${L}`, `= ${f(F, 2)} N`],
+      scene: { kind: 'wire', mode: 'force', info: `${B} T field`, cur: `${I} A`, glabel: 'Force on the wire', gmax: max, gunit: 'N' } }; });
+  const wField = (): Q => until(() => { const B = pick([.05, .1, .2, .25, .4, .5, .8]), I = ri(2, 6), Lc = pick([5, 10, 20, 25, 40, 50]), F = B * I * Lc / 100; if (!whole(F, 1000)) return null;
+    return { topic: 'wire', lab: '', unit: 'T', min: 0, max: 1, step: .01, dp: 2, answer: B,
+      prompt: `A ${Lc} cm wire carrying ${I} A at right angles to a magnetic field feels a force of ${f(F, 3)} N. What is the magnetic flux density of the field?`,
+      work: [`F = BIL, so B = F ÷ (I × L), with L in metres`, `L = ${Lc} cm = ${Lc / 100} m`, `B = ${f(F, 3)} ÷ (${I} × ${Lc / 100}) = ${f(B, 2)} T`],
+      scene: { kind: 'wire', mode: 'force', info: 'field = ?', cur: `${I} A`, glabel: 'Flux density', gmax: 1, gunit: 'T' } }; });
+  const wLev = (): Q => until(() => { const m = pick([2, 4, 5, 10]), Lc = pick([10, 20, 25, 50]), B = pick([.049, .098, .196, .49]), I = m / 1000 * G / (B * Lc / 100); if (!whole(I) || I > 12 || I < .5) return null; const max = nice(I * 1.8, 2);
+    return { topic: 'wire', lab: '', unit: 'A', min: 0, max, step: .05, dp: 2, answer: I,
+      prompt: `A straight wire of mass ${m} g and length ${Lc} cm lies at right angles to a horizontal magnetic field of ${B} T. What current makes the magnetic force exactly balance its weight? Take g = 9.8 N/kg.`,
+      work: [`Weight = mg = ${m / 1000} × 9.8 = ${f(m / 1000 * G, 4)} N`, `For balance, BIL = mg`, `I = ${f(m / 1000 * G, 4)} ÷ (${B} × ${Lc / 100}) = ${f(I, 2)} A`],
+      scene: { kind: 'wire', mode: 'lev', info: `${B} T field`, cur: '? A', glabel: '', gmax: max, gunit: 'A' } }; });
+  // Electromagnetic induction.
+  const iTurns = (): Q => { const N1 = pick([50, 100, 200]), E1 = pick([.1, .2, .4, .5]), k = ri(2, 5), E2 = E1 * k, max = nice(E2 * 1.8, 1);
+    return { topic: 'induction', lab: '', unit: 'V', min: 0, max, step: .01, dp: 2, answer: E2,
+      prompt: `Pushing a magnet into a ${N1}-turn coil induces an e.m.f. of ${E1} V. The same magnet is pushed at the same speed into ${an(N1 * k)} ${N1 * k}-turn coil. What e.m.f. is induced now?`,
+      work: [`Each turn has the same e.m.f. induced in it, and the turns are in series`, `${N1 * k} turns is ${k} times as many`, `e.m.f. = ${k} × ${E1} = ${f(E2, 2)} V`],
+      scene: { kind: 'induct', turns: `${N1 * k} turns`, fast: 1, gmax: max } }; };
+  const iBoth = (): Q => { const N1 = pick([100, 200]), E1 = pick([.1, .2, .3]), a = ri(2, 4), [b, sp] = pick<[number, string]>([[2, 'twice as fast'], [3, 'three times as fast'], [.5, 'at half the speed']]), E2 = E1 * a * b, max = nice(E2 * 1.8, 1);
+    return { topic: 'induction', lab: '', unit: 'V', min: 0, max, step: .01, dp: 2, answer: E2,
+      prompt: `Pushing a magnet into a ${N1}-turn coil induces an e.m.f. of ${E1} V. The same magnet is now pushed ${sp} into ${an(N1 * a)} ${N1 * a}-turn coil. What e.m.f. is induced?`,
+      work: [`${a} times the turns gives ${a} times the e.m.f.`, `Moving ${sp} changes the rate of cutting field lines by a factor of ${b}`, `e.m.f. = ${E1} × ${a} × ${b} = ${f(E2, 2)} V`],
+      scene: { kind: 'induct', turns: `${N1 * a} turns`, fast: b, gmax: max } }; };
+  const iFaraday = (): Q => until(() => { const N = pick([50, 100, 200, 500]), A = pick([10, 20, 25, 40, 50]), B = pick([.1, .2, .4, .5]), dt = pick([.05, .1, .2, .5]), E = N * B * A * 1e-4 / dt; if (!whole(E, 100) || E > 20 || E < .1) return null; const max = nice(E * 1.8, E > 5 ? 5 : 1);
+    return { topic: 'induction', lab: '', unit: 'V', min: 0, max, step: .01, dp: 2, answer: E,
+      prompt: `A ${N}-turn coil of area ${A} cm² sits at right angles to a magnetic field that rises steadily from 0 to ${B} T in ${dt} s. What is the e.m.f. induced in the coil?`,
+      work: [`Change in flux through one turn = B × A = ${B} × ${f(A * 1e-4, 4)} = ${f(B * A * 1e-4, 5)} Wb`, `e.m.f. = N × change in flux ÷ time (Faraday's law)`, `= ${N} × ${f(B * A * 1e-4, 5)} ÷ ${dt} = ${f(E, 2)} V`],
+      scene: { kind: 'induct', turns: `${N} turns`, fast: 1, gmax: max } }; });
+  // Orbits.
+  const oSpeed = (pairs: [number, number, string, number][]) => (): Q => { const [r, T, unit, secs] = pick(pairs), v = Math.round(2 * Math.PI * r / (T * secs) * 100) / 100, circ = 2 * Math.PI * r;
+    return { topic: 'orbits', lab: '', unit: 'km/s', min: 0, max: 10, step: .01, dp: 2, answer: v,
+      prompt: `A satellite moves in a circular orbit of radius ${sp(r)} km and takes ${T} ${unit} to go round once. What is its orbital speed in km/s?`,
+      work: [`Distance for one orbit = 2πr = 2 × π × ${r} = ${f(circ, 0)} km`, secs === 1 ? `Time for one orbit = ${T} s` : `Time for one orbit = ${T} ${unit} = ${T * secs} s`, `v = 2πr ÷ T = ${f(circ, 0)} ÷ ${T * secs} = ${f(v, 2)} km/s`],
+      scene: { kind: 'orbit', mode: 'speed', label: `${sp(r)} km` } }; };
+  const oKepler = (): Q => { const T1 = pick([2, 3, 4, 6]), [k, fac] = pick([[4, 8], [9, 27], [.25, .125]]), T2 = T1 * fac, max = nice(T2 * 1.8, T2 > 20 ? 10 : 1);
+    return { topic: 'orbits', lab: '', unit: 'hours', min: 0, max, step: T2 > 20 ? .5 : .05, dp: 2, answer: T2,
+      prompt: `A satellite orbits a planet with a period of ${T1} hours. A second satellite orbits the same planet at ${k < 1 ? 'one quarter of' : k + ' times'} the orbital radius. What is the period of the second satellite?`,
+      work: [`Gravity provides the centripetal force, which gives T² ∝ r³`, `r changes by a factor of ${k}, so T changes by ${k}^1.5 = ${fac}`, `T = ${T1} × ${fac} = ${f(T2, 2)} hours`],
+      scene: { kind: 'orbit', mode: 'period', label: k < 1 ? '¼ of the radius' : `${k} × the radius` } }; };
+  // Light and distance.
+  const lTime = (): Q => { const D = pick([60, 90, 150, 225, 300, 420]), tt = D / .3;
+    return { topic: 'lighttime', lab: '', unit: 's', min: 0, max: 2000, step: 10, dp: 0, answer: tt,
+      prompt: `Radio signals travel at 300 000 km/s. A space probe is ${D} million km from Earth. How long does a signal from the probe take to reach Earth?`,
+      work: [`time = distance ÷ speed`, `= ${D} 000 000 ÷ 300 000`, `= ${f(tt, 0)} s`],
+      scene: { kind: 'signal', from: 'probe', to: 'Earth', dist: `${D} million km`, glabel: 'Signal time', gmax: 2000, gunit: 's', gdp: 0 } }; };
+  const lMinutes = (): Q => { const [name, D] = pick<[string, number]>([['Jupiter', 780], ['Saturn', 1440], ['Uranus', 2880], ['Neptune', 4500]]), s = D / .3, mins = s / 60, max = nice(mins * 1.8, 10);
+    return { topic: 'lighttime', lab: '', unit: 'minutes', min: 0, max, step: .1, dp: 1, answer: Math.round(mins * 10) / 10,
+      prompt: `Light travels at 3.0 × 10⁵ km/s. ${name} is about ${D} million km from the Sun. How many minutes does sunlight take to reach ${name}?`,
+      work: [`time = distance ÷ speed = ${D} × 10⁶ ÷ (3.0 × 10⁵)`, `= ${f(s, 0)} s`, `= ${f(s, 0)} ÷ 60 = ${f(mins)} minutes`],
+      scene: { kind: 'signal', from: 'Sun', to: name, dist: `${D} million km`, glabel: 'Travel time', gmax: max, gunit: 'min', gdp: 1 } }; };
+  const lFlux = (): Q => { const F1 = pick([200, 400, 800, 1600]), [d1, d2] = pick([[1, 2], [2, 4], [1, 4], [2, 1], [4, 2], [5, 10]]), F2 = F1 * d1 * d1 / (d2 * d2), max = nice(Math.max(F1, F2) * 1.5, 100);
+    return { topic: 'lighttime', lab: '', unit: 'W/m²', min: 0, max, step: 5, dp: 0, answer: F2,
+      prompt: `The radiant flux from a star is ${F1} W/m² at a distance of ${d1} AU. What is the radiant flux at ${d2} AU?`,
+      work: [`Flux follows the inverse square law: F = L ÷ (4πd²)`, `Distance changes by a factor of ${f(d2 / d1, 2)}, so flux changes by 1 ÷ ${f(d2 / d1, 2)}² = ${f(d1 * d1 / (d2 * d2), 4)}`, `F = ${F1} × ${f(d1 * d1 / (d2 * d2), 4)} = ${f(F2, 0)} W/m²`],
+      scene: { kind: 'signal', from: 'star', to: `${d2} AU`, dist: `${F1} W/m² at ${d1} AU`, glabel: 'Radiant flux', gmax: max, gunit: 'W/m²', gdp: 0 } }; };
+  // The expanding Universe. 22 km/s per million light-years is about 70 km/s per Mpc.
+  const hRatio = (): Q => { const dA = pick([50, 100, 150, 200]), k = pick([2, 3, 4, .5]), vA = 22 * dA, vB = vA * k, max = nice(vB * 1.8, 1000);
+    return { topic: 'hubble', lab: '', unit: 'km/s', min: 0, max, step: 50, dp: 0, answer: vB,
+      prompt: `Galaxy A is ${dA} million light-years away and is moving away from us at ${vA} km/s. Galaxy B is ${dA * k} million light-years away. How fast is galaxy B moving away?`,
+      work: [`Speed of recession is proportional to distance`, `Galaxy B is ${k} times as far away as galaxy A`, `Speed = ${k} × ${vA} = ${f(vB, 0)} km/s`],
+      scene: { kind: 'hubble', gal: [[dA, 'A'], [dA * k, 'B']], glabel: 'Speed of galaxy B', gmax: max, gunit: 'km/s' } }; };
+  const hDist = (): Q => { const d = pick([50, 100, 200, 300, 500]), v = 22 * d, max = nice(d * 1.8, 100);
+    return { topic: 'hubble', lab: '', unit: 'million ly', min: 0, max, step: 5, dp: 0, answer: d,
+      prompt: `Take the Hubble constant as 22 km/s per million light-years. A galaxy is moving away from us at ${v} km/s. How far away is it, in millions of light-years?`,
+      work: [`H₀ = v ÷ d, so d = v ÷ H₀`, `d = ${v} ÷ 22`, `= ${d} million light-years`],
+      scene: { kind: 'hubble', gal: [[d, `${v} km/s`]], glabel: 'Distance', gmax: max, gunit: 'million ly' } }; };
+  const hShift = (): Q => { const l0 = pick([400, 500, 600]), z = pick([.01, .02, .03, .05]), l1 = l0 * (1 + z), v = z * 3e5, max = nice(v * 1.8, 1000);
+    return { topic: 'hubble', lab: '', unit: 'km/s', min: 0, max, step: 50, dp: 0, answer: v,
+      prompt: `A spectral line has a wavelength of ${l0} nm in the laboratory. In the light from a distant galaxy the same line is observed at ${f(l1)} nm. How fast is the galaxy moving away? Take c = 3.0 × 10⁵ km/s.`,
+      work: [`Change in wavelength = ${f(l1)} − ${l0} = ${f(l1 - l0)} nm`, `Δλ ÷ λ = v ÷ c, so v = c × ${f(l1 - l0)} ÷ ${l0}`, `= 3.0 × 10⁵ × ${f(z, 2)} = ${f(v, 0)} km/s`],
+      scene: { kind: 'hubble', gal: [[v / 22, `${l0} → ${f(l1)} nm`]], glabel: 'Speed of recession', gmax: max, gunit: 'km/s' } }; };
+
 
   const EXPS: { key: string; name: string; topic: string; gens: Record<number, (() => Q)[]> }[] = [
     { key: 'momentum', name: 'Collisions', topic: 'Momentum', gens: { 1: [mStick, mChase], 2: [mHeadOn, mSecond, mChase], 3: [mElastic, mEnergy, mHeadOn] } },
@@ -372,6 +472,12 @@ import NotesForm from '../components/NotesForm.astro';
     { key: 'moments', name: 'See-saw', topic: 'Moments', gens: { 1: [tOne], 2: [tTwo], 3: [tPlank] } },
     { key: 'light', name: 'Light rays', topic: 'Reflection and refraction', gens: { 1: [rMirror], 2: [rGlass], 3: [rOut] } },
     { key: 'circuits', name: 'Circuits', topic: 'Circuits', gens: { 1: [cOne], 2: [cSeries], 3: [cMixed] } },
+    { key: 'transformer', name: 'Transformers', topic: 'Transformers', gens: { 1: [xVolt], 2: [xCurrent], 3: [xLoss] } },
+    { key: 'wire', name: 'Force on a wire', topic: 'The motor effect', gens: { 1: [wRatio(false)], 2: [wRatio(true)], 3: [wLev, wForce, wField] } },
+    { key: 'induction', name: 'Magnet and coil', topic: 'Electromagnetic induction', gens: { 1: [iTurns], 2: [iBoth], 3: [iFaraday] } },
+    { key: 'orbits', name: 'Orbits', topic: 'Orbits', gens: { 1: [oSpeed([[7000, 6000, 's', 1], [8000, 7200, 's', 1], [10000, 10000, 's', 1], [20000, 28000, 's', 1]])], 2: [oSpeed([[6800, 92, 'minutes', 60], [26600, 12, 'hours', 3600], [42200, 24, 'hours', 3600], [384000, 27.3, 'days', 86400]])], 3: [oKepler] } },
+    { key: 'lighttime', name: 'Light across space', topic: 'Light and distance in space', gens: { 1: [lTime], 2: [lMinutes], 3: [lFlux] } },
+    { key: 'hubble', name: 'Expanding Universe', topic: 'The expanding Universe', gens: { 1: [hRatio], 2: [hDist], 3: [hShift] } },
   ];
   const LEVELS: Record<number, string> = { 1: 'IGCSE warm-up', 2: 'IGCSE exam level', 3: 'A-Level' };
   const TOPIC: Record<string, string> = Object.fromEntries(EXPS.map((e) => [e.key, e.topic]));
@@ -600,7 +706,88 @@ import NotesForm from '../components/NotesForm.astro';
     if (s.par) { const rx = L + (Rr - L) * slots / (slots + 1); x.fillStyle = C.bg; x.fillRect(rx - 40, T - 18, 80, 36); x.strokeStyle = C.ink; x.lineWidth = 1.5; x.strokeRect(rx - 40, T - 18, 80, 36); x.lineWidth = 1; res(rx, T - 18, s.par[0], true); res(rx, T + 18, s.par[1], false); }
     gauge('Ammeter', s.max, g, answer, t < 0 ? 0 : t / 1.4, 'A', 2);
   }
-  const DUR: Record<string, number> = { col: T1 + T2, dec: SWEEP + .2, brake: 3.4, fall: 2.5, spring: 2.5, beam: 2.6, ray: 2.2, circ: 2.4 };
+  /* ---------- magnetism and space scenes ---------- */
+  type Trans = { kind: 'trans'; a: string; b: string; va: string; vb: string; ratio: number; glabel: string; gmax: number; gdp: number };
+  function drawTrans(s: Trans, t: number, g: number | null, q: Q) {
+    clear(); const cx = W / 2, top = 30, bot = H - 96, hw = Math.min(70, W * .19), lw = 16;
+    x.fillStyle = C.line; x.fillRect(cx - hw, top, 2 * hw, bot - top); x.fillStyle = C.bg; x.fillRect(cx - hw + lw, top + lw, 2 * hw - 2 * lw, bot - top - 2 * lw);
+    const coil = (xc: number, n: number) => { const y0 = top + lw + 6, y1 = bot - lw - 6; for (let i = 0; i < n; i++) { const yy = y0 + (y1 - y0) * (n === 1 ? .5 : i / (n - 1)); seg(xc - lw / 2 - 5, yy + 2, xc + lw / 2 + 5, yy - 2, C.ink, 2); } };
+    const nb = Math.max(2, Math.min(12, Math.round(6 * s.ratio)));
+    coil(cx - hw + lw / 2, 6); coil(cx + hw - lw / 2, nb);
+    const my = (top + bot) / 2;
+    text(s.a, cx - hw - 14, my - 4, C.ink, 'right', 500, 12); text(s.va, cx - hw - 14, my + 14, C.muted, 'right', 400, 12);
+    text(s.b, cx + hw + 14, my - 4, C.ink, 'left', 500, 12); text(s.vb, cx + hw + 14, my + 14, C.muted, 'left', 400, 12);
+    text('primary', cx - hw - 14, top + 10, C.faint, 'right', 400, 11); text('secondary', cx + hw + 14, top + 10, C.faint, 'left', 400, 11);
+    if (t >= 0) { const per = 4 * hw + 2 * (bot - top) - 4 * lw, off = t * 70; x.fillStyle = C.muted; for (let i = 0; i < 10; i++) { let d = (i * per / 10 + off) % per; const w = 2 * hw - lw, h = bot - top - lw, x0 = cx - hw + lw / 2, y0 = top + lw / 2; let px: number, py: number;
+      if (d < w) { px = x0 + d; py = y0; } else if ((d -= w) < h) { px = x0 + w; py = y0 + d; } else if ((d -= h) < w) { px = x0 + w - d; py = y0 + h; } else { px = x0; py = y0 + h - (d - w); } x.beginPath(); x.arc(px, py, 2, 0, 7); x.fill(); } }
+    gauge(s.glabel, s.gmax, g, q.answer, t < 0 ? 0 : t / 1.4, q.unit, s.gdp);
+  }
+
+  type Wire = { kind: 'wire'; mode: 'force' | 'lev'; info: string; cur: string; glabel: string; gmax: number; gunit: string };
+  function drawWire(s: Wire, t: number, g: number | null, q: Q) {
+    clear(); const lev = s.mode === 'lev', fx0 = W * .2, fx1 = W * .8, fy0 = 34, fy1 = H - (lev ? 30 : 96), my = (fy0 + fy1) / 2;
+    x.globalAlpha = .4; x.fillStyle = C.line; x.fillRect(fx0, fy0, fx1 - fx0, fy1 - fy0); x.globalAlpha = 1;
+    for (let cxm = fx0 + 18; cxm < fx1 - 8; cxm += 30) for (let cym = fy0 + 16; cym < fy1 - 6; cym += 26) { seg(cxm - 3, cym - 3, cxm + 3, cym + 3, C.faint, 1); seg(cxm - 3, cym + 3, cxm + 3, cym - 3, C.faint, 1); }
+    text(`${s.info}, into the page`, fx0, fy0 - 10, C.muted, 'left', 400, 12);
+    const bal = g !== null && miss(q, g) <= .03, e = t < 0 ? 0 : ease(t / 1.3);
+    const dy = !lev ? -14 * e : g === null || bal ? (t > 0 ? Math.sin(t * 5) * 1.5 : 0) : (g > q.answer ? -1 : 1) * (my - fy0 - 38) * e;
+    const wy = my + dy; seg(fx0 - 26, wy, fx1 + 26, wy, C.ink, 3);
+    arrow(fx0 - 22, wy + 16, 30, C.ink, ''); text(lev && g !== null ? `${f(g, 2)} A` : s.cur, fx0 - 26, wy + 34, lev && g !== null ? C.amber : C.ink, 'left', 500, 12);
+    const up = (len: number, c: string, lab: string, xo: number) => { const xx = (fx0 + fx1) / 2 + xo, d = Math.sign(len); seg(xx, wy, xx, wy - len, c, 2); x.fillStyle = c; x.beginPath(); x.moveTo(xx, wy - len - 6 * d); x.lineTo(xx - 5, wy - len); x.lineTo(xx + 5, wy - len); x.fill(); text(lab, xx + 8, wy - len / 2 + 4, c, 'left', 500, 12); };
+    if (lev) { up(-30, C.ink, 'weight', 14); if (t >= 0 && g !== null) up(Math.min(60, 30 * g / q.answer), C.amber, 'magnetic force', -14);
+      text(t < 0 ? 'Will it float?' : t < 1.3 ? 'Current on' : bal ? 'It floats' : g! > q.answer ? 'Too much current: it shoots up' : 'Too little current: it drops', 14, H - 10, C.muted);
+      if (t >= 1.3) text(`Needs ${f(q.answer, 2)} A`, W - 14, H - 10, C.green, 'right', 600, 13);
+    } else { if (t >= 0) up(34 * e, C.green, 'force', 0); gauge(s.glabel, s.gmax, g, q.answer, t < 0 ? 0 : t / 1.4, q.unit, 2); }
+  }
+
+  type Induct = { kind: 'induct'; turns: string; fast: number; gmax: number };
+  function drawInduct(s: Induct, t: number, g: number | null, q: Q) {
+    clear(); const cy = (30 + H - 96) / 2, c0 = W * .56, c1 = W * .84, p = t < 0 ? 0 : Math.min(1, t * Math.max(.6, Math.min(1.8, s.fast)) / 1.5);
+    const mx = W * .08 + (c0 + 20 - 70 - W * .08) * ease(p);
+    x.fillStyle = C.ink; x.fillRect(mx, cy - 12, 35, 24); x.fillStyle = C.bg; x.strokeStyle = C.ink; x.lineWidth = 1.5; x.fillRect(mx + 35, cy - 12, 35, 24); x.strokeRect(mx, cy - 12, 70, 24); x.lineWidth = 1;
+    text('S', mx + 17, cy + 4, C.bg, 'center', 600, 12); text('N', mx + 52, cy + 4, C.ink, 'center', 600, 12);
+    if (t >= 0 && p < 1) arrow(mx + 20, cy - 24, 30, C.muted, s.fast > 1 ? 'faster' : s.fast < 1 ? 'slower' : '');
+    x.strokeStyle = C.ink; x.lineWidth = 1.5; for (let i = 0; i < 9; i++) { const xx = c0 + (c1 - c0) * i / 8; x.beginPath(); x.ellipse(xx, cy, 7, 26, 0, 0, 7); x.stroke(); } x.lineWidth = 1;
+    text(s.turns, (c0 + c1) / 2, cy + 46, C.ink, 'center', 500, 12);
+    gauge('Induced e.m.f.', s.gmax, g, q.answer, p, q.unit, 2);
+  }
+
+  type Orbit = { kind: 'orbit'; mode: 'speed' | 'period'; label: string };
+  function drawOrbit(s: Orbit, t: number, g: number | null, q: Q) {
+    clear(); const cx = W / 2, cy = H / 2 + 4, Ro = Math.min(W * .32, H * .36), w = 1.7, tt = Math.max(0, t), done = t >= 3.2;
+    x.strokeStyle = C.line; x.beginPath(); x.arc(cx, cy, Ro, 0, 7); x.stroke();
+    x.fillStyle = C.ink; x.beginPath(); x.arc(cx, cy, 15, 0, 7); x.fill();
+    dash(cx, cy, cx + Ro, cy, C.faint, [3, 4], 1); text(s.label, cx + Ro + 8, cy + 4, C.muted, 'left', 400, 12);
+    const at = (a: number): [number, number] => [cx + Ro * Math.cos(a - Math.PI / 2), cy + Ro * Math.sin(a - Math.PI / 2)];
+    if (g !== null && g > 0) { const k = Math.min(3, s.mode === 'speed' ? g / q.answer : q.answer / g), [gx, gy] = at(w * tt * k); x.setLineDash([3, 3]); x.strokeStyle = C.amber; x.lineWidth = 1.5; x.beginPath(); x.arc(gx, gy, 9, 0, 7); x.stroke(); x.setLineDash([]); x.lineWidth = 1; const a = w * tt * k - Math.PI / 2; text('you', gx + 22 * Math.cos(a), gy + 22 * Math.sin(a) + 4, C.amber, 'center', 500, 12); }
+    const [sx, sy] = at(w * tt); x.fillStyle = C.green; x.beginPath(); x.arc(sx, sy, 5, 0, 7); x.fill();
+    text(t < 0 ? 'Predict, then race the real satellite' : 'Green is the real satellite', 14, H - 12, C.muted);
+    if (done) text(wu(q.answer, q.dp, q.unit), W - 14, 24, C.green, 'right', 600, 13);
+  }
+
+  type Signal = { kind: 'signal'; from: string; to: string; dist: string; glabel: string; gmax: number; gunit: string; gdp: number };
+  function drawSignal(s: Signal, t: number, g: number | null, q: Q) {
+    clear(); const y = (24 + H - 96) / 2, x0 = 44, x1 = W - 44, p = t < 0 ? 0 : Math.min(1, t / 1.8);
+    dash(x0, y, x1, y, C.faint, [3, 5], 1);
+    x.fillStyle = C.ink; x.beginPath(); x.arc(x0, y, 13, 0, 7); x.fill(); x.fillStyle = C.bg; x.strokeStyle = C.ink; x.lineWidth = 1.5; x.beginPath(); x.arc(x1, y, 9, 0, 7); x.fill(); x.stroke(); x.lineWidth = 1;
+    text(s.from, x0, y + 34, C.ink, 'center', 500, 12); text(s.to, x1, y + 34, C.ink, 'center', 500, 12); text(s.dist, (x0 + x1) / 2, y - 16, C.muted, 'center', 400, 12);
+    if (t >= 0) { const px = x0 + (x1 - x0) * p; for (let i = 0; i < 3; i++) { x.strokeStyle = C.green; x.globalAlpha = 1 - i * .3; x.beginPath(); x.arc(px - i * 7, y, 6, -1, 1); x.stroke(); } x.globalAlpha = 1; }
+    gauge(s.glabel, s.gmax, g, q.answer, p, s.gunit, s.gdp);
+  }
+
+  type Hubble = { kind: 'hubble'; gal: [number, string][]; glabel: string; gmax: number; gunit: string };
+  function drawHubble(s: Hubble, t: number, g: number | null, q: Q) {
+    clear(); const y = (24 + H - 96) / 2, x0 = 40, dm = Math.max(...s.gal.map((v) => v[0])), grow = 1 + .28 * (t < 0 ? 0 : ease(t / 2));
+    x.fillStyle = C.ink; x.beginPath(); x.arc(x0, y, 5, 0, 7); x.fill(); text('us', x0, y + 24, C.ink, 'center', 500, 12);
+    s.gal.forEach(([d, lab], i) => { const gx = x0 + (W - 110 - x0) * (d / dm) * .72 * grow + 30, gy = y + (s.gal.length > 1 ? (i ? 22 : -22) : 0);
+      dash(x0, y, gx, gy, C.faint, [2, 5], 1);
+      x.strokeStyle = C.ink; x.lineWidth = 1.5; x.beginPath(); x.ellipse(gx, gy, 15, 6, -.4, 0, 7); x.stroke(); x.lineWidth = 1; x.fillStyle = C.ink; x.beginPath(); x.arc(gx, gy, 2.5, 0, 7); x.fill();
+      text(lab, gx, gy + (i ? 26 : -16), C.ink, 'center', 500, 12);
+      arrow(gx + 20, gy, 10 + 26 * d / dm, C.green, ''); });
+    text(t < 0 ? 'Space is expanding' : 'Farther galaxies recede faster', 14, 22, C.muted);
+    gauge(s.glabel, s.gmax, g, q.answer, t < 0 ? 0 : t / 1.6, s.gunit, 0);
+  }
+  const DUR: Record<string, number> = { col: T1 + T2, dec: SWEEP + .2, brake: 3.4, fall: 2.5, spring: 2.5, beam: 2.6, ray: 2.2, circ: 2.4, trans: 2.2, wire: 2.4, induct: 2.6, orbit: 3.4, signal: 2.4, hubble: 2.4 };
 
   /* ---------- run state ---------- */
   let level = 2, mode = 'mix', run: Q[] = [], idx = 0, total = 0, log: { q: Q; guess: number; pts: number }[] = [], cur: Q, guess: number | null = null, t = -1, raf = 0, last = 0;
@@ -608,7 +795,8 @@ import NotesForm from '../components/NotesForm.astro';
   const intro = $('p-intro'), round = $('p-round'), result = $('p-result'), range = $<HTMLInputElement>('p-range'), val = $<HTMLInputElement>('p-val');
   const draw = () => { if (!cur || round.hidden) return; if (cv.clientWidth !== W || cv.clientHeight !== H) fit(); if (W < 80 || H < 80) return; const s = cur.scene;
     s.kind === 'col' ? drawCol(s, t, guess) : s.kind === 'dec' ? drawDec(s, t, guess, cur.answer) : s.kind === 'brake' ? drawBrake(s, t, guess) : s.kind === 'fall' ? drawFall(s, t, guess, cur.answer)
-      : s.kind === 'spring' ? drawSpring(s, t, guess) : s.kind === 'beam' ? drawBeam(s, t, guess, cur) : s.kind === 'ray' ? drawRay(s, t, guess) : drawCirc(s, t, guess, cur.answer); };
+      : s.kind === 'spring' ? drawSpring(s, t, guess) : s.kind === 'beam' ? drawBeam(s, t, guess, cur) : s.kind === 'ray' ? drawRay(s, t, guess) : s.kind === 'circ' ? drawCirc(s, t, guess, cur.answer)
+      : s.kind === 'trans' ? drawTrans(s, t, guess, cur) : s.kind === 'wire' ? drawWire(s, t, guess, cur) : s.kind === 'induct' ? drawInduct(s, t, guess, cur) : s.kind === 'orbit' ? drawOrbit(s, t, guess, cur) : s.kind === 'signal' ? drawSignal(s, t, guess, cur) : drawHubble(s, t, guess, cur); };
   const duration = () => DUR[cur.scene.kind];
   const loop = (now: number) => {
     const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; t += dt; draw();
@@ -662,12 +850,21 @@ import NotesForm from '../components/NotesForm.astro';
     $('r-rows').innerHTML = log.map((l, i) => `<div class="r"><i>${i + 1}</i><span>${TOPIC[l.q.topic]}<small>You said ${wu(l.guess, l.q.dp, l.q.unit)}, the lab gave ${wu(l.q.answer, l.q.dp, l.q.unit)}</small></span><b>${l.pts}</b></div>`).join('');
     // Offer matched to the weakest topic; the class card leads when the whole run went badly.
     const notes = $('r-notes'), form = notes.querySelector<HTMLFormElement>('form')!;
+    // Notes that already exist: the half-life and space topic pages each offer a 4-page summary, and Kinematics is an A-Level pack.
     const kin = level === 3 && (weak === 'falling' || weak === 'braking');
-    notes.querySelector('h3')!.textContent = weak === 'half-life' ? 'Free notes: Radioactive decay and half-life' : kin ? 'Free notes: Kinematics (A-Level 9702)' : `Free notes: ${TOPIC[weak]}`;
-    notes.querySelector('p')!.textContent = weak === 'half-life' ? 'The 4-page summary, plus one exam question in your inbox each week.' : kin ? 'Graphs, suvat, projectiles and measuring g in 4 pages, plus one exam question in your inbox each week.' : 'These notes are being finished. Leave your email and Mr Ivan will send them as soon as they are ready.';
+    const PAGE: Record<string, [string, string, string]> = {
+      'half-life': ['Radioactive decay and half-life', '/igcse-0625/nuclear-physics/half-life/', 'Open the half-life lab'],
+      orbits: ['Earth and the Solar System', '/igcse-0625/space-physics/solar-system/', 'Open the Solar System lab'],
+      lighttime: ['Stars and the Universe', '/igcse-0625/space-physics/stars-and-universe/', 'Open the Hubble lab'],
+      hubble: ['Stars and the Universe', '/igcse-0625/space-physics/stars-and-universe/', 'Open the Hubble lab'],
+    };
+    const pg = PAGE[weak], lab = $<HTMLAnchorElement>('r-lab');
+    notes.querySelector('h3')!.textContent = pg ? `Free notes: ${pg[0]}` : kin ? 'Free notes: Kinematics (A-Level 9702)' : `Free notes: ${TOPIC[weak]}`;
+    notes.querySelector('p')!.textContent = pg ? 'The 4-page summary, plus one exam question in your inbox each week.' : kin ? 'Graphs, suvat, projectiles and measuring g in 4 pages, plus one exam question in your inbox each week.' : 'These notes are being finished. Leave your email and Mr Ivan will send them as soon as they are ready.';
+    lab.hidden = !pg; if (pg) { lab.href = pg[1]; lab.textContent = pg[2]; }
     form.dataset.topic = `${weak} (challenge run)`; form.querySelector<HTMLInputElement>('input[name=topic]')!.value = `${weak} (challenge run)`;
     $('r-offers').classList.toggle('class-first', total < 250);
-    $('r-up').hidden = !(level < 3 && total >= 350); $('r-lab').hidden = weak !== 'half-life';
+    $('r-up').hidden = !(level < 3 && total >= 350);
     show(result);
     track('play_finish', { level, mode, score: total, weakest: weak });
   }
