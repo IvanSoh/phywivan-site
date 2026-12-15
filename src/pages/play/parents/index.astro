@@ -1,0 +1,7 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ChallengeRun from '../../../components/ChallengeRun.astro';
+---
+<Base title="Parent challenge: can you still do IGCSE Physics?" description="Five one-step IGCSE Physics questions for parents. Predict the answer, watch the experiment and see your score in about three minutes. No sign-up." cta={false} crumbs={[{ name: 'Challenge run', url: '/play/' }, { name: 'For parents', url: '/play/parents/' }]}>
+  <ChallengeRun variant="parents" />
+</Base>

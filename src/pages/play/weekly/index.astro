@@ -1,0 +1,7 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ChallengeRun from '../../../components/ChallengeRun.astro';
+---
+<Base title="Weekly physics challenge" description="The same five physics questions for everyone, new every Monday. Predict each answer, watch the experiment, then share your score and challenge a friend." cta={false} crumbs={[{ name: 'Challenge run', url: '/play/' }, { name: 'Weekly challenge', url: '/play/weekly/' }]}>
+  <ChallengeRun variant="weekly" />
+</Base>

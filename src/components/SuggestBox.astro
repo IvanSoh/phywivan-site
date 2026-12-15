@@ -1,0 +1,26 @@
+---
+// One-line suggestion box: what should the next simulation or challenge be? Sent through the same email relay as the notes forms.
+import { SITE } from '../config/site';
+interface Props { id: string; where: string; title?: string; who?: 'student' | 'teacher' | 'parent' }
+const { id, where, title = 'Which experiment should we build next?', who = 'student' } = Astro.props;
+---
+<div class="card sug">
+  <h3>{title}</h3>
+  <p class="small muted" style="margin:0">Name a topic or an experiment you wish you could see. Mr Ivan reads every suggestion.</p>
+  <form class="form" data-email-form data-action={SITE.emailFormAction} data-topic={`suggestion (${where})`} data-subject="phywivan suggestion for a new simulation" data-ok="Thanks. Your suggestion has been sent to Mr Ivan." data-event="suggestion_sent">
+    <label class="sr-only" for={id}>Your suggestion</label>
+    <input type="text" id={id} name="suggestion" placeholder="e.g. pressure in liquids, lenses, a.c. generator" maxlength="200" required />
+    <label class="sr-only" for={`${id}-who`}>I am a</label>
+    <select id={`${id}-who`} name="from">
+      <option value="student" selected={who === 'student'}>I am a student</option>
+      <option value="teacher" selected={who === 'teacher'}>I am a teacher</option>
+      <option value="parent" selected={who === 'parent'}>I am a parent</option>
+    </select>
+    <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
+    <button class="btn pri" type="submit">Send suggestion</button>
+    <span class="form-msg" role="status"></span>
+  </form>
+</div>
+<style>
+  .sug select{min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+</style>

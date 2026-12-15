@@ -64,6 +64,15 @@ $$<HTMLButtonElement>('[data-reveal]').forEach((b) => {
   });
 });
 
+/* ---------- WhatsApp and social clicks ---------- */
+// Any WhatsApp or social link without its own data-track still gets counted, with the page it was clicked on.
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null;
+  if (!a || a.dataset.track) return;
+  if (/wa\.me|api\.whatsapp\.com/.test(a.href)) track('whatsapp_click', { where: location.pathname });
+  else if (/threads\.net|instagram\.com|tiktok\.com|youtube\.com/.test(a.href)) track('social_click', { where: location.pathname, to: a.hostname });
+});
+
 /* ---------- generic click tracking ---------- */
 $$('[data-track]').forEach((el) => el.addEventListener('click', () => track(el.dataset.track!, { where: el.dataset.trackWhere })));
 
@@ -84,15 +93,15 @@ $$<HTMLFormElement>('form[data-email-form]').forEach((f) => {
     if (data.get('_honey')) return; // bot
     Object.entries(utm()).forEach(([k, v]) => data.set(k, v));
     data.set('page', location.pathname);
-    data.set('_subject', `phywivan notes sign-up: ${f.dataset.topic || 'notes'}`);
+    data.set('_subject', f.dataset.subject || `phywivan notes sign-up: ${f.dataset.topic || 'notes'}`);
     data.set('_template', 'table');
     const btn = f.querySelector<HTMLButtonElement>('button[type=submit]');
     if (btn) btn.disabled = true;
     try {
       const r = await fetch(action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
       if (!r.ok) throw new Error(String(r.status));
-      msg(f, "Done. Mr Ivan will send the PDF to your inbox.", 'ok');
-      track('notes_signup', { topic: f.dataset.topic });
+      msg(f, f.dataset.ok || "Done. Mr Ivan will send the PDF to your inbox.", 'ok');
+      track(f.dataset.event || 'notes_signup', { topic: f.dataset.topic });
       f.reset();
     } catch (_) {
       msg(f, 'Something went wrong. Please try again in a minute.', 'warn');

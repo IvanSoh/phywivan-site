@@ -1,0 +1,93 @@
+---
+// Resources for teachers: how to use the labs and challenges in a lesson, with direct links to every challenge setup.
+import Base from '../layouts/Base.astro';
+import SuggestBox from '../components/SuggestBox.astro';
+import { SITE } from '../config/site';
+const EXPS: [string, string, string][] = [
+  ['momentum', 'Collisions', 'Conservation of momentum'],
+  ['half-life', 'Radioactive decay', 'Half-life and background count'],
+  ['braking', 'Braking car', 'Stopping distance'],
+  ['falling', 'Falling ball', 'Free fall and projectiles'],
+  ['springs', 'Springs', 'Load and extension'],
+  ['moments', 'See-saw', 'Principle of moments'],
+  ['light', 'Light rays', 'Reflection and refraction'],
+  ['circuits', 'Circuits', 'Series and parallel'],
+  ['transformer', 'Transformers', 'Turns ratio and power'],
+  ['wire', 'Force on a wire', 'The motor effect'],
+  ['induction', 'Magnet and coil', 'Electromagnetic induction'],
+  ['orbits', 'Orbits', 'Orbital speed and period'],
+  ['lighttime', 'Light across space', 'Light travel time'],
+  ['hubble', 'Expanding Universe', 'Hubble’s law and redshift'],
+];
+const LV = ['Warm-up', 'IGCSE', 'A-Level'];
+const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan, I am a teacher and I am using phywivan in my lessons.')}`;
+---
+<Base title="For teachers: free physics simulations and challenges for your lessons" description="Free interactive physics labs and predict-then-watch challenges for IGCSE and A-Level lessons. No login, works on a projector or on students' phones, with a direct link to every setup." crumbs={[{ name: 'For teachers', url: '/teachers/' }]}>
+  <div class="wrap band">
+    <div class="top"><span class="small muted">For teachers</span><span class="small muted">Free to use in class</span></div>
+    <h1>Use phywivan in your lessons.</h1>
+    <p class="lead">Every lab and challenge on this site is free, needs no login and runs in a browser, so it works on a projector or on your students' own phones. Each one has its own link, so you can put the exact setup you want in a slide or a class chat.</p>
+
+    <section>
+      <h2>Three ways to use it</h2>
+      <div class="ways">
+        <div class="card"><span class="small muted">Starter, 5 minutes</span><h3>Predict, then watch</h3><p class="small">Put one challenge on the projector. Students write their prediction on a mini whiteboard before you lock an answer in. The animation settles the argument, and the three-line working is on screen to discuss.</p></div>
+        <div class="card"><span class="small muted">Homework, 5 minutes</span><h3>The weekly challenge</h3><p class="small">Everyone gets the same five questions each week. Ask students to send you their score card. The link below always opens the current week.</p><a class="small" href="/play/weekly/">Open the weekly challenge →</a></div>
+        <div class="card"><span class="small muted">Revision lesson</span><h3>Labs, study tips and notes</h3><p class="small">The full labs have sliders, graded questions and key definitions. The study tips have worked examples and diagrams you can project.</p><a class="small" href="/guides/">Open the study tips →</a></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="ihead"><h2>Direct link to every challenge</h2><span class="small muted">Five rounds each, new numbers every time</span></div>
+      <div class="tbl" role="table" aria-label="Challenge links">
+        {EXPS.map(([key, name, topic]) => (
+          <div class="row" role="row">
+            <span role="cell"><b>{name}</b><span class="small muted">{topic}</span></span>
+            <span class="lvs" role="cell">{LV.map((l, i) => <a class="lp sm" href={`/play/?exp=${key}&level=${i + 1}`} data-track="teacher_link" data-track-where={`${key}-${i + 1}`}>{l}</a>)}</span>
+          </div>
+        ))}
+      </div>
+      <p class="small muted" style="margin-top:12px">Warm-up questions take one step. IGCSE questions take two steps. The A-Level setting is the hardest and adds ideas such as elastic collisions, projectiles and Faraday’s law. Check each level against your own scheme of work before you set it.</p>
+    </section>
+
+    <section>
+      <h2>Full labs by syllabus</h2>
+      <div class="ways">
+        <a class="card link" href="/igcse-0625/"><h3>Cambridge IGCSE 0625</h3><span class="small">Section-by-section list →</span></a>
+        <a class="card link" href="/edexcel-igcse/"><h3>Edexcel IGCSE 4PH1</h3><span class="small">Section-by-section list →</span></a>
+        <a class="card link" href="/a-level-9702/"><h3>Cambridge A-Level 9702</h3><span class="small">Section-by-section list →</span></a>
+      </div>
+    </section>
+
+    <section class="two">
+      <SuggestBox id="sug-teach" where="teachers" title="Tell us what to build next" who="teacher" />
+      <div class="card">
+        <h3>Using this with a class?</h3>
+        <p class="small muted">Mr Ivan would like to hear how it went, and what would make it more useful in your classroom.</p>
+        <a class="btn ink" href={wa} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-where="teachers">WhatsApp Mr Ivan</a>
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .top{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding-top:10px;margin-bottom:18px}
+  h1{font-size:clamp(40px,6.4vw,76px);line-height:.94;letter-spacing:-.055em;max-width:14ch}
+  .lead{max-width:38em}
+  section{margin-top:clamp(40px,6vw,64px)}
+  .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+  @media(max-width:820px){.ways{grid-template-columns:minmax(0,1fr)}}
+  .ways .card{display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+  .ways h3{margin:0}.ways p{margin:0}
+  .ways a.small{margin-top:auto;padding-top:8px;font-weight:500}
+  .link{text-decoration:none;transition:border-color .15s}.link:hover{border-color:var(--ink)}
+  .ihead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .tbl{border-top:1px solid var(--rule);margin-top:12px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .row>span:first-child{display:flex;flex-direction:column}
+  .row b{font-weight:600;letter-spacing:-.01em}
+  .lvs{display:flex;gap:6px;flex-wrap:wrap}
+  .lvs .lp{padding:0 14px;min-height:36px;font-size:14px}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+  .two .card{background:var(--surface)}
+</style>

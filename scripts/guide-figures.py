@@ -156,6 +156,66 @@ def f10():
     return fig(180,b,'One answer, all five habits. The equation line and the unit are marks you can collect even when the arithmetic goes wrong.','A model calculation annotated with the five habits: equation first, base units, substitute, unit and significant figures')
 F['igcse-physics-equations']=('5. **Match the significant figures**',f10,'after')
 
+# ---- five newer tips: the markdown carries a placeholder figure that is replaced here ----
+N={}
+def n1():
+    b=[T(14,18,'A sealed can of gas is heated.','fm','start',400,12.5)]
+    rows=[('State','a fact',['The pressure increases.']),('Describe','what happens',['The pressure rises steadily as the','temperature of the gas rises.']),('Explain','why it happens',['The particles move faster, so they hit the','walls harder and more often. This','increases the pressure.'])]
+    y=34
+    for w,note,lines in rows:
+        h=22+len(lines)*17;b+=[L(14,y,406,y,'l',1),T(14,y+22,w,'fk','start',600,14),T(14,y+38,note,'fa','start',500,11.5)]
+        for i,l in enumerate(lines): b.append(T(118,y+22+i*17,l,'fk','start',400,12.5))
+        y+=max(h,50)
+    b.append(L(14,y,406,y,'l',1))
+    return fig(y+8,b,'Same physics, three different answers. The command word decides how far down this ladder you need to go.','One question about a heated gas answered for state, describe and explain')
+N['physics-command-words']=n1
+def n2():
+    b=[]
+    def axes(x0,ttl,yl): return [L(x0,150,x0+160,150,'m'),L(x0,150,x0,28,'m'),T(x0,16,ttl,'fk','start',600,12.5),T(x0+160,166,'time','fm','end',400,11.5),T(x0+4,36,yl,'fm','start',400,11.5)]
+    xa=26;X=lambda t:xa+t*19;Y=lambda d:150-d*6.6
+    b+=axes(xa,'Distance-time','distance')+[P([(X(0),Y(0)),(X(4),Y(8)),(X(6),Y(8)),(X(8),Y(16))],'k',2.2)]
+    b+=[T(X(2)+6,Y(3.2)+16,'steady speed','fm','start',400,11),T(X(5),Y(8)-7,'stopped','fa','middle',600,11),T(X(7)-6,Y(12.5),'faster','fg','end',600,11)]
+    xb=236;X2=lambda t:xb+t*19;Y2=lambda v:150-v*24
+    b+=axes(xb,'Speed-time','speed')
+    b.append(f'<path d="M{X2(0)} 150 L{X2(0)} {Y2(2)} L{X2(4)} {Y2(2)} L{X2(4)} 150 Z M{X2(6)} 150 L{X2(6)} {Y2(4)} L{X2(8)} {Y2(4)} L{X2(8)} 150 Z" class="fl" opacity=".8"/>')
+    b+=[P([(X2(0),Y2(2)),(X2(4),Y2(2))],'k',2.2),P([(X2(4),Y2(0)),(X2(6),Y2(0))],'a',2.6),P([(X2(6),Y2(4)),(X2(8),Y2(4))],'g',2.2),L(X2(4),Y2(2),X2(4),150,'m',1,'3 3'),L(X2(6),150,X2(6),Y2(4),'m',1,'3 3')]
+    b+=[T(X2(2),Y2(2)-7,'steady speed','fm','middle',400,11),T(X2(5),164,'stopped','fa','middle',600,11),T(X2(7),Y2(4)-7,'faster','fg','middle',600,11)]
+    b+=[T(xa,186,'gradient = speed','fk','start',600,12.5),T(xb,186,'area under the line = distance','fk','start',600,12.5)]
+    return fig(196,b,'One journey drawn twice: a steady speed, a stop, then a faster steady speed. The flat part means “stopped” on the left graph only.','The same journey shown as a distance-time graph and as a speed-time graph')
+N['distance-time-and-speed-time-graphs']=n2
+def n3():
+    b=[]
+    def batt(x,y,lab): return [R(x-9,y-9,18,18,'l','fb',0,0),L(x-11,y-4,x+11,y-4,'k',1.5),L(x-6,y+4,x+6,y+4,'k',4),T(x-16,y+4,lab,'fk','end',500,12)]
+    def resH(x,y,lab,under): return [R(x-22,y-8,44,16,'k','fb',2),T(x,y-14,lab,'fk','middle',500,12),T(x,y+26,under,'fg','middle',600,12)]
+    def resV(x,y,lab,side): return [R(x-8,y-22,16,44,'k','fb',2),T(x+14,y-2,lab,'fk','start',500,12),T(x+14,y+14,side,'fg','start',600,12)]
+    b+=[T(52,16,'Series','fk','start',600,13),R(52,46,140,96,'k','',2),*batt(52,94,'6 V'),*resH(98,46,'3 Ω','3 V'),*resH(152,46,'3 Ω','3 V'),AR(140,142,104,142,'a',1.5),T(122,160,'1 A everywhere','fa','middle',600,12)]
+    b+=[T(262,16,'Parallel','fk','start',600,13),R(262,46,60,96,'k','',2),R(322,46,60,96,'k','',2),*batt(262,94,'6 V'),*resV(322,94,'3 Ω','2 A'),*resV(382,94,'3 Ω','2 A'),AR(306,142,274,142,'a',1.5),T(290,160,'4 A in total','fa','middle',600,12)]
+    b+=[T(52,186,'shared: 3 V + 3 V = 6 V','fm','start',400,11.5),T(262,186,'6 V across each branch','fm','start',400,11.5),L(226,8,226,190,'l',1)]
+    return fig(196,b,'Two 3 Ω resistors on a 6 V battery. In series the current is the same and the voltage is shared. In parallel the voltage is the same and the current is shared.','Two 3 ohm resistors connected to a 6 volt battery, first in series and then in parallel, with currents and voltages labelled')
+N['series-and-parallel-circuits']=n3
+def n4():
+    b=[]
+    def cart(x,y,w,lab,fill): return [R(x,y-24,w,24,'k','fk' if fill else 'fb',3),T(x+w/2,y-8,lab,'fb' if fill else 'fk','middle',600,12),C(x+w*.25,y+4,4,'k','fk'),C(x+w*.75,y+4,4,'k','fk')]
+    for i,(ttl,y) in enumerate([('Before',64),('After',150)]):
+        b+=[T(14,y-42,ttl,'fk','start',600,13),L(14,y+9,250,y+9,'l',2)]
+    b+=cart(40,64,56,'2 kg',True)+[AR(104,52,144,52,'g',1.8),T(124,42,'3 m/s','fg','middle',600,12)]+cart(170,64,44,'1 kg',False)+[T(192,30,'at rest','fm','middle',400,11.5)]
+    b+=cart(96,150,56,'2 kg',True)+cart(152,150,44,'1 kg',False)+[AR(204,138,236,138,'g',1.8),T(220,128,'2 m/s','fg','middle',600,12)]
+    b+=[T(268,48,'2 × 3 + 1 × 0','fk','start',500,12.5),T(268,66,'= 6 kg m/s','fk','start',600,12.5),T(268,134,'(2 + 1) × 2','fk','start',500,12.5),T(268,152,'= 6 kg m/s','fk','start',600,12.5),AR(300,78,300,112,'a',1.3),T(308,100,'same total','fa','start',600,11.5)]
+    return fig(176,b,'Worked example 1 as a picture. The trolleys slow down when they join, but the total momentum is 6 kg m/s before and after.','A 2 kilogram trolley at 3 metres per second hits a stationary 1 kilogram trolley; afterwards they move together at 2 metres per second')
+N['momentum-and-collisions']=n4
+def n5():
+    b=[];px=196;y=96;k=250;xl=px-.4*k;xr=px+.6*k
+    b+=[R(46,y-7,336,7,'k','fk',1),f'<path d="M{px} {y} L{px-13} {y+24} L{px+13} {y+24} Z" class="k fk"/>',L(20,y+24,400,y+24,'l',2),T(px,y+40,'pivot','fm','middle',400,11.5)]
+    for x,w,lab in ((xl,6,'6 N'),(xr,4,'4 N')):
+        b+=[R(x-20,y-31,40,24,'k','fb',3),T(x,y-14,lab,'fk','middle',600,12.5)]
+    b+=[AR(xl,y+56,px-3,y+56,'a',1.2,True),T((xl+px)/2,y+73,'0.40 m','fa','middle',600,12),AR(px+3,y+56,xr,y+56,'a',1.2,True),T((px+xr)/2,y+73,'0.60 m','fa','middle',600,12)]
+    b+=[T(xl,30,'6 × 0.40 = 2.4 N m','fk','middle',600,12.5),T(xl,46,'anticlockwise','fm','middle',400,11.5),T(xr-24,30,'4 × 0.60 = 2.4 N m','fk','middle',600,12.5),T(xr-24,46,'clockwise','fm','middle',400,11.5)]
+    return fig(178,b,'Worked example 1. The two moments are equal, so the beam balances even though the weights are different.','A balanced beam with a 6 newton weight 0.40 metres left of the pivot and a 4 newton weight 0.60 metres right of it')
+N['principle-of-moments']=n5
+for slug,fn in N.items():
+    p=G+slug+'.md';t2=open(p).read();assert t2.count('<figure class="fig">')==1,slug
+    t2=re.sub(r'<figure class="fig">.*?</figure>',lambda m:fn(),t2,flags=re.S);open(p,'w').write(t2);print('ok',slug)
+
 for slug,(anchor,fn,_) in F.items():
     p=G+slug+'.md';t=open(p).read()
     t=re.sub(r'\n<figure class="fig">.*?</figure>\n','',t,flags=re.S)
