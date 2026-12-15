@@ -88,18 +88,22 @@ $$<HTMLFormElement>('form[data-email-form]').forEach((f) => {
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const action = f.dataset.action || '';
-    if (!action || action === 'TODO') { msg(f, 'Thanks! Sign-ups open very soon. This form is not connected yet.', 'warn'); return; }
+    if (!action || action === 'TODO' || f.dataset.key === 'TODO') { msg(f, 'Thanks! Sign-ups open very soon. This form is not connected yet.', 'warn'); return; }
     const data = new FormData(f);
-    if (data.get('_honey')) return; // bot
+    if (data.get('_honey') || data.get('botcheck')) return; // bot
     Object.entries(utm()).forEach(([k, v]) => data.set(k, v));
     data.set('page', location.pathname);
-    data.set('_subject', f.dataset.subject || `phywivan notes sign-up: ${f.dataset.topic || 'notes'}`);
-    data.set('_template', 'table');
+    data.set('topic', f.dataset.topic || 'notes');
+    data.set('access_key', f.dataset.key || '');
+    data.set('subject', f.dataset.subject || `phywivan notes sign-up: ${f.dataset.topic || 'notes'}`);
+    data.set('from_name', 'phywivan.pro');
+    data.delete('_honey');
     const btn = f.querySelector<HTMLButtonElement>('button[type=submit]');
     if (btn) btn.disabled = true;
     try {
       const r = await fetch(action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-      if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === false) throw new Error(String(r.status));
       msg(f, f.dataset.ok || "Done. Mr Ivan will send the PDF to your inbox.", 'ok');
       track(f.dataset.event || 'notes_signup', { topic: f.dataset.topic });
       f.reset();

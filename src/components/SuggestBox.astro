@@ -7,7 +7,7 @@ const { id, where, title = 'Which experiment should we build next?', who = 'stud
 <div class="card sug">
   <h3>{title}</h3>
   <p class="small muted" style="margin:0">Name a topic or an experiment you wish you could see. Mr Ivan reads every suggestion.</p>
-  <form class="form" data-email-form data-action={SITE.emailFormAction} data-topic={`suggestion (${where})`} data-subject="phywivan suggestion for a new simulation" data-ok="Thanks. Your suggestion has been sent to Mr Ivan." data-event="suggestion_sent">
+  <form class="form" data-email-form data-action={SITE.emailFormAction} data-key={SITE.web3formsKey} data-topic={`suggestion (${where})`} data-subject="phywivan suggestion for a new simulation" data-ok="Thanks. Your suggestion has been sent to Mr Ivan." data-event="suggestion_sent">
     <label class="sr-only" for={id}>Your suggestion</label>
     <input type="text" id={id} name="suggestion" placeholder="e.g. pressure in liquids, lenses, a.c. generator" maxlength="200" required />
     <label class="sr-only" for={`${id}-who`}>I am a</label>

@@ -21,11 +21,11 @@ export const SITE = {
   whatsapp: '60176618180',
   whatsappDisplay: '017-661 8180',
 
-  // Email capture. Currently FormSubmit (free email relay): every sign-up is emailed to Ivan.
-  // After the first submission FormSubmit emails an activation link, then a random alias:
-  // replace the address below with https://formsubmit.co/ajax/<alias> to hide the email from page source.
-  // To move to Brevo/MailerLite later, paste that provider's endpoint here.
-  emailFormAction: 'https://formsubmit.co/ajax/mrivansoh@gmail.com',
+  // Email capture via Web3Forms (free, 250 submissions a month): every sign-up and suggestion is emailed
+  // to mrivansoh@gmail.com. The access key is public by design. Moved from FormSubmit on 2026-12-15,
+  // whose activation link would not load. Until the key is set, forms say they are not connected yet.
+  emailFormAction: 'https://api.web3forms.com/submit',
+  web3formsKey: 'TODO',
 
   analytics: {
     // Cloudflare Web Analytics token (pageviews). Dashboard > Analytics & Logs > Web Analytics.
