@@ -7,10 +7,10 @@ const groups = [
   { label: 'A-Level', items: all.filter((g) => g.data.level === 'A-Level' || g.data.level === 'IGCSE and A-Level') },
 ];
 ---
-<Base title="Physics revision guides for IGCSE and A-Level" description="Clear, exam-focused physics guides by Mr Ivan Soh: half-life, double-slit interference, SUVAT, specific heat capacity, equations lists and revision plans." crumbs={[{ name: 'Guides', url: '/guides/' }]}>
+<Base title="Physics study tips for IGCSE and A-Level" description="Clear, exam-focused physics study tips by Mr Ivan Soh: half-life, double-slit interference, SUVAT, specific heat capacity, equations lists and revision plans." crumbs={[{ name: 'Study tips', url: '/guides/' }]}>
   <div class="wrap band">
-    <h1>Physics guides</h1>
-    <p class="lead">Short, exam-focused guides written by a physics teacher. Each one links to a simulator or a free notes pack so you can practise straight away.</p>
+    <h1>Study tips</h1>
+    <p class="lead">Short, exam-focused study tips written by a physics teacher, each with a diagram. Each one links to a simulator or a free notes pack so you can practise straight away.</p>
     {groups.map((g) => (
       <section class="grp">
         <h2>{g.label}</h2>

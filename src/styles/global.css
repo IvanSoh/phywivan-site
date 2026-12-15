@@ -95,3 +95,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .fade{animation:fade .18s ease}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Diagrams inside study tips: inline SVG that follows the theme. */
+.fig{margin:20px 0 24px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 16px 12px}
+.fig svg{display:block;width:100%;max-width:580px;height:auto;margin:0 auto;font-family:var(--font)}
+.fig figcaption{font-size:14px;line-height:1.5;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.fig .k{stroke:var(--ink)}.fig .m{stroke:var(--muted)}.fig .l{stroke:var(--line)}.fig .g{stroke:var(--green)}.fig .a{stroke:var(--amber)}
+.fig .fk{fill:var(--ink)}.fig .fm{fill:var(--muted)}.fig .fl{fill:var(--line)}.fig .fg{fill:var(--green)}.fig .fa{fill:var(--amber)}.fig .fb{fill:var(--surface)}
+.fig text{stroke:none}
