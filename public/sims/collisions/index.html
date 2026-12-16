@@ -23,14 +23,14 @@ const label=(t,sub)=>{x.font='600 13px -apple-system,system-ui,sans-serif';x.tex
 const rnd=(()=>{let z=17;return()=>(z=z*16807%2147483647)/2147483647})();
 
 const STATIC_STEPS=150;let A,B,t,mode=0,hit,scale;
-function init(){scale=W/12;const y=H*.52;A={m:2,u:3,v:3,x:W*.12,w:56,y};B={m:1,v:0,x:W*.55,w:40,y};t=0;hit=false}
+function init(){scale=W/12;const y=Math.max(H*.58,128);A={m:2,u:3,v:3,x:W*.12,w:56,y};B={m:1,v:0,x:W*.55,w:40,y};t=0;hit=false}
 function step(dt){t+=dt;A.x+=A.v*scale*dt;B.x+=B.v*scale*dt;
   if(!hit&&A.x+A.w/2>=B.x-B.w/2){hit=true;t=0;if(mode===0){const u=A.v;A.v=(A.m-B.m)/(A.m+B.m)*u;B.v=2*A.m/(A.m+B.m)*u}else{const v=(A.m*A.v)/(A.m+B.m);A.v=v;B.v=v}}
   if(hit&&t>2.6||A.x>W+80){mode=1-mode;init()}}
 function cart(c,y,lab,fill){const h=30;x.fillStyle=fill?C.acc:C.bg;x.strokeStyle=fill?C.acc:C.ink;x.lineWidth=1.5;x.beginPath();x.roundRect(c.x-c.w/2,y-h,c.w,h,4);x.fill();x.stroke();x.lineWidth=1;
   x.fillStyle=fill?C.bg:C.ink;x.font='600 12px -apple-system,system-ui,sans-serif';x.textAlign='center';x.fillText(lab,c.x,y-11);
   x.fillStyle=C.ink;[c.x-c.w/4,c.x+c.w/4].forEach(wx=>{x.beginPath();x.arc(wx,y+4,4,0,7);x.fill()});
-  if(Math.abs(c.v)>.01&&!(mode===1&&hit&&c===B)){const L=c.v*14,ay=y-44;x.strokeStyle=C.green;x.fillStyle=C.green;x.lineWidth=2;x.beginPath();x.moveTo(c.x,ay);x.lineTo(c.x+L,ay);x.stroke();x.beginPath();x.moveTo(c.x+L,ay);x.lineTo(c.x+L-6,ay-4);x.lineTo(c.x+L-6,ay+4);x.fill();x.lineWidth=1;
+  if(Math.abs(c.v)>.01&&!(mode===1&&hit&&c===B)){const L=c.v*14,ay=Math.max(y-40,80);x.strokeStyle=C.green;x.fillStyle=C.green;x.lineWidth=2;x.beginPath();x.moveTo(c.x,ay);x.lineTo(c.x+L,ay);x.stroke();x.beginPath();x.moveTo(c.x+L,ay);x.lineTo(c.x+L-6,ay-4);x.lineTo(c.x+L-6,ay+4);x.fill();x.lineWidth=1;
     x.font='12px -apple-system,system-ui,sans-serif';x.fillText(c.v.toFixed(1)+' m/s'+(mode===1&&hit?' together':''),c.x+L/2,ay-8)}}
 function frame(dt){step(dt);x.fillStyle=C.bg;x.fillRect(0,0,W,H);const y=A.y;
   x.strokeStyle=C.line;x.lineWidth=2;x.beginPath();x.moveTo(0,y+9);x.lineTo(W,y+9);x.stroke();x.lineWidth=1;

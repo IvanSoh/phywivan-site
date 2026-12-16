@@ -9,7 +9,7 @@ syllabi:
   - { code: "9702", section: "23.2", verified: true }
 sim: radioactive-decay
 sim_params: "hl=4&n=400"
-summary: Watch hundreds of nuclei decay at random, see why the number left always halves in the same time, and practise the half-life questions examiners love.
+summary: Watch hundreds of nuclei decay at random, see why the number left always halves in the same time, and practise the half-life questions that come up in the exam.
 status: live
 seeing: "Every nucleus has the same chance of decaying in each second. With hundreds of nuclei, that randomness averages out, so the number left halves every half-life. That is why the curve is exponential, not a straight line."
 try_this:

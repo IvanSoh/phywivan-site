@@ -24,7 +24,7 @@ const { Content } = await render(topic);
 const syl = byKey(d.canonical_syllabus)!;
 const chapter = syl.chapters.find((c) => c.slug === d.chapter);
 const url = topicUrl(topic);
-const related = d.related.map((s) => all.find((t) => t.data.slug === s)).filter(Boolean) as Topic[];
+const related = (d.related.map((s) => all.find((t) => t.data.slug === s)).filter(Boolean) as Topic[]).filter((r) => r.data.status === 'live');
 const levels = [
   { key: 'easy', label: 'Easy' },
   { key: 'medium', label: 'Medium' },
@@ -246,8 +246,8 @@ const jsonld = [
   .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
   .head h1{margin-bottom:6px}
   .chips{gap:8px;margin-bottom:12px}
-  .tabs{display:flex;gap:6px;margin-top:22px;overflow-x:auto;scrollbar-width:none;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--glass);width:fit-content;max-width:100%}
-  .tabs a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 16px;text-decoration:none;color:var(--muted);border-radius:999px;font-size:15px;font-weight:500;transition:background .15s,color .15s}
+  .tabs{display:flex;gap:6px;margin-top:22px;overflow-x:auto;scrollbar-width:none;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--glass);width:fit-content;max-width:100%}
+  .tabs a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 16px;text-decoration:none;color:var(--muted);border-radius:6px;font-size:15px;font-weight:500;transition:background .15s,color .15s}
   .tabs a:hover{color:var(--ink)}
   .tabs a[aria-selected=true]{color:var(--bg);background:var(--ink)}
   .content{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(20px,4vw,48px);align-items:start}

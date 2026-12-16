@@ -31,6 +31,15 @@ const src = `/sims/${sim}/${mini ? '?mini=1' : params ? `?${params}` : ''}`;
     if (changed) f.src = `${new URL(f.src, location.href).pathname}?${fwd}`;
   });
   frames.forEach((f) => f.addEventListener('load', broadcastTheme));
+  const fit = (f: HTMLIFrameElement) => {
+    try {
+      const body = f.contentDocument?.body;
+      if (!body || f.dataset.mini) return;
+      const set = () => { if (body.scrollHeight) f.style.height = `${Math.ceil(body.scrollHeight) + 2}px`; };
+      set(); new ResizeObserver(set).observe(body);
+    } catch (_) {}
+  };
+  frames.forEach((f) => { if (f.contentDocument?.readyState === 'complete') fit(f); f.addEventListener('load', () => fit(f)); });
   addEventListener('message', (e) => {
     const f = frames.find((x) => x.contentWindow === e.source);
     if (!f || !e.data || typeof e.data !== 'object') return;

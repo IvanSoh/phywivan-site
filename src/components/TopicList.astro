@@ -22,9 +22,9 @@ const tabs = [...SYLLABI.map((s) => ({ code: s.code, label: s.short })), { code:
 </div>
 <style>
   .search{display:flex;gap:8px;max-width:460px;margin-bottom:8px}
-  .search input{flex:1;min-height:46px;border:1px solid var(--line);border-radius:999px;padding:0 18px;font-size:16px;background:var(--glass)}
+  .search input{flex:1;min-height:46px;border:1px solid var(--line);border-radius:8px;padding:0 18px;font-size:16px;background:var(--glass)}
   .tabs{display:flex;gap:8px;margin:18px 0 8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .tabs button{flex:none;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);cursor:pointer;color:var(--muted);font-weight:500;font-size:14.5px;transition:background .15s,color .15s,border-color .15s}
+  .tabs button{flex:none;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--glass);cursor:pointer;color:var(--muted);font-weight:500;font-size:14.5px;transition:background .15s,color .15s,border-color .15s}
   .tabs button:hover{color:var(--ink);border-color:var(--muted)}
   .tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
   .rows :global(.r){display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:baseline;min-height:60px;padding:16px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:clamp(17px,1.8vw,22px);letter-spacing:-.02em}
@@ -34,6 +34,7 @@ const tabs = [...SYLLABI.map((s) => ({ code: s.code, label: s.short })), { code:
   .rows :global(.st){font-size:14px;letter-spacing:0;white-space:nowrap}
   .rows :global(div.r .st){color:var(--faint)}
   .rows :global(.empty){padding:20px 4px;color:var(--muted)}
+  .rows :global(.more){margin:16px 0 0}
   @media(max-width:520px){.rows :global(.r){grid-template-columns:minmax(0,1fr) auto}.rows :global(.code){grid-column:1/-1;margin-bottom:-6px}}
 </style>
 <script>
@@ -50,16 +51,17 @@ const tabs = [...SYLLABI.map((s) => ({ code: s.code, label: s.short })), { code:
     const render = () => {
       const needle = q.toLowerCase();
       const list = data
-        .filter((r) => (syl === 'all' || r.codes.includes(syl)) && (!needle || `${r.t} ${r.s}`.toLowerCase().includes(needle)))
+        .filter((r) => r.st === 'live' && (syl === 'all' || r.codes.includes(syl)) && (!needle || `${r.t} ${r.s}`.toLowerCase().includes(needle)))
         .sort((a, b) => order(a) - order(b) || a.t.localeCompare(b.t));
       rows.innerHTML = list.length
         ? list.map((r) => {
             const code = syl === 'all' ? r.codes.map((c) => `${c} · ${r.sec[c]}`).join(', ') : `${syl} · ${r.sec[syl]}`;
-            const st = r.st === 'live' ? 'Open lab →' : 'Coming soon';
+            const st = 'Open lab →';
             const inner = `<span class="code">${esc(code)}</span><span>${esc(r.t)}</span><span class="st">${st}</span>`;
             return r.u ? `<a class="r" href="${esc(r.u)}">${inner}</a>` : `<div class="r">${inner}</div>`;
           }).join('')
-        : `<div class="empty">No topic matches "${esc(q)}" yet. Ask Mr Ivan on Threads and it may be next week's build.</div>`;
+        : `<div class="empty">${q ? `No lab matches "${esc(q)}" yet.` : 'No labs for this syllabus yet.'} <a href="/play/#sug-play">Suggest the next lab</a></div>`;
+      rows.insertAdjacentHTML('beforeend', list.length ? '<p class="more small muted">Missing a topic? <a href="/play/#sug-play">Suggest the next lab</a></p>' : '');
     };
     const setSyl = (s: string) => { syl = s; tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.s === s))); render(); };
     tabs.forEach((t) => t.addEventListener('click', () => setSyl(t.dataset.s!)));
