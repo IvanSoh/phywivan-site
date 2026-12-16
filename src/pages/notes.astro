@@ -3,10 +3,10 @@ import Base from '../layouts/Base.astro';
 import NotesForm from '../components/NotesForm.astro';
 import { NOTES, pageImg } from '../data/notes';
 ---
-<Base title="Free IGCSE and A-Level physics revision notes" description="Free 4-page IGCSE and A-Level physics revision notes by Mr Ivan Soh: real-world examples, exam diagrams, worked examples, equations and definitions." crumbs={[{ name: 'Free notes', url: '/notes/' }]}>
+<Base title="IGCSE and A-Level physics revision notes" description="4-page IGCSE and A-Level physics revision notes by Mr Ivan Soh: real-world examples, exam diagrams, worked examples, equations and definitions." crumbs={[{ name: 'Revision notes', url: '/notes/' }]}>
   <div class="wrap band">
-    <h1>Free revision notes</h1>
-    <p class="lead">Four pages per topic: real-world examples, the diagrams examiners like, worked examples, common mistakes and every equation on one page. Preview page 1 below, then get the full PDF free.</p>
+    <h1>Revision notes</h1>
+    <p class="lead">Four pages per topic: real-world examples, the diagrams examiners like, worked examples, common mistakes and every equation on one page. Preview page 1 below, then get the full PDF by email.</p>
 
     {NOTES.map((n, k) => (
       <section class="pack" id={n.slug}>
@@ -20,7 +20,7 @@ import { NOTES, pageImg } from '../data/notes';
           <p class="muted">{n.blurb}</p>
           <p class="small inside">What's inside</p>
           <ol class="toc small">{n.covers.map((c) => <li>{c}</li>)}</ol>
-          <NotesForm id={`em-${n.slug}`} topic={n.slug} title="Get the full PDF" blurb="All 4 pages, free to print and share. Plus one exam question in your inbox each week." />
+          <NotesForm id={`em-${n.slug}`} topic={n.slug} title="Get the full PDF" blurb="All 4 pages, yours to print and share. Plus one exam question in your inbox each week." />
         </div>
       </section>
     ))}

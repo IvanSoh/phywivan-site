@@ -95,7 +95,7 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
         </div>
       </div>
       <div class="offers" id="r-offers">
-        <div id="r-notes"><NotesForm id="em-play" topic="half-life" title="Free notes" /></div>
+        <div id="r-notes"><NotesForm id="em-play" topic="half-life" title="Revision notes" /></div>
         <a class="card cls" id="r-class" href="/learn-with-ivan/" data-track="cta_click" data-track-where={variant === 'parents' ? 'play_parents' : 'play_result'}>
           {variant === 'parents'
             ? <Fragment><h3>Want your child to find these easy?</h3><p class="small">Mr Ivan teaches IGCSE and A-Level Physics in weekly classes, online and in person in the Klang Valley.</p></Fragment>
@@ -920,7 +920,7 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
       hubble: ['Stars and the Universe', '/igcse-0625/space-physics/stars-and-universe/', 'Open the Hubble lab'],
     };
     const pg = PAGE[weak], lab = $<HTMLAnchorElement>('r-lab');
-    notes.querySelector('h3')!.textContent = pg ? `Free notes: ${pg[0]}` : kin ? 'Free notes: Kinematics (A-Level 9702)' : `Free notes: ${TOPIC[weak]}`;
+    notes.querySelector('h3')!.textContent = pg ? `Revision notes: ${pg[0]}` : kin ? 'Revision notes: Kinematics (A-Level 9702)' : `Revision notes: ${TOPIC[weak]}`;
     notes.querySelector('p')!.textContent = pg ? 'The 4-page summary, plus one exam question in your inbox each week.' : kin ? 'Graphs, suvat, projectiles and measuring g in 4 pages, plus one exam question in your inbox each week.' : 'These notes are being finished. Leave your email and Mr Ivan will send them as soon as they are ready.';
     lab.hidden = !pg; if (pg) { lab.href = pg[1]; lab.textContent = pg[2]; }
     form.dataset.topic = `${weak} (challenge run)`; form.querySelector<HTMLInputElement>('input[name=topic]')!.value = `${weak} (challenge run)`;

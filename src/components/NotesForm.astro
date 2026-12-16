@@ -1,7 +1,7 @@
 ---
 import { SITE } from '../config/site';
 interface Props { topic: string; title?: string; blurb?: string; id: string }
-const { topic, title = 'Free notes', blurb = 'The 4-page summary, plus one exam question in your inbox each week.', id } = Astro.props;
+const { topic, title = 'Revision notes', blurb = 'The 4-page summary, plus one exam question in your inbox each week.', id } = Astro.props;
 ---
 <div class="card">
   <h3>{title}</h3>

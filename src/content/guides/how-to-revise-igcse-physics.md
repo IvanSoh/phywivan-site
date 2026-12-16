@@ -52,7 +52,7 @@ Most students revise physics by re-reading notes. It feels productive and it bar
 
 Whichever practical paper you sit, the same skills come up: identifying variables, drawing a results table with units in the headings, plotting a graph with a best-fit line, and suggesting a realistic improvement. Practise these with real data, not just by reading about them.
 
-## Free notes to revise from
+## Revision notes to work from
 
 Each free phywivan notes pack is four pages: real-world examples, the diagrams examiners like, worked examples, common mistakes and every equation on one page. Start with [Waves and sound](/notes/#igcse-waves-and-sound) or [Thermal physics](/notes/#igcse-thermal-physics).
 

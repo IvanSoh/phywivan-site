@@ -1,4 +1,4 @@
-// Free revision notes shown on the homepage and /notes/.
+// Revision notes shown on the homepage and /notes/.
 // Page previews live in /public/notes/preview/<slug>-<n>.webp (1000 px) and -sm.webp (480 px).
 export interface Note {
   slug: string; title: string; level: string; chapter: string; pages: number;

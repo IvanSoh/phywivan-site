@@ -91,13 +91,13 @@ const jsonld = [
           <div class="card notecard">
             <img src={pageImg(note.slug, 1, true)} width="480" height="680" alt={`${note.title} revision notes, page 1`} loading="lazy" decoding="async" />
             <div>
-              <span class="small muted">{note.level} · free notes</span>
+              <span class="small muted">{note.level} · revision notes</span>
               <b>{note.title}</b>
               <a class="small" href={`/notes/#${note.slug}`} data-track="guide_to_notes" data-track-where={d.slug}>Preview and get the PDF →</a>
             </div>
           </div>
         )}
-        {!note && <NotesForm id="em-guide" topic={`guide:${d.slug}`} title="Free revision notes" blurb="4-page notes packs, plus one exam question in your inbox each week." />}
+        {!note && <NotesForm id="em-guide" topic={`guide:${d.slug}`} title="Revision notes" blurb="4-page notes packs, plus one exam question in your inbox each week." />}
         <div class="card">
           <h3>Want a teacher to check your answers?</h3>
           <p class="small muted">Weekly IGCSE and A-Level Physics classes with Mr Ivan, online and in the Klang Valley.</p>
