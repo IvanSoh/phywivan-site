@@ -1,6 +1,6 @@
 # Builds one inline SVG diagram per study tip and inserts it after a chosen anchor line in the markdown.
 import math, re, sys, os
-G='/home/claude/phywivan-site/src/content/guides/'
+G='src/content/guides/'
 W=420
 def T(x,y,s,c='fk',a='start',w=400,z=13,extra=''): return f'<text x="{x:.1f}" y="{y:.1f}" class="{c}" text-anchor="{a}" font-weight="{w}" font-size="{z}"{extra}>{s}</text>'
 def L(x1,y1,x2,y2,c='k',w=1.5,d=''): return f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" class="{c}" stroke-width="{w}"{" stroke-dasharray=%s"%chr(34)+d+chr(34) if d else ""}/>'
@@ -13,9 +13,47 @@ def AR(x1,y1,x2,y2,c='k',w=1.5,both=False):
     o+=head(x2,y2,a)
     if both: o+=head(x1,y1,a+math.pi)
     return o
-def fig(h,body,cap,label): return f'<figure class="fig"><svg viewBox="0 0 {W} {h}" role="img" aria-label="{label}">{"".join(body)}</svg><figcaption>{cap}</figcaption></figure>'
+# Diagram Design rules (Cathryn Lavery, MIT) applied to the site's paper-and-ink style:
+# one accent per figure, ink and muted for everything else, a labelled accessible SVG,
+# and a fixed minimum width so phones scroll the figure sideways instead of shrinking the text.
+CUR={'slug':'fig'}
+TITLES={}
+def _accent(body):
+    s=''.join(body)
+    has_a=(' a"' in s) or ('"a ' in s) or ('class="a' in s) or ('fa"' in s) or ('"fa ' in s) or ('class="fa' in s)
+    import re as _re
+    def sw(m):
+        cls=m.group(1).split()
+        out=[]
+        for c in cls:
+            if c=='g': c='k' if has_a else 'a'
+            elif c=='fg': c='fk' if has_a else 'fa'
+            out.append(c)
+        return 'class="'+' '.join(out)+'"'
+    return _re.sub(r'class="([^"]*)"',sw,s)
+def fig(h,body,cap,label):
+    slug=CUR['slug'];title=TITLES.get(slug,label.split(':')[0])[:60]
+    return (f'<figure class="fig"><div class="figscroll"><svg viewBox="0 0 {W} {h}" style="min-width:{W}px" role="img" aria-labelledby="{slug}-title {slug}-desc">'
+            f'<title id="{slug}-title">{title}</title><desc id="{slug}-desc">{label}.</desc>{_accent(body)}</svg></div><figcaption>{cap}</figcaption></figure>')
 
 F={}
+TITLES.update({
+ 'how-to-calculate-half-life-fig':'Reading half-life from a decay curve',
+ 'background-radiation-and-count-rate-fig':'Background and source in a detector reading',
+ 'youngs-double-slit-experiment-fig':'Double-slit setup with a, D and x',
+ 'path-difference-and-phase-difference-fig':'Waves in phase and in antiphase',
+ 'specific-heat-capacity-fig':'Specific heat capacity apparatus',
+ 'suvat-equations-fig':'Velocity-time graph behind the SUVAT equations',
+ 'transverse-vs-longitudinal-waves-fig':'Transverse and longitudinal waves',
+ 'a-level-physics-paper-5-planning-fig':'Paper 5 graph of T squared against mass',
+ 'how-to-revise-igcse-physics-fig':'Eight-week revision plan',
+ 'igcse-physics-equations-fig':'A model calculation with the five habits',
+ 'physics-command-words-fig':'One question answered three ways',
+ 'distance-time-and-speed-time-graphs-fig':'One journey on two motion graphs',
+ 'series-and-parallel-circuits-fig':'Series and parallel circuits compared',
+ 'momentum-and-collisions-fig':'Momentum before and after a collision',
+ 'principle-of-moments-fig':'A balanced see-saw',
+})
 # 1 half-life: decay curve with construction lines
 def f1():
     x0,y0,x1,y1=62,188,400,22;Tp=92;b=[]
@@ -24,7 +62,7 @@ def f1():
     for i,(n,lab) in enumerate([(1,'N₀'),(.5,'½N₀'),(.25,'¼N₀'),(.125,'⅛N₀')]):
         b.append(T(x0-8,Y(n)+4,lab,'fk','end',500))
         if i: b+=[L(x0,Y(n),X(i),Y(n),'a',1.3,'4 3'),L(X(i),Y(n),X(i),y0,'a',1.3,'4 3'),T(X(i),y0+17,['','t½','2t½','3t½'][i],'fk','middle',500)]
-    b.append(P([(X(t/40),Y(.5**(t/40))) for t in range(0,136)],'k',2.2))
+    b.append(P([(X(t/40),Y(.5**(t/40))) for t in range(0,136)],'k',1.8))
     for i in range(1,4): b.append(C(X(i),Y(.5**i),3.5,'a','fb'))
     for i in range(3): b+=[AR(X(i)+4,y0+30,X(i+1)-4,y0+30,'m',1,True)]
     b+=[T(X(1.5),y0+47,'the same time for every halving','fm','middle'),T(x0-8,y1-6,'nuclei left','fm','start'),T(x1,y0-8,'time','fm','end'),T(x0-8,y0+4,'0','fm','end')]
@@ -213,10 +251,12 @@ def n5():
     return fig(178,b,'Worked example 1. The two moments are equal, so the beam balances even though the weights are different.','A balanced beam with a 6 newton weight 0.40 metres left of the pivot and a 4 newton weight 0.60 metres right of it')
 N['principle-of-moments']=n5
 for slug,fn in N.items():
+    CUR['slug']=slug+'-fig'
     p=G+slug+'.md';t2=open(p).read();assert t2.count('<figure class="fig">')==1,slug
     t2=re.sub(r'<figure class="fig">.*?</figure>',lambda m:fn(),t2,flags=re.S);open(p,'w').write(t2);print('ok',slug)
 
 for slug,(anchor,fn,_) in F.items():
+    CUR['slug']=slug+'-fig'
     p=G+slug+'.md';t=open(p).read()
     t=re.sub(r'\n<figure class="fig">.*?</figure>\n','',t,flags=re.S)
     lines=t.split('\n');idx=[i for i,l in enumerate(lines) if l.startswith(anchor)]

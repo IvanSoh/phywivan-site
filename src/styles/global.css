@@ -97,9 +97,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Diagrams inside study tips: inline SVG that follows the theme. */
-figure.fig{margin:20px 0 24px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:16px 16px 12px}
-figure.fig svg{display:block;width:100%;max-width:580px;height:auto;margin:0 auto;font-family:var(--font)}
-figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+figure.fig{margin:28px 0 32px}
+.figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+figure.fig svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;font-family:var(--font)}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--muted);margin:12px auto 0;padding-top:8px;border-top:1px solid var(--line);max-width:640px}
 figure.fig .k{stroke:var(--ink)}figure.fig .m{stroke:var(--muted)}figure.fig .l{stroke:var(--line)}figure.fig .g{stroke:var(--green)}figure.fig .a{stroke:var(--amber)}
 figure.fig .fk{fill:var(--ink)}figure.fig .fm{fill:var(--muted)}figure.fig .fl{fill:var(--line)}figure.fig .fg{fill:var(--green)}figure.fig .fa{fill:var(--amber)}figure.fig .fb{fill:var(--surface)}
 figure.fig text{stroke:none}
