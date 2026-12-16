@@ -35,7 +35,7 @@ const jsonld = [
     isAccessibleForFree: true,
     educationalLevel: d.level,
     author: { '@type': 'Person', name: SITE.author.name, jobTitle: 'Physics teacher', url: SITE.author.profileUrl },
-    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: new URL('/favicon.svg', SITE.url).href } },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: new URL('/brand/favicon-512.png', SITE.url).href } },
   },
   ...(d.faq.length
     ? [{

@@ -13,8 +13,7 @@ const onSyl = syl.some((s) => path.startsWith(s.href));
 <header class="hdr">
   <div class="wrap hd">
     <a class="logo" href="/" aria-label="phywivan home">
-      <svg class="mark" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-opacity=".25"/><ellipse cx="14" cy="14" rx="5.2" ry="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 3.5v21" stroke="currentColor" stroke-width="1.6"/></svg>
-      <span>phywivan</span></a>
+      <svg class="mark" width="112" height="24" viewBox="30 144 2112 450" aria-hidden="true"><g fill="currentColor" fill-rule="evenodd"><path d="M41 579V253H116V281C170 218 266 244 290 324C304 369 296 420 270 455C232 506 160 514 116 468V579ZM167 434C240 434 239 312 167 312C96 312 95 434 167 434Z"/><path d="M312 498V152H385V282C434 217 538 248 538 333V498H465V354C465 301 385 302 385 358V498Z"/><path d="M549 583V518C589 531 613 519 623 484L532 253H607L661 392L713 253H782L688 500C668 550 657 566 633 578C610 590 580 591 549 583Z"/><path d="M932 499C887 499 863 474 830 411L789 335C762 284 815 246 850 265C863 272 870 282 879 300L909 363C922 391 927 398 938 398C950 398 956 392 973 360C1001 307 1008 297 1019 286C1051 252 1093 247 1127 274C1140 284 1148 296 1165 331C1191 386 1192 388 1199 391C1215 399 1221 391 1247 328C1268 279 1272 272 1286 264C1313 247 1349 264 1349 294C1349 302 1347 307 1340 322L1316 374C1281 449 1275 458 1261 473C1231 505 1188 507 1157 479C1142 466 1136 458 1111 411C1089 369 1084 362 1072 362C1060 362 1056 367 1031 410L1013 442C990 481 963 499 932 499Z"/><path d="M1363 498V253H1435V498ZM1359 193A40.5 40.5 0 1 0 1440 193A40.5 40.5 0 1 0 1359 193Z"/><path d="M1440 253H1511L1566 400L1629 253H1696L1597 498H1528Z"/><path d="M1827 498L1822 469C1785 520 1693 516 1673 455C1668 440 1668 420 1673 407C1685 376 1705 365 1766 354C1794 348 1805 346 1809 343C1828 330 1814 306 1786 306C1767 306 1752 316 1750 331H1684C1694 224 1893 213 1893 330V451L1895 498ZM1788 448C1812 440 1821 427 1821 399V384C1811 389 1797 391 1785 394C1751 403 1742 409 1742 425C1742 444 1764 455 1788 448Z"/><path d="M1911 498V252H1980V281C2029 220 2132 247 2132 332V498H2059V354C2059 304 1983 304 1983 358V498Z"/></g></svg></a>
     <nav class="desk" aria-label="Main">
       <div class="dd">
         <button type="button" class:list={['ddb', { on: onSyl }]} aria-expanded="false" aria-controls="dd-syl">Syllabus <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
@@ -47,7 +46,7 @@ const onSyl = syl.some((s) => path.startsWith(s.href));
 <style>
   .hdr{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--rule)}
   .hd{display:flex;align-items:center;gap:16px;height:60px}
-  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:17px;letter-spacing:-.02em;flex:none;margin-right:auto}
+  .logo{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:17px;letter-spacing:-.02em;flex:none;margin-right:auto}
   .desk{display:flex;gap:2px;align-items:center}
   .desk>a,.ddb{flex:none;text-decoration:none;font:inherit;font-size:14.5px;color:var(--muted);padding:8px 14px;border-radius:8px;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:color .15s,background .15s}
   .desk>a:hover,.ddb:hover,.ddb[aria-expanded=true]{color:var(--ink);background:var(--glass)}
