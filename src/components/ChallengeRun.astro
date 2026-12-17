@@ -146,10 +146,14 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
   .sbtns{display:flex;flex-wrap:wrap;gap:8px}
   @media(max-width:480px){.sharebox{grid-template-columns:96px minmax(0,1fr)}}
   .btn.big{min-height:52px;padding:0 28px;font-size:16px}
-  .dots{display:flex;gap:6px;margin:-6px 0 14px}
-  .dots :global(i){flex:1;height:4px;border-radius:2px;background:var(--line)}
-  .dots :global(i.done){background:var(--ink)}
-  .dots :global(i.now){background:var(--muted)}
+  .dots{display:flex;gap:3px;margin:-6px 0 14px}
+  .dots :global(i){flex:1;height:4px;background:linear-gradient(var(--ink),var(--ink)) left/0% 100% no-repeat,var(--line);transition:background-size .2s ease}
+  .dots :global(i:first-child){border-radius:2px 0 0 2px}
+  .dots :global(i:last-child){border-radius:0 2px 2px 0}
+  .dots :global(i.now){background-size:35% 100%}
+  .dots :global(i.done){background-size:100% 100%}
+  .verdict{position:relative}
+  .verdict :global(.spark){position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none}
   .stage{border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;height:clamp(220px,34vw,280px)}
   canvas{display:block;width:100%;height:100%}
   .prompt{font-size:clamp(18px,2vw,21px);line-height:1.4;letter-spacing:-.015em;margin:18px 0 16px}
@@ -873,11 +877,33 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
   const touched = (on: boolean) => { $<HTMLButtonElement>('p-lock').disabled = !on; };
   const setVal = (v: number) => { const c = clamp(v); range.value = String(c); val.value = c.toFixed(cur.dp); };
 
+  // Connected progress: one bar per round, filled in place so the fill animates between rounds.
+  function paintDots(at: number, state: 'now' | 'done') {
+    const box = $('p-dots');
+    if (box.children.length !== run.length) box.innerHTML = run.map(() => '<i></i>').join('');
+    [...box.children].forEach((el, i) => { el.className = i < at ? 'done' : i === at ? state : ''; });
+  }
+  // A small burst of dots from the points when a prediction lands close.
+  function burst(pts: number) {
+    if (reduce || pts < 70) return;
+    const host = $('p-points'), box = host.parentElement!;
+    const hr = host.getBoundingClientRect(), br = box.getBoundingClientRect();
+    const cx = hr.left - br.left + hr.width / 2, cy = hr.top - br.top + hr.height / 2;
+    const col = pts >= 95 ? 'var(--green)' : 'var(--ink)';
+    for (let k = 0; k < 12; k++) {
+      const s = document.createElement('span'); s.className = 'spark';
+      s.style.left = `${cx - 3}px`; s.style.top = `${cy - 3}px`; s.style.background = col;
+      box.appendChild(s);
+      const a = (k / 12) * Math.PI * 2 + Math.random() * .4, r = hr.width / 2 + 12 + Math.random() * 18;
+      s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r * .8}px,${Math.sin(a) * r * .8}px) scale(.8)`, opacity: 1, offset: .55 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.4)`, opacity: 0 }],
+        { duration: 520 + Math.random() * 160, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => s.remove();
+    }
+  }
   function load() {
     cur = run[idx]; guess = null; t = -1; cancelAnimationFrame(raf);
     seeds = Array.from({ length: 100 }, () => Math.max(1e-6, Math.random()));
     $('p-n').textContent = `Round ${idx + 1} of ${run.length}`; $('p-lab').textContent = LAB[cur.topic]; $('p-score').textContent = `${total} points`;
-    $('p-dots').innerHTML = run.map((_, i) => `<i class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></i>`).join('');
+    paintDots(idx, 'now');
     $('p-prompt').textContent = cur.prompt; $('p-unit').textContent = cur.unit;
     range.min = val.min = String(cur.min); range.max = val.max = String(cur.max); range.step = val.step = String(cur.step);
     setVal(0); touched(false);
@@ -897,6 +923,7 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
     $('p-cmp').textContent = `You predicted ${wu(guess!, cur.dp, cur.unit)}. The lab gives ${wu(cur.answer, cur.dp, cur.unit)}.`;
     $('p-work').innerHTML = cur.work.map((w) => `<li>${w}</li>`).join('');
     $('p-reveal').hidden = false;
+    paintDots(idx, 'done'); burst(pts);
     track('play_round', { level, n: idx + 1, topic: cur.topic, points: pts });
   }
   function finish() {

@@ -44,9 +44,23 @@ export function broadcastTheme() {
 }
 document.getElementById('theme-toggle')?.addEventListener('click', () => {
   const next = isDark() ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try { localStorage.setItem('pv-theme', next); } catch (_) {}
-  broadcastTheme();
+  const apply = () => {
+    root.dataset.theme = next;
+    try { localStorage.setItem('pv-theme', next); } catch (_) {}
+    broadcastTheme();
+  };
+  // 200 ms cross-fade where the browser supports it; instant otherwise or with reduced motion.
+  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (d.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.startViewTransition(apply);
+  else apply();
+});
+
+/* ---------- sim skeletons: fade each sim in once it has loaded ---------- */
+const ready = (f: HTMLIFrameElement) => f.classList.add('ready');
+$$<HTMLIFrameElement>('iframe[data-sim]').forEach((f) => {
+  try { if (f.getAttribute('src') && f.contentDocument?.readyState === 'complete' && f.contentWindow?.location.href !== 'about:blank') ready(f); } catch (_) { ready(f); }
+  f.addEventListener('load', () => { if (f.getAttribute('src')) ready(f); });
+  window.setTimeout(() => ready(f), 4000);
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', broadcastTheme);
 
