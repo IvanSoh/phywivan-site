@@ -30,6 +30,15 @@ body.nolabels .lab:not(.pole),body.mini .lab:not(.pole){display:none}
 .trace{position:absolute;right:12px;top:12px;width:210px;height:104px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .hint{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--muted)}
 @media(max-width:560px){.trace{width:150px;height:84px}.status{max-width:52%}}
+.comm{position:absolute;right:12px;bottom:12px;width:250px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px 12px;font-size:13px;line-height:1.4}
+.comm canvas{display:block;width:100%;height:200px}
+.comm p{margin:6px 0 0;color:var(--muted);min-height:5.6em}.comm p b{color:var(--ink);font-weight:600}
+.comm .hold{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;cursor:pointer}
+.comm h3{margin:0;font-size:13px;font-weight:620}
+.labels{z-index:1}.comm{z-index:2}
+.comm.below{position:static;width:auto;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 14px}.comm.below canvas{height:190px;max-width:360px;margin:0 auto}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+body.mini .comm{display:none}
 .readout{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line)}
 .readout div{padding:10px 14px;border-right:1px solid var(--line)}.readout div:last-child{border-right:0}
 .readout b{display:block;font-size:20px;font-weight:620;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
@@ -64,6 +73,12 @@ body.mini .readout,body.mini .controls,body.mini .trace,body.mini .hint,body.min
     <div class="status" id="status" aria-live="polite"><b>Press Play to switch on the current</b>Drag to look round the motor.</div>
     <canvas class="trace" id="trace" aria-label="Torque on the coil over the last few seconds"></canvas>
     <div class="hint" id="hint">Drag to turn the view</div>
+    <div class="comm" id="comm" hidden>
+      <h3>Split ring, seen end-on</h3>
+      <canvas id="commc" aria-label="End-on diagram of the coil, split ring and brushes"></canvas>
+      <p id="commt"></p>
+      <label class="hold"><input type="checkbox" id="cHold" checked> Pause at each swap</label>
+    </div>
   </div>
   <div class="readout" aria-live="off">
     <div><b id="rI">2.0 A</b><span>current</span></div>
@@ -88,6 +103,7 @@ body.mini .readout,body.mini .controls,body.mini .trace,body.mini .hint,body.min
       <button id="rev" type="button">Reverse current</button>
       <button id="swap" type="button">Swap magnets</button>
       <button id="nudge" type="button">Nudge</button>
+      <button id="cview" type="button" aria-pressed="false">How the split ring works</button>
     </div>
   </div>
 </div>
@@ -187,7 +203,7 @@ function paint() {
   const bg = col('--surface'), ink = col('--ink'), muted = col('--muted'), line = col('--line');
   renderer.setClearColor(new THREE.Color(bg));
   M.coil.color.set(ink); M.north.color.set(ink); M.south.color.set(line);
-  M.metal.color.set(muted); M.carbon.color.set(muted).multiplyScalar(0.6);
+  M.metal.color.set(muted); M.halfA.color.set(muted); M.halfB.color.set(muted); M.carbon.color.set(muted).multiplyScalar(0.6);
   M.casing.color.set(line); M.wire.color.set(muted); M.amber.color.set(col('--amber'));
   M.field.color.set(muted);
   arrows.forEach((a) => a.setColor(new THREE.Color(col('--green'))));
@@ -234,9 +250,15 @@ const half = (a0) => {
   const sh = new THREE.Shape(), g = 0.22, r0 = 0.24, r1 = 0.34;
   sh.absarc(0, 0, r1, a0 + g, a0 + Math.PI - g, false); sh.absarc(0, 0, r0, a0 + Math.PI - g, a0 + g, true);
   const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.45, bevelEnabled: false, curveSegments: 24 });
-  geo.translate(0, 0, CZ - 0.225); return new THREE.Mesh(geo, M.metal);
+  geo.translate(0, 0, CZ - 0.225); return geo;
 };
-rotor.add(half(-Math.PI / 2), half(Math.PI / 2));
+M.halfA = M.metal.clone(); M.halfB = M.metal.clone();
+const halfA = new THREE.Mesh(half(-Math.PI / 2), M.halfA), halfB = new THREE.Mesh(half(Math.PI / 2), M.halfB);
+rotor.add(halfA, halfB);
+const hLabA = label('A', 'pole', rotor, new THREE.Vector3(0.48, 0, CZ + 0.3)), hLabB = label('B', 'pole', rotor, new THREE.Vector3(-0.48, 0, CZ + 0.3));
+const sLabA = label('side A', '', rotor, new THREE.Vector3(CR + 0.05, -0.32, 0)), sLabB = label('side B', '', rotor, new THREE.Vector3(-CR - 0.05, -0.32, 0));
+[hLabA, hLabB, sLabA, sLabB].forEach((o) => (o.visible = false));
+let cview = false, tween = null, hold = 0, lastSign = 1;
 const coilLab = label('coil', '', rotor, new THREE.Vector3(CR * 0.55, 0.28, H - 0.15));
 const ringLab = label('split-ring commutator', '', scene, new THREE.Vector3(0, 0.62, CZ + 0.15));
 
@@ -244,7 +266,7 @@ const ringLab = label('split-ring commutator', '', scene, new THREE.Vector3(0, 0
 const brushGeo = new THREE.BoxGeometry(0.34, 0.2, 0.3);
 const bP = new THREE.Mesh(brushGeo, M.carbon); bP.position.set(0.34 + 0.17, 0, CZ); scene.add(bP);
 const bQ = new THREE.Mesh(brushGeo, M.carbon); bQ.position.set(-0.34 - 0.17, 0, CZ); scene.add(bQ);
-label('carbon brush', '', bP, new THREE.Vector3(0.5, -0.42, 0.25));
+const brLabP = label('carbon brush', '', bP, new THREE.Vector3(0.5, -0.42, 0.25)), brLabQ = label('', '', bQ, new THREE.Vector3(-0.5, -0.42, 0.25)); brLabQ.visible = false;
 const wirePath = (pts) => { const p = new THREE.CurvePath(); for (let i = 0; i < pts.length - 1; i++) p.add(new THREE.LineCurve3(new THREE.Vector3(...pts[i]), new THREE.Vector3(...pts[i + 1]))); return p; };
 const yC = -2.45, zC = CZ;
 scene.add(new THREE.Mesh(new THREE.TubeGeometry(wirePath([[0.68, 0, zC], [1.15, 0, zC], [1.15, yC, zC], [0.5, yC, zC]]), 40, 0.025, 6), M.wire));
@@ -252,7 +274,12 @@ scene.add(new THREE.Mesh(new THREE.TubeGeometry(wirePath([[-0.68, 0, zC], [-1.15
 const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.0, 24), M.metal); cell.rotation.z = Math.PI / 2; cell.position.set(0, yC, zC); scene.add(cell);
 const capP = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.12, 16), M.metal); capP.rotation.z = Math.PI / 2; scene.add(capP);
 const cellLab = label('+  cell', '', cell, new THREE.Vector3(0, -0.5, 0));
-const placeCell = () => { capP.position.set(s.cur > 0 ? 0.56 : -0.56, yC, zC); cellLab.element.textContent = s.cur > 0 ? 'cell  +' : '+  cell'; };
+const placeCell = () => {
+  capP.position.set(s.cur > 0 ? 0.56 : -0.56, yC, zC); cellLab.element.textContent = s.cur > 0 ? 'cell  +' : '+  cell';
+  brLabP.element.textContent = cview ? (s.cur > 0 ? '+ brush' : '− brush') : 'carbon brush';
+  brLabQ.element.textContent = cview ? (s.cur > 0 ? '− brush' : '+ brush') : '';
+  brLabQ.visible = cview;
+};
 
 // Field lines between the poles: dashes flow from N to S
 const fieldGroup = new THREE.Group(); scene.add(fieldGroup);
@@ -329,6 +356,76 @@ function readout() {
   $('#rS').textContent = Math.round(Math.abs(s.w) * 60 / (2 * Math.PI)) + ' rpm';
 }
 let lastStatus = '';
+const VIEW = { home: { pos: new THREE.Vector3(4.3, 4.8, 7.6), tgt: target.clone() }, comm: { pos: new THREE.Vector3(1.1, 1.5, 8.6), tgt: new THREE.Vector3(0, -0.1, CZ - 0.6) } };
+function goView(v) {
+  const from = { pos: camera.position.clone(), tgt: controls.target.clone() }, to = VIEW[v];
+  if (reduce) { camera.position.copy(to.pos); controls.target.copy(to.tgt); controls.update(); return; }
+  tween = { from, to, t: 0 };
+}
+function placeComm() {
+  const el = $('#comm'), narrow = innerWidth < 600;
+  el.classList.toggle('below', narrow);
+  if (narrow && el.parentElement === fig) fig.after(el); else if (!narrow && el.parentElement !== fig) fig.appendChild(el);
+}
+function setCommView(on) {
+  placeComm();
+  cview = on; $('#cview').setAttribute('aria-pressed', on); $('#comm').hidden = !on; document.body.classList.toggle('cview', on);
+  [hLabA, hLabB, sLabA, sLabB].forEach((o) => (o.visible = on));
+  if (!on) { M.halfA.color.set(col('--muted')); M.halfB.color.set(col('--muted')); }
+  placeCell(); goView(on ? 'comm' : 'home');
+  if (on && !s.run) { s.run = true; $('#play').textContent = 'Pause'; if (Math.abs(s.w) < 0.1) s.w = 0.8; }
+  send({ type: 'sim-height', h: document.body.scrollHeight });
+}
+/* End-on diagram: viewed from the brush end (+z), x to the right, y up */
+const cc = $('#commc');
+function drawComm() {
+  if (!cview || !cc.clientWidth) return;
+  const r = devicePixelRatio || 1, W = cc.clientWidth, Hh = cc.clientHeight;
+  if (cc.width !== Math.round(W * r) || cc.height !== Math.round(Hh * r)) { cc.width = Math.round(W * r); cc.height = Math.round(Hh * r); }
+  const x = cc.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, Hh);
+  const ink = col('--ink'), mut = col('--muted'), line = col('--line'), amb = col('--amber'), grn = col('--green'), bg = col('--bg');
+  const cx = W / 2, cy = Hh / 2, R1 = Math.min(W, Hh) * 0.17, R0 = R1 * 0.62, RC = Math.min(W, Hh) * 0.38, g = 0.2, ph = s.phi;
+  const c = Math.cos(ph), gapNow = Math.abs(c) < 0.12 || hold > 0, aPlus = (c > 0) === (s.cur > 0);
+  const P = (ang, rad) => [cx + rad * Math.cos(ang), cy - rad * Math.sin(ang)];
+  // poles and field
+  x.font = '600 12px -apple-system,system-ui,sans-serif'; x.fillStyle = ink; x.textAlign = 'left';
+  x.fillText(s.mag > 0 ? 'N' : 'S', 2, cy + 4); x.textAlign = 'right'; x.fillText(s.mag > 0 ? 'S' : 'N', W - 2, cy + 4);
+  // coil (a line through the axle) with the two sides at its ends
+  const [ax, ay] = P(ph, RC), [bx, by] = P(ph + Math.PI, RC);
+  x.strokeStyle = ink; x.lineWidth = 2; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); x.lineWidth = 1;
+  const sA = sideCurrent();
+  [[ax, ay, sA, 'A'], [bx, by, -sA, 'B']].forEach(([ex, ey, sc, nm]) => {
+    x.fillStyle = bg; x.strokeStyle = s.I > 0 ? amb : mut; x.lineWidth = 2; x.beginPath(); x.arc(ex, ey, 9, 0, 7); x.fill(); x.stroke();
+    if (s.I > 0) {
+      if (sc > 0) { x.fillStyle = amb; x.beginPath(); x.arc(ex, ey, 2.8, 0, 7); x.fill(); }
+      else { x.beginPath(); x.moveTo(ex - 5, ey - 5); x.lineTo(ex + 5, ey + 5); x.moveTo(ex + 5, ey - 5); x.lineTo(ex - 5, ey + 5); x.stroke(); }
+    }
+    x.lineWidth = 1; x.fillStyle = ink; x.font = '600 12px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText(nm, ex + (ex >= cx ? 18 : -18), ey + 4);
+    if (s.I > 0 && $('#cA').checked) {
+      const fy = sc * s.mag, L2 = 20; x.strokeStyle = grn; x.fillStyle = grn; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(ex, ey - fy * 11); x.lineTo(ex, ey - fy * (11 + L2)); x.stroke();
+      x.beginPath(); x.moveTo(ex, ey - fy * (16 + L2)); x.lineTo(ex - 4, ey - fy * (9 + L2)); x.lineTo(ex + 4, ey - fy * (9 + L2)); x.fill(); x.lineWidth = 1;
+    }
+  });
+  // split-ring halves: half A is centred on side A's direction
+  [[ph, aPlus, 'A'], [ph + Math.PI, !aPlus, 'B']].forEach(([mid, plus, nm]) => {
+    const lit = s.I > 0 && !gapNow && plus;
+    x.beginPath(); x.arc(cx, cy, R1, -(mid + Math.PI / 2 - g), -(mid - Math.PI / 2 + g)); x.arc(cx, cy, R0, -(mid - Math.PI / 2 + g), -(mid + Math.PI / 2 - g), true); x.closePath();
+    x.fillStyle = lit ? amb : line; x.fill(); x.strokeStyle = mut; x.stroke();
+    const [lx, ly] = P(mid, (R0 + R1) / 2); x.fillStyle = lit ? bg : ink; x.font = '600 11px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText(nm, lx, ly + 4);
+  });
+  // brushes, fixed on the left and right
+  [[1, s.cur > 0], [-1, s.cur < 0]].forEach(([sd, plus]) => {
+    const bx0 = cx + sd * (R1 + 1); x.fillStyle = mut; x.fillRect(sd > 0 ? bx0 : bx0 - 16, cy - 7, 16, 14);
+    x.fillStyle = ink; x.font = '600 13px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText(plus ? '+' : '−', cx + sd * (R1 + 9), cy - 12);
+  });
+  const dir = (v) => (v > 0 ? 'out of the screen (dot)' : 'into the screen (cross)');
+  let msg;
+  if (s.I === 0) msg = 'Turn the current up to see it flow.';
+  else if (gapNow) msg = '<b>The gaps are at the brushes: the current swaps.</b> The coil is vertical, so the forces give no turning effect. As it turns on, each brush meets the other half, so the current in each side reverses and the forces keep turning the coil the same way.';
+  else msg = `<b>Half ${aPlus ? 'A' : 'B'} touches the + brush.</b> Current flows ${dir(sA)} in side A and ${dir(-sA)} in side B. The forces turn the coil ${s.w >= 0 ? 'anticlockwise' : 'clockwise'}.`;
+  if ($('#commt').innerHTML !== msg) $('#commt').innerHTML = msg;
+}
 function status() {
   let t, sub;
   const c = Math.abs(Math.cos(s.phi));
@@ -345,6 +442,7 @@ function status() {
 
 /* ---------- sizing and loop ---------- */
 function resize() {
+  if (cview) placeComm();
   const w = fig.clientWidth, h = fig.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); labels.setSize(w, h);
   camera.aspect = w / h;
@@ -356,12 +454,29 @@ let orbit = 0;
 function frame() {
   timer.update();
   const dt = Math.min(0.05, timer.getDelta());
-  if (s.run || MINI) stepPhysics(dt);
-  updateDynamic(dt);
+  // slow motion in the split-ring view, with a short pause each time the split ring swaps the current
+  let sdt = cview ? dt * 0.3 : dt;
+  if (cview) {
+    const sg = Math.sign(Math.cos(s.phi)) || 1;
+    if (sg !== lastSign && s.run && $('#cHold').checked && s.I > 0) hold = 1.6;
+    lastSign = sg;
+    if (hold > 0) { hold -= dt; sdt = 0; }
+  }
+  if (s.run || MINI) stepPhysics(sdt);
+  updateDynamic(sdt);
+  if (cview) {
+    const c = Math.cos(s.phi), gapNow = Math.abs(c) < 0.12 || hold > 0, aPlus = (c > 0) === (s.cur > 0), amb = col('--amber'), mut = col('--muted');
+    M.halfA.color.set(s.I > 0 && !gapNow && aPlus ? amb : mut); M.halfB.color.set(s.I > 0 && !gapNow && !aPlus ? amb : mut);
+  }
+  if (tween && controls) {
+    tween.t = Math.min(1, tween.t + dt / 0.7); const e = tween.t < 0.5 ? 2 * tween.t * tween.t : 1 - (-2 * tween.t + 2) ** 2 / 2;
+    camera.position.lerpVectors(tween.from.pos, tween.to.pos, e); controls.target.lerpVectors(tween.from.tgt, tween.to.tgt, e);
+    if (tween.t >= 1) tween = null;
+  }
   if (MINI) { orbit += dt * 0.12; const r = 10.6; camera.position.set(Math.sin(0.5 + orbit) * r, 4.6, Math.cos(0.5 + orbit) * r); camera.lookAt(target); }
   else controls.update();
   renderer.render(scene, camera); labels.render(scene, camera);
-  readout(); status(); drawTrace();
+  readout(); status(); drawTrace(); drawComm();
 }
 const startLoop = () => renderer.setAnimationLoop(frame);
 const ro = new ResizeObserver(() => { resize(); if (!MINI) send({ type: 'sim-height', h: document.body.scrollHeight }); frame(); });
@@ -383,6 +498,8 @@ $('#swap').addEventListener('click', () => {
   fieldLab.element.textContent = 'magnetic field, N to S';
 });
 $('#nudge').addEventListener('click', () => { touched(); s.w += (s.w >= 0 ? 1 : -1) * 1.2; if (!s.run) { s.run = true; $('#play').textContent = 'Pause'; } });
+$('#cHold').addEventListener('change', () => { hold = 0; });
+$('#cview').addEventListener('click', () => { touched(); setCommView(!cview); });
 $('#cF').addEventListener('change', (e) => { touched(); fieldGroup.visible = e.target.checked; });
 $('#cC').addEventListener('change', (e) => { touched(); casing.visible = e.target.checked; });
 $('#cL').addEventListener('change', (e) => { touched(); document.body.classList.toggle('nolabels', !e.target.checked); });
@@ -392,6 +509,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { pa
 new MutationObserver(() => { paint(); frame(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
 paint(); placeCell(); resize(); state(); frame();
+if (!MINI && q.get('view') === 'commutator') setCommView(true);
 if (MINI && !reduce) startLoop();
 else if (!MINI) startLoop();
 </script>

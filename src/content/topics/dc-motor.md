@@ -14,6 +14,7 @@ status: live
 seeing: "The current in the two long sides of the coil flows in opposite directions, so the magnetic field pushes one side up and the other down. That pair of forces turns the coil. When the coil is vertical the forces point along it and give no turning effect, so the split ring swaps the current at exactly that moment and the coil keeps turning the same way."
 try_this:
   - "Press **Play** and watch the torque graph. Where is the coil when the torque is biggest, and where is it when the torque drops to zero?"
+  - "Press **How the split ring works**. Watch half A and half B: which brush does each touch, and what happens to the current in side A each time the coil passes vertical?"
   - "Press **Reverse current**, then **Swap magnets**. Predict which way the coil turns each time before you look."
   - "Set the current to 1 A, the field to 0.10 T and the turns to 10. Why doesn't it start? Change one slider at a time until it does."
 exam_question:
