@@ -20,3 +20,6 @@ export const LESSONS: Lesson[] = [
   { topic: 'Topic 5', title: 'Radioactivity', url: 'https://claude.ai/artifact/2ooyJQoaLeSw7siGM7NwE1' },
   { topic: 'Topic 6', title: 'Space physics', url: 'https://claude.ai/artifact/87CsAsTtodLp8vp8c5jaot' },
 ];
+
+// The three shown under the featured lesson on the home page; the rest stay one click away on /igcse-0625/.
+export const HOME_PICKS = ['Measurement, motion and density', 'Energy, work and power', 'Waves and sound'];

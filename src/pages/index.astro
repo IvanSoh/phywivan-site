@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE, waTrial } from '../config/site';
-import { FEATURED, LESSONS } from '../data/lessons';
+import { FEATURED, LESSONS, HOME_PICKS } from '../data/lessons';
 import { TESTIMONIALS } from '../data/testimonials';
 const jsonld = [{
   '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, description: SITE.description,
@@ -72,7 +72,7 @@ const more = [
         </span>
       </a>
       <div class="lessons">
-        {LESSONS.map((l) => (
+        {LESSONS.filter((l) => HOME_PICKS.includes(l.title)).map((l) => (
           <a class="lesson" href={l.url} target="_blank" rel="noopener" data-track="lesson_open" data-track-where={l.title}>
             <span class="ltop">{l.topic}</span>
             <strong>{l.title}</strong>
@@ -80,6 +80,7 @@ const more = [
           </a>
         ))}
       </div>
+      <a class="allt" href="/igcse-0625/">See every 0625 topic →</a>
     </section>
 
     <section class="more" aria-label="More on the site">
@@ -207,6 +208,9 @@ const more = [
   .ltop{font-size:12px;font-weight:600;color:var(--brand-red)}
   :root[data-theme=dark] .ltop{color:#ff8a95}
   .lesson strong{font-size:16px;line-height:1.3}
+  .allt{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:600;color:var(--navy);text-decoration:none}
+  :root[data-theme=dark] .allt{color:#9fb6dc}
+  .allt:hover{color:var(--brand-red)}
 
   .more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:24px 0}
   .more a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:12px;background:var(--panel);text-decoration:none}
