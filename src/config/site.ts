@@ -43,4 +43,8 @@ export const SITE = {
   },
 } as const;
 
+// Pre-filled WhatsApp message for trial-class bookings (the main goal of the site).
+export const waTrial = (where = '') =>
+  `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan, I would like to book a physics trial class.' + (where ? ` (${where})` : ''))}`;
+
 export const isSet = (v: string) => !!v && v !== 'TODO';

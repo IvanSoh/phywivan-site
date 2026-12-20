@@ -1,10 +1,16 @@
+---
+import { waTrial } from '../config/site';
+---
 <section class="ctaband">
-  <div class="wrap band in">
-    <div><h2>Physics clicks faster with a teacher</h2><p class="muted" style="margin:0">Weekly classes online and in the Klang Valley. Trial class available.</p></div>
-    <a class="btn pri" href="/learn-with-ivan/" data-track="cta_click" data-track-where="band">Learn with Ivan →</a>
-  </div>
+  <div class="wrap"><div class="in">
+    <div><h2>Stuck on a topic? <span class="hand">Come try a class.</span></h2><p class="muted" style="margin:0">VBest, SS15 Subang Jaya, or online.</p></div>
+    <a class="btn pri" href={waTrial('website band')} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-where="band">WhatsApp to book a trial</a>
+  </div></div>
 </section>
 <style>
-  .ctaband{background:var(--panel);border-top:1px solid var(--line)}
-  .in{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .ctaband{background:var(--bg)}
+  .in{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border:2px dashed var(--navy);border-radius:16px;padding:32px;margin-block:32px}
+  :root[data-theme=dark] .in{border-color:var(--rule)}
+  .hand{color:var(--brand-red);font-size:1.1em}
+  :root[data-theme=dark] .hand{color:#ff8a95}
 </style>

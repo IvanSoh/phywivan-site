@@ -1,5 +1,6 @@
 ---
 import { LINES, LINE_ORDER } from '../data/syllabi';
+import { waTrial } from '../config/site';
 const path = Astro.url.pathname;
 const syl = LINE_ORDER.map((k) => ({ href: `/${k}/`, label: LINES[k].name, sub: LINES[k].board, cls: LINES[k].cls, code: LINES[k].code }));
 const links = [
@@ -7,6 +8,7 @@ const links = [
   { href: '/past-papers/', label: 'Past papers' },
   { href: '/notes/', label: 'Revision notes' },
   { href: '/guides/', label: 'Study tips' },
+  { href: '/learn-with-ivan/', label: 'Classes' },
 ];
 const onSyl = syl.some((s) => path.startsWith(s.href));
 ---
@@ -22,7 +24,7 @@ const onSyl = syl.some((s) => path.startsWith(s.href));
         </div>
       </div>
       {links.map((l) => <a href={l.href} class:list={{ on: path.startsWith(l.href) }} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>)}
-      <a href="/learn-with-ivan/" class="cta" data-track="cta_click" data-track-where="header">Learn with Ivan</a>
+      <a href={waTrial('website header')} class="cta" data-track="whatsapp_click" data-track-where="header" target="_blank" rel="noopener">Trial class</a>
     </nav>
     <button class="tg" id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>
@@ -39,7 +41,7 @@ const onSyl = syl.some((s) => path.startsWith(s.href));
       <p class="mh">Revise</p>
       {links.map((l) => <a class="mi" href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}><b>{l.label}</b></a>)}
       <a class="mi" href="/#topics"><b>Search all topics</b></a>
-      <a class="mcta" href="/learn-with-ivan/" data-track="cta_click" data-track-where="mobile-menu">Learn with Ivan</a>
+      <a class="mcta" href={waTrial('website menu')} data-track="whatsapp_click" data-track-where="mobile-menu" target="_blank" rel="noopener">Book a trial class on WhatsApp</a>
     </div>
   </div>
 </header>
@@ -51,8 +53,8 @@ const onSyl = syl.some((s) => path.startsWith(s.href));
   .desk>a,.ddb{flex:none;text-decoration:none;font:inherit;font-size:14.5px;color:var(--muted);padding:8px 14px;border-radius:8px;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:color .15s,background .15s}
   .desk>a:hover,.ddb:hover,.ddb[aria-expanded=true]{color:var(--ink);background:var(--glass)}
   .desk>a.on,.ddb.on{color:var(--ink)}
-  .desk>a.cta{color:var(--on-acc);background:var(--acc);margin-left:8px;font-weight:500;padding:8px 18px}
-  .desk>a.cta:hover{background:var(--acc);opacity:.88}
+  .desk>a.cta{color:#fff;background:var(--brand-red);margin-left:8px;font-weight:600;padding:8px 18px;border-radius:999px}
+  .desk>a.cta:hover{background:#9a1828;color:#fff}
   .dd{position:relative}
   .ddp[hidden],.mob[hidden]{display:none}
   .ddp{position:absolute;top:calc(100% + 8px);left:0;min-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;gap:2px;box-shadow:0 12px 32px -12px rgb(0 0 0 / .45)}
@@ -73,7 +75,7 @@ const onSyl = syl.some((s) => path.startsWith(s.href));
   .mob{border-top:1px solid var(--line);background:var(--bg);height:calc(100dvh - 60px);overflow:auto;padding:8px 0 20px}
   .mh{margin:20px 0 4px;font-size:13px;font-weight:500;color:var(--faint)}
   .mi{min-height:50px;justify-content:center;border-bottom:1px solid var(--line);border-radius:0}
-  .mcta{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:24px;border-radius:8px;background:var(--acc);color:var(--on-acc);text-decoration:none;font-weight:500}
+  .mcta{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:24px;border-radius:999px;background:var(--brand-red);color:#fff;text-decoration:none;font-weight:600}
   @media(max-width:860px){.desk{display:none}.mb{display:inline-flex}}
   @media(min-width:861px){.mob{display:none!important}}
 </style>
