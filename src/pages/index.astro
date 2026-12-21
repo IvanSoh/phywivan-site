@@ -25,7 +25,7 @@ const more = [
       <svg class="doodle d4" aria-hidden="true" width="86" height="40" viewBox="0 0 86 40"><path d="M2 20c7-16 14-16 21 0s14 16 21 0 14-16 21 0 14 16 19 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
       <span class="pill">IGCSE 0625 · Edexcel · A-Level 9702</span>
       <h1 id="hero-h">Physics, but you <span class="hand hl">actually</span> get it.</h1>
-      <p class="sub">Interactive lessons for every IGCSE topic, quick quizzes to check yourself, and a class when you want a hand.</p>
+      <p class="sub">3D labs you can spin and play with, quick quizzes to check yourself, and a class when you want a hand.</p>
       <div class="acts">
         <a class="btn pri lg" href="#quiz" data-track="quiz_start" data-track-where="hero">Take the 60-second check</a>
         <a class="btn lg" href="#revise">Revise a topic</a>
@@ -60,23 +60,23 @@ const more = [
     <section id="revise" class="revise" aria-labelledby="rev-h">
       <div class="rhead">
         <h2 id="rev-h">Revise a topic <span class="hand hl">tonight</span></h2>
-        <span class="muted small">IGCSE 0625 · click, drag and try it yourself</span>
+        <span class="muted small">IGCSE 0625 · 3D labs you can spin, drag and try yourself</span>
       </div>
-      <a class="feat" href={FEATURED.url} target="_blank" rel="noopener" data-track="lesson_open" data-track-where="featured">
-        <img src="/img/home/pressure-lab.webp" width="1000" height="562" alt="3D lab: a probe in a tank of water reads 3.92 kPa at 40 cm deep, with jets squirting from three holes" loading="lazy" />
+      <a class="feat" href={FEATURED.url} data-track="lab_open" data-track-where="featured">
+        <img src="/img/home/pressure-lab.webp" width="1000" height="562" alt="3D lab: a probe 40 cm deep in a tank of water reads 3.92 kPa, with jets squirting from three holes" loading="lazy" />
         <span class="ftxt">
           <span class="hand kick">start here</span>
           <strong>{FEATURED.title}</strong>
           <span class="fnote">{FEATURED.note}</span>
-          <span class="fgo">Open the lesson →</span>
+          <span class="fgo">Open the 3D lab →</span>
         </span>
       </a>
       <div class="lessons">
         {LESSONS.filter((l) => HOME_PICKS.includes(l.title)).map((l) => (
-          <a class="lesson" href={l.url} target="_blank" rel="noopener" data-track="lesson_open" data-track-where={l.title}>
+          <a class="lesson" href={l.url} data-track="lab_open" data-track-where={l.title}>
             <span class="ltop">{l.topic}</span>
             <strong>{l.title}</strong>
-            <span class="muted small">Interactive lesson →</span>
+            <span class="muted small">Open the 3D lab →</span>
           </a>
         ))}
       </div>
