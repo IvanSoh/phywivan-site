@@ -20,6 +20,8 @@ export const SITE = {
   // WhatsApp number in international format, digits only, e.g. '60123456789'.
   whatsapp: '60176618180',
   whatsappDisplay: '017-661 8180',
+  // WhatsApp QR code, English pages only. Replace the file if the code is ever reset in WhatsApp.
+  whatsappQr: '/img/whatsapp-qr.png',
 
   // WeChat ID for parents in China (WhatsApp is blocked there). Shown on /zh/ once filled in.
   wechat: '',

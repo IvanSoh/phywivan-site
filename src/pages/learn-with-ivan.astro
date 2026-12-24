@@ -60,6 +60,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
           <span class="form-msg" role="status"></span>
         </form>
         <p class="small muted" style="margin:10px 0 0">Or message directly: <a href={`https://wa.me/${SITE.whatsapp}`} data-track="whatsapp_click" data-track-where="learn_direct">WhatsApp {SITE.whatsappDisplay}</a></p>
+        {SITE.whatsappQr && <div class="waqr"><img src={SITE.whatsappQr} width="600" height="600" alt="QR code to message Ivan Soh on WhatsApp" loading="lazy" decoding="async" /><p><b>On a computer?</b><br />Scan this with your phone camera to message Mr Ivan on WhatsApp.</p></div>}
       </div>
     </div>
   </div>
@@ -80,4 +81,8 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
   .plan ul li{margin-bottom:4px}
   .plan .btn{margin-top:auto}
   .plan.best{border-color:var(--acc)}
+  .waqr{display:flex;align-items:center;gap:16px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+  .waqr img{width:150px;height:auto;flex:none;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .waqr p{margin:0;font-size:15px}
+  @media(max-width:760px){.waqr{display:none}}
 </style>
