@@ -23,6 +23,8 @@ export const SITE = {
 
   // WeChat ID for parents in China (WhatsApp is blocked there). Shown on /zh/ once filled in.
   wechat: '',
+  // WeChat QR code image (Ivan Soh 苏老师). Replace the file if WeChat ever resets the code.
+  wechatQr: '/img/wechat-qr.png',
   email: 'mrivansoh@gmail.com',
 
   // Trial class facts, shown on the Classes page. Leave '' until Ivan confirms each one.

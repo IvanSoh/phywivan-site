@@ -67,6 +67,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage
         <h2>联系 Ivan 老师</h2>
         <p>告诉老师三件事就可以：孩子的年级、考试局（剑桥或爱德思）、大考时间。</p>
         {SITE.wechat && <div class="way"><span>微信号</span><b id="wx">{SITE.wechat}</b><button class="btn pri" type="button" id="wx-copy" data-track="wechat_copy" data-track-where="zh">复制微信号</button><small>打开微信，搜索添加，备注“物理试听”。</small></div>}
+        {SITE.wechatQr && <div class="way"><span>微信（推荐）</span><b>Ivan Soh 苏老师</b><img class="qr" src={SITE.wechatQr} width="720" height="720" alt="Ivan Soh 苏老师的微信二维码" loading="lazy" decoding="async" /><small>用微信扫一扫添加，备注“物理试听”。</small><small>正在用手机看？先保存二维码，再打开微信“扫一扫”，从相册里选这张图。</small><a class="btn" href={SITE.wechatQr} download="ivan-wechat.png" data-track="wechat_qr_save" data-track-where="zh">保存二维码</a></div>}
         <div class="way"><span>电子邮箱</span><b><a href={`mailto:${SITE.email}?subject=${encodeURIComponent('咨询物理试听课')}`} data-track="email_click" data-track-where="zh">{SITE.email}</a></b></div>
         <div class="way"><span>WhatsApp（中国大陆以外）</span><b><a href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Ivan 老师您好，我想咨询物理试听课。')}`}>+60 17-661 8180</a></b></div>
       </div>
@@ -95,6 +96,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage
   .ct{scroll-margin-top:84px}.ct h2{font-size:24px}
   .way{border-top:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
   .way span,.way small{font-size:14px;color:var(--muted)}.way b{font-size:18px;overflow-wrap:anywhere}
+  .qr{width:min(220px,100%);height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin:6px 0}
   @media(max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:24px;padding:32px 0 36px}.two{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:minmax(0,1fr)}}
 </style>
