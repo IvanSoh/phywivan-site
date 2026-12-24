@@ -98,7 +98,7 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
         <div id="r-notes"><NotesForm id="em-play" topic="half-life" title="Revision notes" /></div>
         <a class="card cls" id="r-class" href="/learn-with-ivan/" data-track="cta_click" data-track-where={variant === 'parents' ? 'play_parents' : 'play_result'}>
           {variant === 'parents'
-            ? <Fragment><h3>Want your child to find these easy?</h3><p class="small">Mr Ivan teaches IGCSE and A-Level Physics in weekly classes, online and in person in the Klang Valley.</p></Fragment>
+            ? <Fragment><h3>Want your child to find these easy?</h3><p class="small">Mr Ivan teaches IGCSE and A-Level Physics in weekly classes, online and in person at VBest, SS15 Subang Jaya.</p></Fragment>
             : <Fragment><h3>Stuck on this? Learn it with Mr Ivan.</h3><p class="small">The weekly class covers these questions with past-paper practice and feedback on your working.</p></Fragment>}
           <span class="go">See classes →</span>
         </a>
@@ -938,7 +938,7 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
     $('r-rows').innerHTML = log.map((l, i) => `<div class="r"><i>${i + 1}</i><span>${TOPIC[l.q.topic]}<small>You said ${wu(l.guess, l.q.dp, l.q.unit)}, the lab gave ${wu(l.q.answer, l.q.dp, l.q.unit)}</small></span><b>${l.pts}</b></div>`).join('');
     // Offer matched to the weakest topic; the class card leads when the whole run went badly.
     const notes = $('r-notes'), form = notes.querySelector<HTMLFormElement>('form')!;
-    // Notes that already exist: the half-life and space topic pages each offer a 4-page summary, and Kinematics is an A-Level pack.
+    // Only the Kinematics pack exists for these topics; everything else is a waiting list.
     const kin = level === 3 && (weak === 'falling' || weak === 'braking');
     const PAGE: Record<string, [string, string, string]> = {
       'half-life': ['Radioactive decay and half-life', '/igcse-0625/nuclear-physics/half-life/', 'Open the half-life lab'],
@@ -948,7 +948,9 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
     };
     const pg = PAGE[weak], lab = $<HTMLAnchorElement>('r-lab');
     notes.querySelector('h3')!.textContent = pg ? `Revision notes: ${pg[0]}` : kin ? 'Revision notes: Kinematics (A-Level 9702)' : `Revision notes: ${TOPIC[weak]}`;
-    notes.querySelector('p')!.textContent = pg ? 'The 4-page summary, plus one exam question in your inbox each week.' : kin ? 'Graphs, suvat, projectiles and measuring g in 4 pages, plus one exam question in your inbox each week.' : 'These notes are being finished. Leave your email and Mr Ivan will send them as soon as they are ready.';
+    notes.querySelector('p')!.textContent = kin ? 'Graphs, suvat, projectiles and measuring g in 4 pages, plus one exam question in your inbox each week.' : "There's no PDF for this topic yet. Leave your email and Mr Ivan will send it when it's ready.";
+    form.querySelector('button[type=submit]')!.textContent = kin ? 'Send me the PDF' : "Email me when it's ready";
+    form.dataset.ok = kin ? 'Done. Mr Ivan will send the PDF to your inbox.' : 'Done. Mr Ivan will email you when the notes are ready.';
     lab.hidden = !pg; if (pg) { lab.href = pg[1]; lab.textContent = pg[2]; }
     form.dataset.topic = `${weak} (challenge run)`; form.querySelector<HTMLInputElement>('input[name=topic]')!.value = `${weak} (challenge run)`;
     $('r-offers').classList.toggle('class-first', total < 250 || variant === 'parents');

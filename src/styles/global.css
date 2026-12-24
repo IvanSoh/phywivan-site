@@ -3,7 +3,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1a2e);--surface:light-dark(#ffffff,#12223b);--panel:light-dark(#f3f6fa,#13233d);
 --glass:light-dark(#ffffff,#12223b);
---ink:light-dark(#16213a,#f1f4f9);--muted:light-dark(#4a5568,#a9b6cb);--faint:light-dark(#718096,#7f8ea8);
+--ink:light-dark(#16213a,#f1f4f9);--muted:light-dark(#4a5568,#a9b6cb);--faint:light-dark(#647186,#7f8ea8);
 --line:light-dark(#dde3ec,#24375a);--rule:light-dark(#183153,#3a5480);
 --navy:#183153;--brand-red:#b51f30;--note:light-dark(#fff6d6,#2a2a1e);
 --acc:light-dark(#b51f30,#ff8a95);--on-acc:light-dark(#ffffff,#0e1a2e);

@@ -13,7 +13,7 @@ interface Props { syl: Syllabus; topics: Topic[] }
 const { syl, topics } = Astro.props;
 const outline = OUTLINES[syl.key];
 const secsOf = (t: Topic) => t.data.syllabi.filter((x) => x.code === syl.code).map((x) => x.section);
-const topicsFor = (n: string) => topics.filter((t) => secsOf(t).includes(n)).sort((a, b) => (a.data.status === 'live' ? -1 : 1) - (b.data.status === 'live' ? -1 : 1));
+const topicsFor = (n: string) => topics.filter((t) => secsOf(t).some((x) => x === n || x.startsWith(`${n}.`))).sort((a, b) => (a.data.status === 'live' ? -1 : 1) - (b.data.status === 'live' ? -1 : 1));
 const others = SYLLABI.filter((s) => s.key !== syl.key);
 ---
 <Base

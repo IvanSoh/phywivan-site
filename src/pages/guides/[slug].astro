@@ -1,7 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import NotesForm from '../../components/NotesForm.astro';
 import { NOTES, pageImg } from '../../data/notes';
 import { SITE } from '../../config/site';
 
@@ -30,7 +29,7 @@ const jsonld = [
     mainEntityOfPage: new URL(url, SITE.url).href,
     datePublished: d.published.toISOString().slice(0, 10),
     dateModified: (d.updated ?? d.published).toISOString().slice(0, 10),
-    image: new URL('/og.png', SITE.url).href,
+    image: new URL('/og-2.png', SITE.url).href,
     inLanguage: 'en',
     isAccessibleForFree: true,
     educationalLevel: d.level,
@@ -97,10 +96,14 @@ const jsonld = [
             </div>
           </div>
         )}
-        {!note && <NotesForm id="em-guide" topic={`guide:${d.slug}`} title="Revision notes" blurb="4-page notes packs, plus one exam question in your inbox each week." />}
+        {!note && <div class="card">
+          <h3>Revision notes</h3>
+          <p class="small muted">4-page PDF packs on thermal physics, waves and sound, and kinematics.</p>
+          <a class="btn" href="/notes/" style="width:100%" data-track="guide_to_notes" data-track-where={d.slug}>See the notes</a>
+        </div>}
         <div class="card">
           <h3>Want a teacher to check your answers?</h3>
-          <p class="small muted">Weekly IGCSE and A-Level Physics classes with Mr Ivan, online and in the Klang Valley.</p>
+          <p class="small muted">Weekly IGCSE and A-Level Physics classes with Mr Ivan, online and at VBest, SS15 Subang Jaya.</p>
           <a class="btn ink" href="/learn-with-ivan/" style="width:100%" data-track="cta_click" data-track-where={`guide:${d.slug}`}>Learn with Ivan</a>
         </div>
       </aside>

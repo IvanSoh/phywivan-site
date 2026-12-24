@@ -3,6 +3,7 @@
 export interface Note {
   slug: string; title: string; level: string; chapter: string; pages: number;
   blurb: string; covers: string[]; pdf: string | null;
+  topics?: string[]; // topic page slugs this pack covers
 }
 
 export const NOTES: Note[] = [
@@ -13,7 +14,7 @@ export const NOTES: Note[] = [
     pdf: null,
   },
   {
-    slug: 'igcse-waves-and-sound', title: 'Waves and sound', level: 'IGCSE 0625', chapter: 'Topic 3A', pages: 4,
+    slug: 'igcse-waves-and-sound', topics: ['wave-properties'], title: 'Waves and sound', level: 'IGCSE 0625', chapter: 'Topic 3A', pages: 4,
     blurb: 'What waves are, how they behave and how sound works. Syllabus sections 3.1 and 3.4.',
     covers: ['Transverse and longitudinal waves', 'v = fλ, the ripple tank, reflection, refraction, diffraction', 'Sound, speed of sound, echoes', 'Loudness, pitch, ultrasound and the summary'],
     pdf: null,
