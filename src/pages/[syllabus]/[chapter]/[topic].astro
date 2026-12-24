@@ -26,6 +26,10 @@ const syl = byKey(d.canonical_syllabus)!;
 const chapter = syl.chapters.find((c) => c.slug === d.chapter);
 const url = topicUrl(topic);
 const related = (d.related.map((s) => all.find((t) => t.data.slug === s)).filter(Boolean) as Topic[]).filter((r) => r.data.status === 'live');
+// Next lab in the order of the 0625 syllabus (then A-Level), so a student can keep going.
+const secNum = (t: Topic) => { const s = t.data.syllabi.find((x) => x.code === '0625')?.section; return s ? s.split('.').reduce((a, x, i) => a + Number(x) / 100 ** i, 0) : 99; };
+const labs = all.filter((t) => t.data.status === 'live' && t.data.sim).sort((a, b) => secNum(a) - secNum(b));
+const next = labs[(labs.findIndex((t) => t.data.slug === d.slug) + 1) % labs.length];
 const levels = [
   { key: 'easy', label: 'Easy' },
   { key: 'medium', label: 'Medium' },
@@ -86,7 +90,7 @@ const jsonld = [
         <h1>{d.title}</h1>
         <p class="muted" style="margin:0;max-width:44em">{d.summary}</p>
       </div>
-      {d.sim && <button class="btn" id="share" type="button">Share this setup</button>}
+      {d.sim && <button class="btn" id="share" type="button">{d.sim_params ? "Share this setup" : "Share this lab"}</button>}
     </div>
 
     <div class="tabs" role="tablist" aria-label="Topic sections">
@@ -230,6 +234,11 @@ const jsonld = [
           <p class="small muted">Mr Ivan's weekly class covers it with past-paper practice and feedback on your answers.</p>
           <a class="btn ink" href="/learn-with-ivan/" style="width:100%" data-track="cta_click" data-track-where="topic_sidebar">Learn with Ivan</a>
         </div>
+        <div class="card nextlab">
+          <h3>Next lab</h3>
+          <a class="nl" href={topicUrl(next)} data-track="lab_open" data-track-where={`next:${next.data.slug}`}><img src={`/img/labs/${next.data.sim}.webp`} width="640" height="360" alt="" loading="lazy" decoding="async" /><b>{next.data.title}</b></a>
+          <a class="btn" href="/labs/" style="width:100%" data-track="labs_all" data-track-where="topic">See all {labs.length} labs</a>
+        </div>
         {related.length > 0 && (
           <div class="card rel">
             <h3>Related topics</h3>
@@ -246,6 +255,9 @@ const jsonld = [
 </Base>
 
 <style>
+  .nl{display:block;text-decoration:none;color:var(--ink);margin:10px 0 12px}
+  .nl img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;margin-bottom:8px}
+  .nl b{font-weight:600}
   .notecard{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}
   .notecard img{width:84px;height:auto;border:1px solid var(--line);border-radius:4px}
   .notecard > span{display:flex;flex-direction:column;gap:4px}

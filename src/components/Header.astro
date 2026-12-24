@@ -4,6 +4,7 @@ import { waTrial } from '../config/site';
 const path = Astro.url.pathname;
 const syl = LINE_ORDER.map((k) => ({ href: `/${k}/`, label: LINES[k].name, sub: LINES[k].board, cls: LINES[k].cls, code: LINES[k].code }));
 const links = [
+  { href: '/labs/', label: 'Labs' },
   { href: '/play/', label: 'Play' },
   { href: '/past-papers/', label: 'Past papers' },
   { href: '/notes/', label: 'Revision notes' },
@@ -36,11 +37,11 @@ const onSyl = syl.some((s) => path.startsWith(s.href));
   </div>
   <div class="mob" id="mob-menu" hidden>
     <div class="wrap">
+      <a class="mi top" href="/labs/" aria-current={path.startsWith('/labs/') ? 'page' : undefined}><b>Labs</b><span>Every experiment on the site, with pictures</span></a>
       <p class="mh">Syllabus</p>
       {syl.map((s) => <a class="mi" href={s.href} aria-current={path.startsWith(s.href) ? 'page' : undefined}><b>{s.label}</b><span>{s.sub}</span></a>)}
       <p class="mh">Revise</p>
-      {links.map((l) => <a class="mi" href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}><b>{l.label}</b></a>)}
-      <a class="mi" href="/#topics"><b>Search all topics</b></a>
+      {links.filter((l) => l.href !== '/labs/').map((l) => <a class="mi" href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}><b>{l.label}</b></a>)}
       <a class="mcta" href={waTrial('website menu')} data-track="whatsapp_click" data-track-where="mobile-menu" target="_blank" rel="noopener">Book a trial class on WhatsApp</a>
     </div>
   </div>
@@ -76,8 +77,8 @@ const onSyl = syl.some((s) => path.startsWith(s.href));
   .mh{margin:20px 0 4px;font-size:13px;font-weight:500;color:var(--faint)}
   .mi{min-height:50px;justify-content:center;border-bottom:1px solid var(--line);border-radius:0}
   .mcta{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:24px;border-radius:999px;background:var(--brand-red);color:#fff;text-decoration:none;font-weight:600}
-  @media(max-width:860px){.desk{display:none}.mb{display:inline-flex}}
-  @media(min-width:861px){.mob{display:none!important}}
+  @media(max-width:960px){.desk{display:none}.mb{display:inline-flex}}
+  @media(min-width:961px){.mob{display:none!important}}
 </style>
 <script>
   const btn = document.getElementById('menu-btn');

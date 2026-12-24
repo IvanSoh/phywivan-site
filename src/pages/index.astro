@@ -1,8 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE, waTrial } from '../config/site';
+import { allTopics } from '../lib/topics';
 import { FEATURED, LESSONS, HOME_PICKS } from '../data/lessons';
 import { TESTIMONIALS } from '../data/testimonials';
+const labCount = (await allTopics()).filter((t) => t.data.status === 'live' && t.data.sim).length;
 const jsonld = [{
   '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, description: SITE.description,
   author: { '@type': 'Person', name: SITE.author.name },
@@ -10,7 +12,7 @@ const jsonld = [{
 const tilts = ['-1.5deg', '1deg', '-0.5deg'];
 const more = [
   { href: '/play/', title: 'Play a 5-round challenge', sub: 'Predict, then watch the lab play it out' },
-  { href: '/igcse-0625/', title: 'Interactive labs', sub: 'Every lab mapped to its syllabus section' },
+  { href: '/igcse-0625/', title: 'Syllabus list', sub: 'Every 0625 section, with its lab' },
   { href: '/past-papers/', title: 'Past papers', sub: '0625, Edexcel and 9702' },
   { href: '/notes/', title: 'Revision notes', sub: '4-page PDFs: thermal, waves, kinematics' },
 ];
@@ -74,13 +76,14 @@ const more = [
       <div class="lessons">
         {LESSONS.filter((l) => HOME_PICKS.includes(l.title)).map((l) => (
           <a class="lesson" href={l.url} data-track="lab_open" data-track-where={l.title}>
+            <img src={`/img/labs/${l.sim}.webp`} width="640" height="360" alt="" loading="lazy" decoding="async" />
             <span class="ltop">{l.topic}</span>
             <strong>{l.title}</strong>
             <span class="muted small">Open the 3D lab →</span>
           </a>
         ))}
       </div>
-      <a class="allt" href="/igcse-0625/">See the full 0625 syllabus →</a>
+      <a class="btn pri lg alll" href="/labs/" data-track="labs_all" data-track-where="home">See all {labCount} labs</a>
     </section>
 
     <section class="more" aria-label="More on the site">
@@ -206,12 +209,11 @@ const more = [
   .lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
   .lesson{text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--surface);display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .15s}
   .lesson:hover{border-color:var(--navy);transform:rotate(-.4deg)}
+  .lesson img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:6px}
   .ltop{font-size:12px;font-weight:600;color:var(--brand-red)}
   :root[data-theme=dark] .ltop{color:#ff8a95}
   .lesson strong{font-size:16px;line-height:1.3}
-  .allt{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:600;color:var(--navy);text-decoration:none}
-  :root[data-theme=dark] .allt{color:#9fb6dc}
-  .allt:hover{color:var(--brand-red)}
+  .alll{margin-top:20px}
 
   .more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:24px 0}
   .more a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:12px;background:var(--panel);text-decoration:none}

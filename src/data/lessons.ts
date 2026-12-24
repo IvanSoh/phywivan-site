@@ -1,6 +1,6 @@
 // 3D labs hosted on phywivan.pro, shown in "Revise a topic" on the home page.
 // Mr Ivan's Claude lesson artifacts are for his classes only: never link to them from the site.
-export interface Lesson { topic: string; title: string; url: string; note?: string }
+export interface Lesson { topic: string; title: string; url: string; note?: string; sim?: string }
 
 export const FEATURED: Lesson = {
   topic: '0625 · 1.8',
@@ -10,11 +10,11 @@ export const FEATURED: Lesson = {
 };
 
 export const LESSONS: Lesson[] = [
-  { topic: '0625 · 1.4', title: 'Density: float or sink', url: '/igcse-0625/motion-forces-energy/density/' },
-  { topic: '0625 · 1.7', title: 'Energy on a track: KE and GPE', url: '/igcse-0625/motion-forces-energy/energy-stores/' },
-  { topic: '0625 · 3.1', title: 'Ripple tank: wavelength and diffraction', url: '/igcse-0625/waves/wave-properties/' },
-  { topic: '0625 · 4.5', title: 'The d.c. motor, opened up', url: '/igcse-0625/electricity-magnetism/dc-motor/' },
+  { topic: '0625 · 1.4', title: 'Density: float or sink', url: '/igcse-0625/motion-forces-energy/density/', sim: 'float-or-sink' },
+  { topic: '0625 · 4.3', title: 'Series and parallel circuits', url: '/igcse-0625/electricity-magnetism/circuits/', sim: 'series-parallel' },
+  { topic: '0625 · 4.1', title: 'Magnetic fields in 3D', url: '/igcse-0625/electricity-magnetism/magnetism/', sim: 'magnetic-fields' },
+  { topic: '0625 · 4.5', title: 'The d.c. motor, opened up', url: '/igcse-0625/electricity-magnetism/dc-motor/', sim: 'dc-motor' },
 ];
 
 // Shown under the featured lab on the home page.
-export const HOME_PICKS = ['Density: float or sink', 'Energy on a track: KE and GPE', 'Ripple tank: wavelength and diffraction'];
+export const HOME_PICKS = ['Density: float or sink', 'Series and parallel circuits', 'Magnetic fields in 3D'];
