@@ -7,8 +7,8 @@ const live = (await allTopics()).filter((t) => t.data.status === 'live' && t.dat
 const picks = ['circuits', 'heat-transfer', 'magnetism', 'refraction', 'satellites', 'photoelectric-effect'].map((s) => live.find((t) => t.data.slug === s)).filter(Boolean) as Topic[];
 const plans = [
   { t: '每周班课', s: 'IGCSE 0625、爱德思、A-Level 9702', l: ['一学年学完整个考纲', '学员专用讲义', '课后可看录播'] },
-  { t: '一对一', s: '按孩子的薄弱点安排', l: ['先补最弱的章节', '批改历年真题', '时间灵活'] },
-  { t: '考前冲刺', s: '5/6 月和 10/11 月大考前', l: ['集中练习常见错误', '所有章节复习一遍', '难点换一种更容易的方法讲'] },
+  { t: '一对一', s: '按孩子的薄弱环节安排', l: ['先补最弱的章节', '真题作业批改讲评', '时间灵活'] },
+  { t: '考前冲刺', s: '5/6 月和 10/11 月大考前', l: ['常错题型专练', '所有章节查漏补缺', '难点换一种更容易的方法讲'] },
 ];
 // Translated from the students' own English reviews in data/testimonials.ts.
 const quotes = [
@@ -19,14 +19,14 @@ const quotes = [
 const faq = [
   { q: '谁来上课？', a: 'Ivan 老师本人。他是物理老师，也是马来西亚 课外辅导机构 VBest 的校区负责人，网站上的讲义和实验都由他设计。' },
   { q: '上课用什么语言？', a: '全英文授课，因为考试也是英文。Ivan 老师会说中文，家长可以直接用中文和他沟通。' },
-  { q: '孩子在国内，怎么上课？', a: '线上直播课，课后有录播可以回看。用哪个上课软件，老师会在开课前先和您确认。马来西亚和中国没有时差，上课时间很好安排。' },
+  { q: '孩子在国内，怎么上课？', a: '线上直播课，课后有录播可以回看。用哪个上课软件，老师会在开课前先和您确认。马来西亚时间和北京时间一样，没有时差，上课时间很好安排。' },
   { q: '可以准备哪些考试？', a: '剑桥 IGCSE 物理（0625）、爱德思国际 GCSE 物理（4PH1），以及剑桥 AS 和 A-Level 物理（9702）。' },
   { q: '怎么知道孩子有没有进步？', a: '每个主题学完有测验，题目按真题的风格来出。家长会收到简短的学习反馈。' },
   { q: '怎么收费？', a: '费用按年级和课程形式而定。联系老师时告诉他孩子的年级和考试局，老师会把课程时间和费用发给您。' },
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'zh-CN', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
-<Base lang="zh-CN" title="IGCSE、A-Level 物理网课：马来西亚 Ivan 老师" description="Ivan 老师亲自上课的 IGCSE 和 A-Level 物理网课，和中国没有时差，家长可以用中文沟通。另有免费 3D 物理实验，手机就能打开。" jsonld={[faqLd]} cta={false}>
+<Base lang="zh-CN" title="IGCSE（IG）、A-Level 物理线上辅导：马来西亚 Ivan 老师" description="Ivan 老师亲自上课的 IGCSE 和 A-Level 物理网课，和中国没有时差，家长可以用中文沟通。另有免费 3D 物理实验，手机就能打开。" jsonld={[faqLd]} cta={false}>
   <div class="wrap">
     <section class="hero">
       <div>
@@ -39,7 +39,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage
 
     <section class="sec">
       <h2>孩子是不是也这样？</h2>
-      <ul class="pain"><li>公式背得出来，题目换个问法就不会了。</li><li>道理懂，用英文写答案却总是丢分。</li><li>刚转到国际学校，英文的物理词汇跟不上。</li></ul>
+      <ul class="pain"><li>课上听得懂，一做真题就卡壳。</li><li>计算题没问题，文字解释题总是丢分。</li><li>刚转到国际学校，英文题干读半天还是看不懂。</li></ul>
       <p>Ivan 老师先用实验把道理讲清楚，再教孩子按评分标准答题，踩准得分点。</p>
     </section>
 
