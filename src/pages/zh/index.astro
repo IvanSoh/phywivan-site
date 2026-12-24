@@ -6,7 +6,7 @@ import { allTopics, type Topic } from '../../lib/topics';
 const live = (await allTopics()).filter((t) => t.data.status === 'live' && t.data.sim);
 const picks = ['circuits', 'heat-transfer', 'magnetism', 'refraction', 'satellites', 'photoelectric-effect'].map((s) => live.find((t) => t.data.slug === s)).filter(Boolean) as Topic[];
 const plans = [
-  { t: '每周小组课', s: 'IGCSE 0625、爱德思、A-Level 9702', l: ['一学年学完整个考纲', '学员专用讲义', '课后可看录播'] },
+  { t: '每周班课', s: 'IGCSE 0625、爱德思、A-Level 9702', l: ['一学年学完整个考纲', '学员专用讲义', '课后可看录播'] },
   { t: '一对一', s: '按孩子的薄弱点安排', l: ['先补最弱的章节', '批改历年真题', '时间灵活'] },
   { t: '考前冲刺', s: '5/6 月和 10/11 月大考前', l: ['集中练习常见错误', '所有章节复习一遍', '难点换一种更容易的方法讲'] },
 ];
@@ -17,12 +17,12 @@ const quotes = [
   { q: '老师的课让我喜欢上了物理，也把我的成绩提到了 A*。', w: 'Isabella Mangan' },
 ];
 const faq = [
-  { q: '谁来上课？', a: 'Ivan 老师本人。他是物理老师，也是马来西亚 VBest 补习中心的分校负责人，网站上的讲义和实验都由他设计。' },
-  { q: '上课用什么语言？', a: '上课用英文，因为考试也是英文。Ivan 老师会说中文，家长可以直接用中文和他沟通。' },
-  { q: '孩子在中国，怎么上课？', a: '通过 Zoom 上直播课，课后有录播可以回看。马来西亚和中国没有时差，上课时间很好安排。' },
+  { q: '谁来上课？', a: 'Ivan 老师本人。他是物理老师，也是马来西亚 课外辅导机构 VBest 的校区负责人，网站上的讲义和实验都由他设计。' },
+  { q: '上课用什么语言？', a: '全英文授课，因为考试也是英文。Ivan 老师会说中文，家长可以直接用中文和他沟通。' },
+  { q: '孩子在国内，怎么上课？', a: '通过 Zoom 上直播课，课后有录播可以回看。马来西亚和中国没有时差，上课时间很好安排。' },
   { q: '可以准备哪些考试？', a: '剑桥 IGCSE 物理（0625）、爱德思国际 GCSE 物理（4PH1），以及剑桥 AS 和 A-Level 物理（9702）。' },
-  { q: '怎么知道孩子有没有进步？', a: '每个主题学完有小测，题目按真题的风格来出。家长会收到简短的学习反馈。' },
-  { q: '费用怎么算？', a: '费用按年级和课程形式而定。联系老师时告诉他孩子的年级和考试局，老师会把课程时间和费用发给您。' },
+  { q: '怎么知道孩子有没有进步？', a: '每个主题学完有测验，题目按真题的风格来出。家长会收到简短的学习反馈。' },
+  { q: '怎么收费？', a: '费用按年级和课程形式而定。联系老师时告诉他孩子的年级和考试局，老师会把课程时间和费用发给您。' },
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'zh-CN', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
@@ -32,7 +32,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage
       <div>
         <h1>物理，<em>真正学懂</em></h1>
         <p class="lead">IGCSE 和 A-Level 物理网课，由马来西亚的 Ivan 老师亲自上课。和中国没有时差，家长可以用中文沟通。</p>
-        <p class="acts"><a class="btn pri" href="#contact" data-track="zh_contact" data-track-where="hero">咨询试听课</a><a class="btn" href="#labs">先看看实验</a></p>
+        <p class="acts"><a class="btn pri" href="#contact" data-track="zh_contact" data-track-where="hero">预约试听</a><a class="btn" href="#labs">先看看实验</a></p>
       </div>
       <a class="pic" href={`/igcse-0625/electricity-magnetism/circuits/`}><img src="/img/labs/series-parallel.webp" width="640" height="360" alt="3D 实验：两个灯泡串联在 6 V 电池上，黄色小点表示电流" /><span>串联与并联电路，点开就能玩</span></a>
     </section>
@@ -40,7 +40,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage
     <section class="sec">
       <h2>孩子是不是也这样？</h2>
       <ul class="pain"><li>公式背得出来，题目换个问法就不会了。</li><li>道理懂，用英文写答案却总是丢分。</li><li>刚转到国际学校，英文的物理词汇跟不上。</li></ul>
-      <p>Ivan 老师先用实验把道理讲清楚，再教孩子怎样按评分标准把答案写出来。</p>
+      <p>Ivan 老师先用实验把道理讲清楚，再教孩子按评分标准答题，踩准得分点。</p>
     </section>
 
     <section class="sec" id="classes">
@@ -65,7 +65,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage
       <div><h2>家长常问</h2>{faq.map((f, i) => <details open={i < 2}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
       <div class="card ct" id="contact">
         <h2>联系 Ivan 老师</h2>
-        <p>告诉老师三件事就可以：孩子的年级、考试局（剑桥或爱德思）、大考的时间。</p>
+        <p>告诉老师三件事就可以：孩子的年级、考试局（剑桥或爱德思）、大考时间。</p>
         {SITE.wechat && <div class="way"><span>微信号</span><b id="wx">{SITE.wechat}</b><button class="btn pri" type="button" id="wx-copy" data-track="wechat_copy" data-track-where="zh">复制微信号</button><small>打开微信，搜索添加，备注“物理试听”。</small></div>}
         <div class="way"><span>电子邮箱</span><b><a href={`mailto:${SITE.email}?subject=${encodeURIComponent('咨询物理试听课')}`} data-track="email_click" data-track-where="zh">{SITE.email}</a></b></div>
         <div class="way"><span>WhatsApp（中国大陆以外）</span><b><a href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Ivan 老师您好，我想咨询物理试听课。')}`}>+60 17-661 8180</a></b></div>
