@@ -4,6 +4,7 @@ import '@fontsource/crimson-text/latin-700.css';
 import '@fontsource/caveat/latin-700.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+import ZhChrome from '../components/ZhChrome.astro';
 import Footer from '../components/Footer.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { SITE, isSet } from '../config/site';
@@ -17,8 +18,9 @@ interface Props {
   jsonld?: Record<string, unknown>[];
   cta?: boolean;               // closing "Learn with Ivan" band
   ogImage?: string;
+  lang?: 'en' | 'zh-CN';
 }
-const { title, description = SITE.description, noindex = false, crumbs = [], jsonld = [], cta = true, ogImage = '/og-2.png' } = Astro.props;
+const { title, description = SITE.description, noindex = false, crumbs = [], jsonld = [], cta = true, ogImage = '/og-2.png', lang = 'en' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const fullTitle = Astro.url.pathname === '/' ? `${SITE.name} · ${SITE.tagline}` : `${title} · ${SITE.name}`;
 const og = new URL(ogImage, SITE.url).href;
@@ -34,7 +36,7 @@ const ld = [breadcrumb, ...jsonld];
 const cfToken = SITE.analytics.cloudflareToken;
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -48,6 +50,7 @@ const cfToken = SITE.analytics.cloudflareToken;
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
+  {(['/', '/zh/', '/labs/', '/zh/labs/'].includes(Astro.url.pathname)) && [['en', ''], ['zh-CN', '/zh'], ['x-default', '']].map(([h, p]) => <link rel="alternate" hreflang={h} href={new URL(p + Astro.url.pathname.replace(/^\/zh/, ''), SITE.url).href} />)}
   {noindex && <meta name="robots" content="noindex, nofollow" />}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={SITE.name} />
@@ -76,11 +79,11 @@ const cfToken = SITE.analytics.cloudflareToken;
   )}
 </head>
 <body>
-  <a class="sr-only" href="#main">Skip to content</a>
-  <Header />
+  <a class="sr-only" href="#main">{lang === 'en' ? 'Skip to content' : '跳到正文'}</a>
+  {lang === 'en' ? <Header /> : <ZhChrome part="top" />}
   <main id="main"><slot /></main>
-  {cta && <CtaBand />}
-  <Footer />
+  {cta && lang === 'en' && <CtaBand />}
+  {lang === 'en' ? <Footer /> : <ZhChrome part="bottom" />}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     import '../scripts/site.ts';

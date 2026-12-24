@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import LabCardZh from '../../components/LabCardZh.astro';
+import { allTopics } from '../../lib/topics';
+import { CH_ZH } from '../../data/labs-zh';
+const live = (await allTopics()).filter((t) => t.data.status === 'live' && t.data.sim);
+type T = (typeof live)[number];
+const sec = (t: T, code: string) => t.data.syllabi.find((s) => s.code === code)?.section;
+const num = (s = '99') => s.split('.').reduce((a, x, i) => a + Number(x) / 100 ** i, 0);
+const by = (code: string) => (a: T, b: T) => num(sec(a, code)) - num(sec(b, code));
+const al = live.filter((t) => !sec(t, '0625')).sort(by('9702'));
+const groups = [
+  ...Object.entries(CH_ZH).map(([n, title]) => ({ title: `IGCSE：${title}`, list: live.filter((t) => sec(t, '0625')?.split('.')[0] === n).sort(by('0625')) })),
+  { title: 'A-Level：AS 阶段', list: al.filter((t) => num(sec(t, '9702')) < 12) },
+  { title: 'A-Level：A2 阶段', list: al.filter((t) => num(sec(t, '9702')) >= 12) },
+];
+---
+<Base lang="zh-CN" title={`${live.length} 个可以动手玩的物理实验（IGCSE、A-Level）`} description={`${live.length} 个 IGCSE 和 A-Level 物理互动实验，覆盖剑桥 0625 和 9702 的每个主题。免费，不用注册，手机就能打开。`} cta={false}>
+  <div class="wrap band">
+    <h1>{live.length} 个可以动手玩的物理实验</h1>
+    <p class="lead">覆盖剑桥 IGCSE 0625 和 A-Level 9702 的每个主题。免费使用，不用注册，手机就能打开。</p>
+    <p class="small muted">点进去的实验页面是英文的，和孩子考试时看到的用词一致。每个实验都配有讲解、练习题和评分标准。</p>
+    {groups.map((g) => <section><h2>{g.title}</h2><div class="grid">{g.list.map((t) => <LabCardZh t={t} />)}</div></section>)}
+  </div>
+</Base>
+<style>
+  h1{font-size:clamp(30px,4.6vw,48px)}
+  section{padding-top:36px}
+  h2{font-size:24px;margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>

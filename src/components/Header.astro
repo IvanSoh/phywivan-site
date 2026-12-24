@@ -42,6 +42,7 @@ const onSyl = syl.some((s) => path.startsWith(s.href));
       {syl.map((s) => <a class="mi" href={s.href} aria-current={path.startsWith(s.href) ? 'page' : undefined}><b>{s.label}</b><span>{s.sub}</span></a>)}
       <p class="mh">Revise</p>
       {links.filter((l) => l.href !== '/labs/').map((l) => <a class="mi" href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}><b>{l.label}</b></a>)}
+      <a class="mi" href="/zh/" lang="zh-CN" hreflang="zh-CN"><b>中文</b><span>给家长的中文介绍</span></a>
       <a class="mcta" href={waTrial('website menu')} data-track="whatsapp_click" data-track-where="mobile-menu" target="_blank" rel="noopener">Book a trial class on WhatsApp</a>
     </div>
   </div>

@@ -1,0 +1,21 @@
+---
+import { LABS_ZH } from '../data/labs-zh';
+import { topicUrl, type Topic } from '../lib/topics';
+interface Props { t: Topic }
+const { t } = Astro.props;
+const [name, line] = LABS_ZH[t.data.slug] ?? [t.data.title, ''];
+if (!LABS_ZH[t.data.slug]) throw new Error(`labs-zh.ts has no Chinese title for ${t.data.slug}`);
+---
+<a class="c" href={topicUrl(t)} data-track="lab_open" data-track-where={`zh:${t.data.slug}`}>
+  <img src={`/img/labs/${t.data.sim}.webp`} width="640" height="360" alt="" loading="lazy" decoding="async" />
+  <span class="x"><span class="k">{t.data.syllabi.map((s) => `${s.code} ${s.section}`).join(' · ')}</span><b>{name}</b><span>{line}</span><span class="en" lang="en">{t.data.title}</span></span>
+</a>
+<style>
+  .c{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);color:var(--ink);text-decoration:none;transition:border-color .15s}
+  .c:hover{border-color:var(--ink)}
+  img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-bottom:1px solid var(--line)}
+  .x{display:flex;flex-direction:column;gap:3px;padding:12px 16px 16px;font-size:14.5px;line-height:1.6;color:var(--muted)}
+  .k{font-size:12.5px;font-weight:600;color:var(--red)}
+  b{font-size:17px;color:var(--ink);line-height:1.45}
+  .en{font-size:13px}
+</style>

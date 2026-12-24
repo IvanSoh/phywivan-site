@@ -21,6 +21,10 @@ export const SITE = {
   whatsapp: '60176618180',
   whatsappDisplay: '017-661 8180',
 
+  // WeChat ID for parents in China (WhatsApp is blocked there). Shown on /zh/ once filled in.
+  wechat: '',
+  email: 'mrivansoh@gmail.com',
+
   // Trial class facts, shown on the Classes page. Leave '' until Ivan confirms each one.
   trial: { price: '', length: '', format: '' },
 
