@@ -58,6 +58,9 @@ export const SYLLABI: Syllabus[] = [
       { slug: 'electromagnetism', title: 'Magnetic fields and electromagnetic induction (A2)' },
       { slug: 'nuclear-physics', title: 'Nuclear and particle physics' },
       { slug: 'thermal', title: 'Thermal physics and ideal gases (A2)' },
+      { slug: 'circular-oscillations', title: 'Circular motion and oscillations (A2)' },
+      { slug: 'quantum', title: 'Quantum physics (A2)' },
+      { slug: 'medical-astronomy', title: 'Medical physics and astronomy (A2)' },
     ],
   },
 ];

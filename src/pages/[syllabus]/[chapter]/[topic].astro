@@ -27,7 +27,7 @@ const chapter = syl.chapters.find((c) => c.slug === d.chapter);
 const url = topicUrl(topic);
 const related = (d.related.map((s) => all.find((t) => t.data.slug === s)).filter(Boolean) as Topic[]).filter((r) => r.data.status === 'live');
 // Next lab in the order of the 0625 syllabus (then A-Level), so a student can keep going.
-const secNum = (t: Topic) => { const s = t.data.syllabi.find((x) => x.code === '0625')?.section; return s ? s.split('.').reduce((a, x, i) => a + Number(x) / 100 ** i, 0) : 99; };
+const secNum = (t: Topic) => { const v = (s: string) => s.split('.').reduce((a, x, i) => a + Number(x) / 100 ** i, 0); const s = t.data.syllabi.find((x) => x.code === '0625')?.section; return s ? v(s) : 100 + v(t.data.syllabi.find((x) => x.code === '9702')?.section ?? '99'); };
 const labs = all.filter((t) => t.data.status === 'live' && t.data.sim).sort((a, b) => secNum(a) - secNum(b));
 const next = labs[(labs.findIndex((t) => t.data.slug === d.slug) + 1) % labs.length];
 const levels = [

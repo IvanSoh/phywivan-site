@@ -11,15 +11,18 @@ const groups = [
     id: `ch-${i + 1}`, title: c.title.replace(/^\d+ /, ''), n: String(i + 1),
     list: live.filter((t) => sec(t, '0625')?.split('.')[0] === String(i + 1)).sort((a, b) => num(sec(a, '0625')) - num(sec(b, '0625'))),
   })),
-  { id: 'a-level', title: 'A-Level only', n: '9702', list: live.filter((t) => !sec(t, '0625')) },
+  ...[['as-level', 'A-Level 9702: AS topics', 0, 11], ['a2-level', 'A-Level 9702: A2 topics', 12, 25]].map(([id, title, lo, hi]) => ({
+    id: String(id), title: String(title), n: '9702',
+    list: live.filter((t) => { const s = sec(t, '9702'); const n = Number(s?.split('.')[0]); return !sec(t, '0625') && n >= Number(lo) && n <= Number(hi); }).sort((a, b) => num(sec(a, '9702')) - num(sec(b, '9702'))),
+  })),
 ].filter((g) => g.list.length);
 const words = (t: (typeof live)[number]) => [t.data.title, t.data.summary, ...t.data.syllabi.map((s) => `${s.code} ${s.section}`), ...t.data.definitions.map((x) => x.term)].join(' ').toLowerCase();
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: 'Interactive physics labs', itemListElement: groups.flatMap((g) => g.list).map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.data.title, url: new URL(topicUrl(t), SITE.url).href })) }];
 ---
-<Base title="Physics labs: interactive IGCSE and A-Level experiments" description={`${live.length} interactive physics labs for IGCSE and A-Level, at least one for every Cambridge IGCSE 0625 topic. Free, no login, works on a phone.`} crumbs={[{ name: 'Labs', url: '/labs/' }]} jsonld={jsonld}>
+<Base title="Physics labs: interactive IGCSE and A-Level experiments" description={`${live.length} interactive physics labs for IGCSE and A-Level, at least one for every Cambridge IGCSE 0625 and A-Level 9702 topic. Free, no login, works on a phone.`} crumbs={[{ name: 'Labs', url: '/labs/' }]} jsonld={jsonld}>
   <div class="wrap band">
     <h1>Labs</h1>
-    <p class="lead">{live.length} experiments to play with, and at least one for every IGCSE 0625 topic.</p>
+    <p class="lead">{live.length} experiments to play with, with at least one for every topic in IGCSE 0625 and A-Level 9702.</p>
     <div class="tools">
       <label class="sr-only" for="lab-q">Search the labs</label>
       <input id="lab-q" type="search" placeholder="Search, e.g. fuse, density, 3.2" autocomplete="off" />

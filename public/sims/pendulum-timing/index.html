@@ -195,7 +195,7 @@ class Component extends DCLogic {
     $('sh').textContent = v.statHead; $('sl').textContent = v.statLine; $('foot').textContent = v.foot;
     btnRow($('btns'), v.btns); btnRow($('btns2'), v.btns2 || []); btnRow($('tgls'), v.toggles || []);
     var b2 = $('btns2'); if (v.btns2Label && b2.firstChild && !b2.querySelector('.lbl')) { var s = document.createElement('span'); s.className = 'lbl'; s.textContent = v.btns2Label; b2.insertBefore(s, b2.firstChild); }
-    var box = $('sliders'), sig = v.sliders.map(function (s) { return s.id; }).join('|');
+    var box = $('sliders'), sig = v.sliders.map(function (s) { return [s.id, s.min, s.max, s.step].join(); }).join('|');
     if (box.dataset.sig !== sig) { box.dataset.sig = sig; box.innerHTML = '';
       v.sliders.forEach(function (s) { var d = document.createElement('div'); d.className = 'sl';
         d.innerHTML = '<div class="top"><label for="' + s.id + '"></label><output></output></div><input type="range" id="' + s.id + '">';
