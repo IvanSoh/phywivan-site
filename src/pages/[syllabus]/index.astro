@@ -17,8 +17,8 @@ const topicsFor = (n: string) => topics.filter((t) => secsOf(t).some((x) => x ==
 const others = SYLLABI.filter((s) => s.key !== syl.key);
 ---
 <Base
-  title={`${syl.title}: full syllabus with simulators, notes and questions`}
-  description={`The full ${syl.title} syllabus, topic by topic, with free interactive simulators, revision notes, graded questions and mark schemes for each topic as it goes live.`}
+  title={{ 'igcse-0625': 'IGCSE Physics 0625 syllabus: labs, notes, questions', 'edexcel-igcse': 'Edexcel IGCSE Physics 4PH1: labs and questions', 'a-level-9702': 'A-Level Physics 9702 syllabus: labs and questions' }[syl.key] ?? syl.title}
+  description={`Every ${syl.short} topic in syllabus order, with free interactive labs, short notes and exam-style questions with mark schemes.`}
   crumbs={[{ name: syl.short, url: `/${syl.key}/` }]}
 >
   <div class="wrap band">

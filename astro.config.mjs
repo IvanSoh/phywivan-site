@@ -6,6 +6,6 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   integrations: [
-    sitemap({ filter: (page) => !page.includes('/members/') }),
+    sitemap({ customPages: ['https://phywivan.pro/motor/'], filter: (page) => !page.includes('/members/') }),
   ],
 });

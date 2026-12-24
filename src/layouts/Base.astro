@@ -22,7 +22,9 @@ interface Props {
 }
 const { title, description = SITE.description, noindex = false, crumbs = [], jsonld = [], cta = true, ogImage = '/og-2.png', lang = 'en' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
-const fullTitle = Astro.url.pathname === '/' ? `${SITE.name} · ${SITE.tagline}` : `${title} · ${SITE.name}`;
+// Google cuts titles at about 60 characters, so the site name is left off when it would not fit.
+const withName = `${title} · ${SITE.name}`;
+const fullTitle = lang === 'en' && withName.length <= 60 ? withName : title;
 const og = new URL(ogImage, SITE.url).href;
 
 const breadcrumb = {
@@ -68,7 +70,7 @@ const cfToken = SITE.analytics.cloudflareToken;
   <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" sizes="180x180" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   <script is:inline>
-    document.documentElement.classList.add('js'); var th = 'light'; try { const t = localStorage.getItem('pv-theme'); if (t === 'light' || t === 'dark') th = t; } catch (_) {} document.documentElement.dataset.theme = th;
+    document.documentElement.classList.add('js'); document.documentElement.dataset.theme = 'light'; // light only: the dark mode switch was removed
   </script>
   {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
   {isSet(cfToken) && (
@@ -84,11 +86,25 @@ const cfToken = SITE.analytics.cloudflareToken;
   <main id="main"><slot /></main>
   {cta && lang === 'en' && <CtaBand />}
   {lang === 'en' ? <Footer /> : <ZhChrome part="bottom" />}
+  <button class="totop" id="totop" type="button" aria-label={lang === 'en' ? 'Back to top' : '回到顶部'} hidden>
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     import '../scripts/site.ts';
+    // Back to top: appears after about one screen of scrolling.
+    const up = document.getElementById('totop')!;
+    const show = () => { up.hidden = scrollY < innerHeight; };
+    addEventListener('scroll', show, { passive: true }); show();
+    up.addEventListener('click', () => {
+      scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      document.querySelector<HTMLElement>('header a')?.focus({ preventScroll: true });
+    });
   </script>
   <style is:global>
+    .totop{position:fixed;right:16px;bottom:16px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .15s}
+    .totop[hidden]{display:none}
+    .totop:hover{border-color:var(--ink)}
     .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:calc(100% - 32px);overflow-wrap:anywhere}
     .toast.on{opacity:1}
   </style>

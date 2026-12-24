@@ -19,9 +19,9 @@ const groups = [
 const words = (t: (typeof live)[number]) => [t.data.title, t.data.summary, ...t.data.syllabi.map((s) => `${s.code} ${s.section}`), ...t.data.definitions.map((x) => x.term)].join(' ').toLowerCase();
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: 'Interactive physics labs', itemListElement: groups.flatMap((g) => g.list).map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.data.title, url: new URL(topicUrl(t), SITE.url).href })) }];
 ---
-<Base title="Physics labs: interactive IGCSE and A-Level experiments" description={`${live.length} interactive physics labs for IGCSE and A-Level, at least one for every Cambridge IGCSE 0625 and A-Level 9702 topic. Free, no login, works on a phone.`} crumbs={[{ name: 'Labs', url: '/labs/' }]} jsonld={jsonld}>
+<Base title="Free physics simulations for IGCSE and A-Level" description={`${live.length} interactive physics labs for IGCSE and A-Level, at least one for every Cambridge IGCSE 0625 and A-Level 9702 topic. Free, no login, works on a phone.`} crumbs={[{ name: 'Labs', url: '/labs/' }]} jsonld={jsonld}>
   <div class="wrap band">
-    <h1>Labs</h1>
+    <h1>Physics labs</h1>
     <p class="lead">{live.length} experiments to play with, with at least one for every topic in IGCSE 0625 and A-Level 9702.</p>
     <div class="tools">
       <label class="sr-only" for="lab-q">Search the labs</label>

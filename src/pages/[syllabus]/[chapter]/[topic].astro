@@ -1,5 +1,6 @@
 ---
-import { render } from 'astro:content';
+import { render, getCollection } from 'astro:content';
+import { TOPIC_DESCRIPTIONS, TOPIC_TITLES, TOPIC_GUIDES } from '../../../data/seo';
 import Base from '../../../layouts/Base.astro';
 import SimFrame from '../../../components/SimFrame.astro';
 import NotesForm from '../../../components/NotesForm.astro';
@@ -26,6 +27,7 @@ const syl = byKey(d.canonical_syllabus)!;
 const chapter = syl.chapters.find((c) => c.slug === d.chapter);
 const url = topicUrl(topic);
 const related = (d.related.map((s) => all.find((t) => t.data.slug === s)).filter(Boolean) as Topic[]).filter((r) => r.data.status === 'live');
+const tips = (await getCollection('guides')).filter((g) => TOPIC_GUIDES[d.slug]?.includes(g.data.slug));
 // Next lab in the order of the 0625 syllabus (then A-Level), so a student can keep going.
 const secNum = (t: Topic) => { const v = (s: string) => s.split('.').reduce((a, x, i) => a + Number(x) / 100 ** i, 0); const s = t.data.syllabi.find((x) => x.code === '0625')?.section; return s ? v(s) : 100 + v(t.data.syllabi.find((x) => x.code === '9702')?.section ?? '99'); };
 const labs = all.filter((t) => t.data.status === 'live' && t.data.sim).sort((a, b) => secNum(a) - secNum(b));
@@ -71,8 +73,8 @@ const jsonld = [
 ];
 ---
 <Base
-  title={`${d.title} · ${d.syllabi.map((s) => s.code).join(', ')}`}
-  description={d.summary}
+  title={`${TOPIC_TITLES[d.slug] ?? d.title} | ${d.canonical_syllabus === 'a-level-9702' ? 'A-Level Physics 9702' : 'IGCSE Physics'}`}
+  description={TOPIC_DESCRIPTIONS[d.slug] ?? d.summary}
   crumbs={[{ name: syl.short, url: `/${syl.key}/` }, { name: d.title, url }]}
   jsonld={jsonld}
 >
@@ -239,6 +241,13 @@ const jsonld = [
           <a class="nl" href={topicUrl(next)} data-track="lab_open" data-track-where={`next:${next.data.slug}`}><img src={`/img/labs/${next.data.sim}.webp`} width="640" height="360" alt="" loading="lazy" decoding="async" /><b>{next.data.title}</b></a>
           <a class="btn" href="/labs/" style="width:100%" data-track="labs_all" data-track-where="topic">See all {labs.length} labs</a>
         </div>
+        {tips.length > 0 && (
+          <div class="card rel">
+            <h3>Study tips for this topic</h3>
+            {tips.map((g) => <a href={`/guides/${g.data.slug}/`}><span>{g.data.title}</span></a>)}
+          </div>
+        )}
+        {d.slug === 'dc-motor' && <div class="card rel"><h3>One-page notes</h3><a href="/motor/"><span>How a d.c. motor works</span></a></div>}
         {related.length > 0 && (
           <div class="card rel">
             <h3>Related topics</h3>

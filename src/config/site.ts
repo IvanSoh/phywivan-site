@@ -13,6 +13,8 @@ export const SITE = {
     jobTitle: 'Physics teacher and Branch Principal',
     worksFor: 'VBest',
     worksForUrl: 'https://vbest.edu.my',
+    // Lists the VBest intensive booster classes.
+    boosterUrl: 'https://www.vbest.edu.my/vbest-programs/',
     profileUrl: 'https://www.vip.edu.my/topic/teacher/mr-ivan/',
     location: 'Selangor, Malaysia',
   },

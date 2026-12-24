@@ -80,7 +80,7 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
     <!-- Result -->
     <section id="p-result" hidden>
       <div class="phead"><span class="small muted">Run complete · <span id="r-level"></span></span><span class="small muted" id="r-best"></span></div>
-      <h1><span id="r-score">0</span><span class="of"> / 500</span></h1>
+      <h2 class="big"><span id="r-score">0</span><span class="of"> / 500</span></h2>
       <p class="sub" id="r-line"></p>
       <div class="rows" id="r-rows"></div>
       <div class="sharebox">
@@ -117,8 +117,8 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
 <style>
   .play{max-width:820px}
   .phead{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding-top:10px;margin-bottom:18px}
-  h1{font-size:clamp(40px,7vw,76px);line-height:.92;letter-spacing:-.055em;margin:0 0 16px}
-  h1 .of{color:var(--faint);font-weight:500}
+  h1,h2.big{font-size:clamp(40px,7vw,76px);line-height:.92;letter-spacing:-.055em;margin:0 0 16px}
+  h2.big .of{color:var(--faint);font-weight:500}
   .sub{font-size:clamp(17px,1.6vw,19px);line-height:1.45;max-width:32em;margin:0 0 28px}
   .lbl{margin:0 0 8px}
   .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
@@ -1040,6 +1040,5 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi Mr Ivan
   $('r-again').addEventListener('click', () => { history.replaceState(null, '', linkFor()); start(level); });
   $('r-up').addEventListener('click', () => { choose(level + 1); start(level); });
   addEventListener('resize', () => { if (!round.hidden) { fit(); draw(); } });
-  document.getElementById('theme-toggle')?.addEventListener('click', () => requestAnimationFrame(() => { pal(); draw(); }));
   document.addEventListener('visibilitychange', () => { last = 0; });
 </script>

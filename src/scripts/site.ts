@@ -42,18 +42,6 @@ export function broadcastTheme() {
   const theme = isDark() ? 'dark' : 'light';
   $$<HTMLIFrameElement>('iframe[data-sim]').forEach((f) => f.contentWindow?.postMessage({ type: 'theme', theme }, '*'));
 }
-document.getElementById('theme-toggle')?.addEventListener('click', () => {
-  const next = isDark() ? 'light' : 'dark';
-  const apply = () => {
-    root.dataset.theme = next;
-    try { localStorage.setItem('pv-theme', next); } catch (_) {}
-    broadcastTheme();
-  };
-  // 200 ms cross-fade where the browser supports it; instant otherwise or with reduced motion.
-  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (d.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.startViewTransition(apply);
-  else apply();
-});
 
 /* ---------- sim skeletons: fade each sim in once it has loaded ---------- */
 const ready = (f: HTMLIFrameElement) => f.classList.add('ready');
@@ -62,7 +50,6 @@ $$<HTMLIFrameElement>('iframe[data-sim]').forEach((f) => {
   f.addEventListener('load', () => { if (f.getAttribute('src')) ready(f); });
   window.setTimeout(() => ready(f), 4000);
 });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', broadcastTheme);
 
 /* ---------- reveal answers ---------- */
 $$<HTMLButtonElement>('[data-reveal]').forEach((b) => {

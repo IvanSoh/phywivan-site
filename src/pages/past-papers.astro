@@ -47,8 +47,8 @@ const PAPERS: Record<string, { official: { label: string; url: string }[]; note:
 const order = ['igcse-0625', 'edexcel-igcse', 'a-level-9702'];
 ---
 <Base
-  title="Physics past papers: IGCSE 0625, Edexcel 4PH1 and A-Level 9702"
-  description="Where to find official physics past papers and mark schemes for Cambridge IGCSE 0625, Edexcel International GCSE 4PH1 and Cambridge A-Level 9702, the paper structure, and exam-style practice by topic."
+  title="Physics past papers: 0625, 4PH1 and 9702"
+  description="Official physics past papers and mark schemes for IGCSE 0625, Edexcel 4PH1 and A-Level 9702, what each paper covers, and practice by topic."
   crumbs={[{ name: 'Past papers', url: '/past-papers/' }]}
 >
   <div class="wrap band">
@@ -79,9 +79,9 @@ const order = ['igcse-0625', 'edexcel-igcse', 'a-level-9702'];
               {p.official.map((o) => <a class="btn" href={o.url} rel="noopener" target="_blank" data-track="pastpaper_out" data-track-where={k}>{o.label} ↗</a>)}
               <h3 class="mt">Practise by topic first</h3>
               {live.length ? (
-                <ul class="tl">{live.map((t) => <li><a href={`${topicUrl(t)}#questions`}>{t.data.title}</a></li>)}</ul>
+                <ul class="tl">{live.slice(0, 5).map((t) => <li><a href={`${topicUrl(t)}#questions`}>{t.data.title}</a></li>)}</ul>
               ) : <p class="small muted">Topic lists are on the way.</p>}
-              <p class="small muted">Original exam-style questions with mark schemes. More topics are on the way; see the <a href={`/${k}/`}>full {s.short} syllabus</a>.</p>
+              <p class="small muted">Original exam-style questions with mark schemes. <a href={`/${k}/`}>See all {live.length} {s.short} topics</a></p>
             </div>
           </div>
         </section>

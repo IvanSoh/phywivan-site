@@ -3,6 +3,8 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { NOTES, pageImg } from '../../data/notes';
 import { SITE } from '../../config/site';
+import { TOPIC_GUIDES, GUIDE_TITLES } from '../../data/seo';
+import { allTopics, topicUrl } from '../../lib/topics';
 
 export async function getStaticPaths() {
   const all = await getCollection('guides');
@@ -15,6 +17,7 @@ const { Content } = await render(guide);
 const words = (guide.body ?? '').split(/\s+/).filter(Boolean).length;
 const mins = Math.max(2, Math.round(words / 200));
 const url = `/guides/${d.slug}/`;
+const labs = (await allTopics()).filter((t) => t.data.status === 'live' && t.data.sim && TOPIC_GUIDES[t.data.slug]?.includes(d.slug)).slice(0, 3);
 const fmt = (dt: Date) => dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const note = d.notes ? NOTES.find((n) => n.slug === d.notes) : undefined;
 const related = d.related.map((s) => all.find((g) => g.data.slug === s)).filter(Boolean) as CollectionEntry<'guides'>[];
@@ -45,7 +48,7 @@ const jsonld = [
     : []),
 ];
 ---
-<Base title={d.title} description={d.description} crumbs={[{ name: 'Study tips', url: '/guides/' }, { name: d.title, url }]} jsonld={jsonld}>
+<Base title={GUIDE_TITLES[d.slug] ?? d.title} description={d.description} crumbs={[{ name: 'Study tips', url: '/guides/' }, { name: d.title, url }]} jsonld={jsonld}>
   <div class="wrap band" style="padding-top:20px">
     <nav class="crumb" aria-label="Breadcrumb"><a href="/guides/">Study tips</a> / {d.level}</nav>
     <div class="layout">
@@ -86,6 +89,13 @@ const jsonld = [
             <span class="small">Open the simulator →</span>
           </a>
         )}
+        {labs.filter((t) => d.lab?.url.split(/[?#]/)[0] !== topicUrl(t)).slice(0, d.lab ? 1 : 2).map((t) => (
+          <a class="card lab" href={topicUrl(t)} data-track="guide_to_lab" data-track-where={d.slug}>
+            <span class="small muted">{d.lab ? 'Another lab to try' : 'Try it yourself'}</span>
+            <b>{t.data.title}</b>
+            <span class="small">Open the lab →</span>
+          </a>
+        ))}
         {note && (
           <div class="card notecard">
             <img src={pageImg(note.slug, 1, true)} width="480" height="680" alt={`${note.title} revision notes, page 1`} loading="lazy" decoding="async" />

@@ -22,15 +22,15 @@ const faq = [
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
-<Base title="Learn physics with Mr Ivan Soh" description="Weekly IGCSE and A-Level physics classes with Mr Ivan Soh, online worldwide and at VBest, Selangor. Book a trial class." crumbs={[{ name: 'Learn with Ivan', url: '/learn-with-ivan/' }]} jsonld={[person, faqLd]} cta={false}>
+<Base title="IGCSE and A-Level Physics Tuition | Mr Ivan Soh" description="IGCSE and A-Level physics tuition with Mr Ivan Soh: weekly group classes, 1-to-1 and exam revision, online or at VBest in SS15 Subang Jaya, Malaysia." crumbs={[{ name: 'Learn with Ivan', url: '/learn-with-ivan/' }]} jsonld={[person, faqLd]} cta={false}>
   <div class="wrap band">
     <div class="chips"><span class="chip">Online worldwide</span><span class="chip">In person at VBest, SS15 Subang Jaya</span></div>
-    <h1>Learn physics with Mr Ivan Soh</h1>
+    <h1>IGCSE and A-Level physics classes with Mr Ivan Soh</h1>
     <p class="lead">The simulators show you the physics. The classes turn it into marks: past-paper practice, exam technique and feedback on your answers.</p>
     <div class="plans">
       <div class="card plan best"><span class="chip acc">Start here</span><h3>Weekly group class</h3><p class="small muted" style="margin:0">IGCSE 0625 / Edexcel, A-Level 9702</p><ul><li>Full syllabus across the year</li><li>Exclusive-edition notes</li><li>Lesson recordings</li></ul><a class="btn pri" href="#book">Book a trial class</a></div>
       <div class="card plan"><h3>1-to-1 tuition</h3><p class="small muted" style="margin:0">Any syllabus, any time zone</p><ul><li>Your weak topics first</li><li>Marked past-paper answers</li><li>Flexible schedule</li></ul><a class="btn" href="#book">Ask about slots</a></div>
-      <div class="card plan"><h3>Exam intensive</h3><p class="small muted" style="margin:0">Before May/June and Oct/Nov</p><ul><li>Common-mistake drills</li><li>Revision of every topic</li><li>Easier methods for the hard topics</li></ul><a class="btn" href="#book">Get the next dates</a></div>
+      <div class="card plan"><h3>Exam intensive</h3><p class="small muted" style="margin:0">Before May/June and Oct/Nov</p><ul><li>Common-mistake drills</li><li>Revision of every topic</li><li>Easier methods for the hard topics</li></ul><a class="btn" href={SITE.author.boosterUrl} target="_blank" rel="noopener" data-track="vbest_out" data-track-where="exam_intensive">See it on the VBest website ↗</a></div>
     </div>
   </div>
   {PICKS.length > 0 && (
