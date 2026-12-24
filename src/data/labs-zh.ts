@@ -14,7 +14,7 @@ export const LABS_ZH: Record<string, [string, string]> = {
   'heat-transfer': ['热传导比赛', '铜、铝、铁、玻璃四根棒，哪根传热最快？'],
   'wave-properties': ['水波的波长与衍射', '改变频率和缝宽，看水波怎样绕过缝隙。'],
   refraction: ['折射与全反射', '转动激光，找出玻璃、水和钻石的临界角。'],
-  'electromagnetic-spectrum': ['电磁波谱', '从无线电波到γ 射线，看波长、频率、用途和危害。'],
+  'electromagnetic-spectrum': ['电磁波谱', '从无线电波到 γ 射线，看波长、频率、用途和危害。'],
   sound: ['看得见的声波', '空气、水、钢里的声音有什么不同？真空里呢？'],
   magnetism: ['立体磁场', '转动磁铁看磁感线，再让两块磁铁靠近。'],
   'electric-current': ['走进导线：电流与电阻', '改变电压、长度和粗细，看电子怎样移动。'],
