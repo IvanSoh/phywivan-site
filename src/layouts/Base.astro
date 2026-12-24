@@ -18,7 +18,7 @@ interface Props {
   cta?: boolean;               // closing "Learn with Ivan" band
   ogImage?: string;
 }
-const { title, description = SITE.description, noindex = false, crumbs = [], jsonld = [], cta = true, ogImage = '/og.png' } = Astro.props;
+const { title, description = SITE.description, noindex = false, crumbs = [], jsonld = [], cta = true, ogImage = '/og-2.png' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const fullTitle = Astro.url.pathname === '/' ? `${SITE.name} · ${SITE.tagline}` : `${title} · ${SITE.name}`;
 const og = new URL(ogImage, SITE.url).href;

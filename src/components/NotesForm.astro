@@ -1,17 +1,26 @@
 ---
 import { SITE } from '../config/site';
-interface Props { topic: string; title?: string; blurb?: string; id: string }
-const { topic, title = 'Revision notes', blurb = 'The 4-page summary, plus one exam question in your inbox each week.', id } = Astro.props;
+// waitlist: the PDF for this topic does not exist yet, so say so and offer to email it later.
+interface Props { topic: string; title?: string; blurb?: string; id: string; waitlist?: boolean }
+const { topic, id, waitlist = false } = Astro.props;
+const {
+  title = waitlist ? 'Notes for this topic' : 'Revision notes',
+  blurb = waitlist
+    ? "There's no PDF for this topic yet. Leave your email and Mr Ivan will send it when it's ready."
+    : 'The 4-page summary, plus one exam question in your inbox each week.',
+} = Astro.props;
 ---
 <div class="card">
   <h3>{title}</h3>
   <p class="small muted" style="margin:0">{blurb}</p>
-  <form class="form" data-email-form data-action={SITE.emailFormAction} data-topic={topic}>
+  <form class="form" data-email-form data-action={SITE.emailFormAction} data-topic={topic}
+    data-subject={waitlist ? `phywivan notes waitlist: ${topic}` : undefined}
+    data-ok={waitlist ? "Done. Mr Ivan will email you when the notes are ready." : undefined}>
     <label class="sr-only" for={id}>Email address</label>
     <input type="email" id={id} name="email" placeholder="Your email" autocomplete="email" required />
     <input type="hidden" name="topic" value={topic} />
     <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
-    <button class="btn pri" type="submit">Send me the PDF</button>
+    <button class="btn pri" type="submit">{waitlist ? "Email me when it's ready" : 'Send me the PDF'}</button>
     <span class="form-msg" role="status"></span>
   </form>
   <p class="small muted" style="margin:8px 0 0">No spam. Unsubscribe any time.</p>

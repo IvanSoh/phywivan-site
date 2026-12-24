@@ -21,6 +21,9 @@ export const SITE = {
   whatsapp: '60176618180',
   whatsappDisplay: '017-661 8180',
 
+  // Trial class facts, shown on the Classes page. Leave '' until Ivan confirms each one.
+  trial: { price: '', length: '', format: '' },
+
   // Email capture. Currently FormSubmit (free email relay): every sign-up is emailed to Ivan.
   // After the first submission FormSubmit emails an activation link, then a random alias:
   // replace the address below with https://formsubmit.co/ajax/<alias> to hide the email from page source.

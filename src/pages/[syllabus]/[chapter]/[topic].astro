@@ -6,6 +6,7 @@ import NotesForm from '../../../components/NotesForm.astro';
 import { allTopics, topicUrl, byKey, byCode, chipLabel, type Topic } from '../../../lib/topics';
 import { inline } from '../../../lib/text';
 import { SITE } from '../../../config/site';
+import { NOTES, pageImg } from '../../../data/notes';
 import { LINES } from '../../../data/syllabi';
 
 export async function getStaticPaths() {
@@ -31,13 +32,14 @@ const levels = [
   { key: 'exam', label: 'Exam standard' },
 ] as const;
 const verifiedPapers = d.past_papers.filter((p) => p.verified);
+const pack = NOTES.find((n) => n.topics?.includes(d.slug));
 const totalMarks = d.questions.reduce((a, q) => a + q.marks, 0);
 
 const tabs = [
   { id: 'learn', label: 'Learn', show: true },
   { id: 'notes', label: 'Notes', show: true },
   { id: 'questions', label: `Questions (${d.questions.length})`, show: d.questions.length > 0 },
-  { id: 'past-papers', label: 'Past papers', show: true },
+  { id: 'past-papers', label: 'Past papers', show: verifiedPapers.length > 0 },
   { id: 'definitions', label: 'Definitions', show: d.definitions.length > 0 },
 ].filter((t) => t.show);
 
@@ -178,18 +180,14 @@ const jsonld = [
         )}
 
         <!-- PAST PAPERS -->
-        <section class="panel" id="past-papers" role="tabpanel" aria-labelledby="tab-past-papers">
+        {verifiedPapers.length > 0 && <section class="panel" id="past-papers" role="tabpanel" aria-labelledby="tab-past-papers">
           <h2>Where this topic comes up</h2>
-          {verifiedPapers.length > 0 ? (
-            <div class="table-wrap"><table>
+          <div class="table-wrap"><table>
               <thead><tr><th>Paper</th><th>Session</th><th class="n">Question</th><th></th></tr></thead>
               <tbody>{verifiedPapers.map((p) => <tr><td>{p.paper}</td><td>{p.session}</td><td class="n">{p.question}</td><td><a href={p.url} rel="noopener">Open paper</a></td></tr>)}</tbody>
-            </table></div>
-          ) : (
-            <div class="slot">Past-paper mapping for this topic is being checked question by question. It will appear here soon.</div>
-          )}
+          </table></div>
           <p class="small muted" style="margin-top:10px">Links go to the original papers. phywivan does not host exam board papers.</p>
-        </section>
+        </section>}
 
         <!-- DEFINITIONS -->
         {d.definitions.length > 0 && (
@@ -219,7 +217,14 @@ const jsonld = [
       </div>
 
       <aside class="side">
-        <NotesForm id="em-side" topic={d.slug} title={`Revision notes: ${d.title}`} />
+        {pack ? (
+          <a class="card notecard" href={`/notes/#${pack.slug}`} data-track="topic_to_notes" data-track-where={d.slug}>
+            <img src={pageImg(pack.slug, 1, true)} width="480" height="680" alt={`${pack.title} revision notes, page 1`} loading="lazy" decoding="async" />
+            <span><span class="small muted">{pack.pages}-page PDF</span><b>{pack.title}</b><span class="small">Preview and get the PDF →</span></span>
+          </a>
+        ) : (
+          <NotesForm id="em-side" topic={d.slug} waitlist />
+        )}
         <div class="card">
           <h3>Stuck on this topic?</h3>
           <p class="small muted">Mr Ivan's weekly class covers it with past-paper practice and feedback on your answers.</p>
@@ -241,6 +246,9 @@ const jsonld = [
 </Base>
 
 <style>
+  .notecard{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}
+  .notecard img{width:84px;height:auto;border:1px solid var(--line);border-radius:4px}
+  .notecard > span{display:flex;flex-direction:column;gap:4px}
   .crumb{font-size:13.5px;color:var(--muted);margin-bottom:10px}
   .crumb a{text-decoration:none}
   .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
