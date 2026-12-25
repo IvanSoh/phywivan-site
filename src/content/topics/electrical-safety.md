@@ -31,8 +31,8 @@ questions:
     stem: "State two electrical hazards in the home."
     marks: 2
     mark_scheme:
-      - "Damaged insulation"
-      - "Overheating cables, damp conditions, or overloaded sockets"
+      - "One of: damaged insulation; overheating cables; damp conditions; overloaded plugs, sockets or extension leads"
+      - "Any second hazard from the same list"
   - level: easy
     stem: "State in which wire a fuse must be placed."
     marks: 1

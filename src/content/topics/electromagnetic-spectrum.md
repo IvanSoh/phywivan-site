@@ -31,8 +31,8 @@ questions:
     stem: "List the regions of the electromagnetic spectrum in order of increasing frequency."
     marks: 2
     mark_scheme:
-      - "Radio, microwave, infrared, visible, ultraviolet, X-ray, gamma"
-      - "One mark if a single pair is swapped"
+      - "All seven in the correct order, 2 marks: radio, microwave, infrared, visible, ultraviolet, X-ray, gamma"
+      - "If one adjacent pair is swapped, 1 mark only"
   - level: easy
     stem: "State one use of microwaves and one use of X-rays."
     marks: 2

@@ -18,7 +18,7 @@ try_this:
 exam_question:
   stem: "A current of 0.40 A flows in a wire when the potential difference across it is 6.0 V. Calculate the resistance of the wire, and the charge that passes in 2.0 minutes."
   marks: 4
-  paper: "Paper 3"
+  paper: "Paper 4"
   mark_scheme:
     - "R = V ÷ I = 6.0 ÷ 0.40"
     - "= 15 Ω"
